@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="robots" content="noindex, nofollow, noimageindex">
-  <meta name="patyczki-version" content="2.5.0">
+  <meta name="patyczki-version" content="2.6.0">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Patyczki dla Oli ❤️</title>
 
@@ -1164,13 +1164,13 @@
   <div class="bg-hearts" id="bgHearts"></div>
 
   <header>
-    <div class="brand">Dla Oli ❤️<small>Patyczki od męża</small></div>
+    <div class="brand">Dla Olusi 💝<small>Patyczki od męża</small></div>
     <button class="icon-btn" id="settingsBtn" aria-label="Ustawienia" title="Ustawienia">⚙️</button>
   </header>
   <div class="marriage-card">
-    <span>Bubu i Dudu przez świat</span>
+    <span>Bubu i Dudu przez świat! 😻</span>
     <strong id="marriageDays">Nasze małżeństwo 💍</strong>
-    <span>Każdy dzień z Tobą jest wyjątkowy</span>
+    <span>Każdy dzień z Tobą jest wyjątkowy ❤️‍🔥</span>
   </div>
 
   <div class="anniversary-banner" id="anniversaryBanner">DZIŚ ROCZNICA</div>
@@ -3063,16 +3063,30 @@
       ["crush","💕","Królowa serduszek","1000 punktów w Heart Crush",()=>numberStat("crushBest")>=1000],
       ["games","🎮","Gamerka","25 ukończonych gier od wersji 2.5",()=>numberStat("completed")>=25],
       ["wedding","💍","Na zawsze","Losowanie w rocznicę ślubu",()=>history.some(h=>h.date?.slice(5)==="08-31")],
-      ["christmas","🎄","Świąteczna Żonka","Losowanie w Wigilię",()=>history.some(h=>h.date?.slice(5)==="12-24")]
+      ["christmas","🎄","Świąteczna Żonka","Losowanie w Wigilię",()=>history.some(h=>h.date?.slice(5)==="12-24")],
+      ["fifty","🌷","Pięćdziesiąt uśmiechów","50 losowań",()=>totalKnownDraws()>=50],
+      ["twohundred","💝","200 chwil miłości","200 losowań",()=>totalKnownDraws()>=200],
+      ["gold5","✨","Złota kolekcja","5 zdobytych złotych kuponów",()=>wallet.length>=5],
+      ["coupon1","🎟️","Pierwsza nagroda","Zrealizuj pierwszy kupon",()=>wallet.some(c=>c.used)],
+      ["photo5","🌅","Pół albumu","Odkryj 5 zdjęć",()=>album.length>=5],
+      ["fav1","💌","Do serduszka","Zapisz pierwszy patyczek w ulubionych",()=>favorites.length>=1],
+      ["fav10","🌸","Moje skarby","10 ulubionych",()=>favorites.length>=10],
+      ["memoryPerfect","🧩","Pamięć absolutna","Ukończ Memory w dokładnie 8 ruchach",()=>bestStored(STORAGE_MEM_BEST)===8],
+      ["flappy10","🐦","Mąż na skrzydłach","10 punktów we Flappy",()=>bestStored(STORAGE_FLAPPY_BEST)>=10],
+      ["reflex250","⚡","Szybsza od błyskawicy","Średni refleks do 250 ms",()=>numberStat("reflexBest")>0&&numberStat("reflexBest")<=250],
+      ["karate40","🏅","Czarny pas","40 punktów w Karate Ola",()=>numberStat("karateBest")>=40],
+      ["crush2000","🍬","Serduszkowa mistrzyni","2000 punktów w Heart Crush",()=>numberStat("crushBest")>=2000],
+      ["allGames","🕹️","Wszechstronna gamerka","Ukończ każdą z 5 mini-gier od wersji 2.5",()=>["memory","flappy","reflex","karate","crush"].every(k=>numberStat(k+"Played")>0)],
+      ["games100","🏆","Legenda Patyczków","100 ukończonych gier od wersji 2.5",()=>numberStat("completed")>=100]
     ];
     function evaluateAchievements(){let changed=false;for(const [id,emoji,title,desc,condition] of achDefs){if(!achievements[id]&&condition()){achievements[id]=getTodayKey();changed=true;}}if(changed)localStorage.setItem(ACH_KEY,JSON.stringify(achievements));if($("ourModal").classList.contains("open")&&!$("ourAch").hidden)renderAchievements(false);}
     function renderAchievements(check=true){if(check)evaluateAchievements();const count=achDefs.filter(a=>achievements[a[0]]).length;$("achievementSummary").textContent=`Odblokowano ${count} z ${achDefs.length} odznak`;$("achievementProgress").style.width=`${100*count/achDefs.length}%`;const grid=$("achievementGrid");grid.replaceChildren();for(const [id,emoji,title,desc] of achDefs){const unlocked=!!achievements[id];const tile=document.createElement("article");tile.className="achievement"+(unlocked?" unlocked":"");const medal=document.createElement("span");medal.className="medal";medal.textContent=emoji;const name=document.createElement("strong");name.textContent=title;const detail=document.createElement("small");detail.textContent=desc;const status=document.createElement("small");status.textContent=unlocked?"✓ Odblokowano: "+localDate(achievements[id]):"🔒 Do odkrycia";tile.append(medal,name,detail,status);grid.append(tile);}}
     const OUR_TIMELINE=[
-      {date:"1 kwietnia",text:"Pierwsze zapytanie o randkę",emoji:"💌"},
-      {date:"25 kwietnia",text:"Pierwsze spotkanie",emoji:"🥰"},
-      {date:"20 czerwca",text:"Rozpoczęcie związku",emoji:"❤️"},
-      {date:"10 lipca",text:"Pierwsze „kocham Cię”",emoji:"💞"},
-      {date:"9 maja",text:"Zaręczyny",emoji:"💎"},
+      {date:"1 kwietnia 2020",text:"Pierwsze zapytanie o randkę",emoji:"💌"},
+      {date:"25 kwietnia 2020",text:"Pierwsze spotkanie",emoji:"🥰"},
+      {date:"20 czerwca 2020",text:"Rozpoczęcie związku",emoji:"❤️"},
+      {date:"10 lipca 2020",text:"Pierwsze „kocham Cię”",emoji:"💞"},
+      {date:"9 maja 2024",text:"Zaręczyny",emoji:"💎"},
       {date:"31 sierpnia 2024",text:"Nasz ślub",emoji:"💍"}
     ];
     function renderTimeline(){const list=$("timelineList");list.replaceChildren();for(const event of OUR_TIMELINE){const el=document.createElement("article");el.className="timeline-event";const date=document.createElement("small");date.textContent=event.date;const title=document.createElement("strong");title.textContent=event.emoji+" "+event.text;el.append(date,title);list.append(el);}}
