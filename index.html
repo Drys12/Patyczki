@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="robots" content="noindex, nofollow, noimageindex">
-  <meta name="patyczki-version" content="2.7.1">
+  <meta name="patyczki-version" content="2.8.0">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Patyczki dla Oli ❤️</title>
 
@@ -1158,6 +1158,37 @@
     .our-tabs { grid-template-columns:1fr 1fr; }
     .new-game-result { min-height:20px; font-size:13px; font-weight:800; color:#8f2d52; text-align:center; }
     [hidden] { display:none !important; }
+  
+    .daily-challenges-box {
+      margin: 10px 0 14px;
+      padding: 12px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(255,245,249,.95), rgba(255,234,241,.96));
+      border: 1px solid rgba(255,143,184,.35);
+      box-shadow: 0 8px 22px rgba(178,71,113,.08);
+    }
+    .daily-challenges-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px; }
+    .daily-challenges-head strong { color:#8f2d52; font-size:14px; }
+    .daily-challenges-head small { color:#9f5476; font-size:12px; }
+    .challenge-progress-pill {
+      background:#fff; color:#b53669; border:1px solid rgba(229,77,122,.2); border-radius:999px; padding:5px 10px; font-weight:800; font-size:12px;
+    }
+    .challenge-list { display:grid; gap:8px; }
+    .challenge-item {
+      display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:center;
+      padding:10px 12px; border-radius:16px; background:rgba(255,255,255,.7); border:1px solid rgba(255,143,184,.22);
+    }
+    .challenge-item.done { background:rgba(231,255,240,.92); border-color:rgba(66,173,104,.33); }
+    .challenge-item .mark { font-size:18px; }
+    .challenge-item strong { display:block; color:#7d2244; font-size:13px; }
+    .challenge-item small { color:#9a5574; font-size:11px; }
+    .challenge-item .status { font-size:11px; font-weight:800; color:#b53669; }
+    .challenge-item.done .status { color:#2f8f57; }
+    .snake-wrap { aspect-ratio: 1/1; min-height: 280px; }
+    .snake-controls { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; max-width:220px; margin:12px auto 0; }
+    .snake-controls .game-action-btn { min-height:44px; padding:0; }
+    .snake-controls .empty { visibility:hidden; }
+
   </style>
 </head>
 <body>
@@ -1292,9 +1323,19 @@
         <span>🎁 Bonusy dzienne: <strong>0/2</strong></span>
       </div>
 
+      <div class="daily-challenges-box" id="dailyChallengesBox">
+        <div class="daily-challenges-head">
+          <div><strong>🎯 Dzisiejsze wyzwania</strong><small id="challengeSubtext">Zrób 3/3 i odbierz +1 patyczek</small></div>
+          <span class="challenge-progress-pill" id="challengeProgressPill">0/3</span>
+        </div>
+        <div class="challenge-list" id="dailyChallengesList"></div>
+        <p class="new-game-result" id="dailyChallengeResult" aria-live="polite"></p>
+      </div>
+
       <div class="game-tabs">
         <button class="game-tab-btn active" id="tabMemoryBtn">🃏 Nasze Memory</button>
         <button class="game-tab-btn" id="tabFlappyBtn">🤪 Flappy Mąż</button>
+        <button class="game-tab-btn" id="tabSnakeBtn">🐍 Snake Mąż</button>
         <button class="game-tab-btn" id="tabReflexBtn">⚡ Refleks</button>
         <button class="game-tab-btn" id="tabKarateBtn">🥋 Karate Ola</button>
         <button class="game-tab-btn" id="tabCrushBtn">💕 Heart Crush</button>
@@ -1323,6 +1364,28 @@
         <div class="flappy-wrap" id="flappyWrap">
           <canvas id="flappyCanvas"></canvas>
         </div>
+      </div>
+      <div class="game-panel" id="panelSnake">
+        <p class="new-game-help">🎁 Cel bonusu: min. 12 pkt</p>
+        <p class="new-game-help">Steruj wężem z Twoją głową i zbieraj serduszka. Uważaj na ściany i własny ogon!</p>
+        <div class="game-stats-row">
+          <span class="stat-chip">Wynik: <strong id="snakeScoreHud">0</strong></span>
+          <span class="stat-chip">Cel bonusu: <strong>12 pkt</strong></span>
+          <span class="stat-chip">Rekord: <strong id="snakeBestHud">0</strong></span>
+        </div>
+        <div class="flappy-wrap snake-wrap">
+          <canvas id="snakeCanvas"></canvas>
+        </div>
+        <div class="snake-controls">
+          <span class="empty"></span>
+          <button class="game-action-btn" id="snakeUpBtn">⬆️</button>
+          <span class="empty"></span>
+          <button class="game-action-btn" id="snakeLeftBtn">⬅️</button>
+          <button class="game-action-btn" id="snakeDownBtn">⬇️</button>
+          <button class="game-action-btn" id="snakeRightBtn">➡️</button>
+        </div>
+        <p class="new-game-result" id="snakeResult" aria-live="polite"></p>
+        <button class="game-action-btn" id="snakeStart">Nowa gra 🐍</button>
       </div>
       <div class="game-panel" id="panelReflex">
         <p class="new-game-help">🎁 Cel bonusu: średnia maks. 300 ms (5 prób)</p>
@@ -1368,6 +1431,7 @@
   <div class="modal-overlay" id="settingsModal" role="dialog" aria-modal="true" aria-label="Ustawienia"><section class="modal-sheet">
     <div class="modal-header"><h2>Ustawienia 💗</h2><button class="icon-btn" data-close="settingsModal" aria-label="Zamknij">✕</button></div>
     <div class="setting-row"><span>Efekty dźwiękowe</span><button class="icon-btn" id="soundToggle" aria-label="Włącz lub wyłącz dźwięk">🔊</button></div>
+    <div class="setting-row"><span>Test dźwięku</span><button class="small-action secondary" id="testSoundBtn">Odtwórz</button></div>
     <div class="setting-row"><span>Historia losowań</span><button class="small-action secondary" id="openHistoryBtn">Otwórz</button></div>
     <div class="setting-row"><span>Kopia zapasowa postępów</span><button class="small-action secondary" id="exportBtn">Pobierz</button></div>
     <div class="setting-row"><span>Przywróć kopię</span><button class="small-action secondary" id="importBtn">Wczytaj</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
@@ -1555,18 +1619,71 @@
   "Główka musi odpoczywać 💝",
   "Jesteś moim ulubionym powiadomieniem na telefonie! 📱❤️",
   "Jeszcze tyle pięknych chwil przed nami! ✨",
-  "Jak dobrze, że nasze drogi się spotkały! 💍❤️"
+  "Jak dobrze, że nasze drogi się spotkały! 💍❤️",
+  "Twój uśmiech to mój ulubiony widok! 😍",
+  "Kocham nasze małe codzienne rytuały! ☕❤️",
+  "Jesteś moją domową oazą spokoju! 🏡✨",
+  "Moja Olusia potrafi wszystko! 💪💝",
+  "Dziękuję, że jesteś właśnie taka Twoja! 🥹❤️",
+  "Najbardziej lubię wracać właśnie do Ciebie! 🚗💞",
+  "Każdy dzień z Tobą ma sens! 🌷",
+  "Twoje przytulasy to najlepsze lekarstwo! 🫂💖",
+  "Jesteś piękną duszą i piękną kobietą! 🌸❤️",
+  "Uwielbiam, gdy jesteś obok mnie! 🥰",
+  "Moja żonka robi ten świat lepszym miejscem! 🌍💗",
+  "Dziękuję za Twoje dobre serce! 💓",
+  "Ty i ja = najlepsza drużyna świata! 👫🏆",
+  "Jesteś moją codzienną radością! ☀️💝",
+  "Nawet zwykły dzień z Tobą jest niezwykły! ✨",
+  "Masz w sobie coś absolutnie magicznego! 🪄❤️",
+  "Z Tobą życie smakuje najlepiej! 😋💞",
+  "Lubię, gdy jesteś szczęśliwa! 😘",
+  "Mój ulubiony plan na dziś? Ty! 💗",
+  "Jesteś moją najczulszą historią! 📖💝",
+  "Masz w sobie tyle dobra, że aż mi mięknie serduszko! 🥹",
+  "Moja psycholożka numer 1! 🧠👑",
+  "Karateczka z sercem ze złota! 🥋💛",
+  "Z Tobą chcę odkrywać cały świat jeszcze raz! 🗺️❤️",
+  "Twój głos zawsze poprawia mi humor! 🎶💞",
+  "Ty jesteś moim miejscem na ziemi! 🌍💖",
+  "Czasem patrzę na Ciebie i po prostu myślę wow! 😍",
+  "Mam ogromne szczęście, że jesteś moją żoną! 💍✨",
+  "Każda wspólna chwila jest dla mnie ważna! 🫶",
+  "Najlepsze, co mnie spotkało? My! ❤️",
+  "Uśmiechnij się, bo bardzo to lubię! 😊💘",
+  "Dla mnie zawsze będziesz numerem 1! 🥇",
+  "Jesteś moim spokojem po ciężkim dniu! 🌿❤️",
+  "Masz najpiękniejsze serce na świecie! 💓",
+  "Kocham, gdy razem planujemy nasze małe wielkie rzeczy! 📝💕",
+  "Jesteś słodka bardziej niż wszystkie słodycze świata! 🍬😻",
+  "W duecie z Tobą wszystko staje się prostsze! 🤝💗",
+  "Jesteś moją codzienną inspiracją! 🌟",
+  "Kocham nasze rozmowy o wszystkim i o niczym! 🗨️❤️",
+  "Twoja obecność zawsze mnie uspokaja! 🫂🌷",
+  "Najlepszy koniec dnia? Przytulić Ciebie! 🌙💞",
+  "Jak dobrze, że mam swoją Olusię! 💝",
+  "Twój mąż właśnie o Tobie myśli! 🤭❤️",
+  "Jeszcze tyle przygód przed nami, Kochanie! ✈️✨",
+  "Ty sprawiasz, że zwykłe chwile są wyjątkowe! 🌸",
+  "Cieszę się, że możemy iść przez życie razem! 🚶‍♀️🚶‍♂️❤️",
+  "Jesteś moją najpiękniejszą codziennością! 💖",
+  "Uwielbiam, jak śmiejesz się z naszych głupotek! XD 💕",
+  "Twoje serce to mój ulubiony adres! 📍❤️",
+  "Nigdy nie przestanę wybierać właśnie Ciebie! ♾️💍",
 ];
 
     const LIMIT_DZIENNY = 3;
     const MEMORY_PAIR_COUNT = 8;
     const MEMORY_BONUS_MAX_MOVES = 21;
     const FLAPPY_BONUS_MIN_SCORE = 10;
+    const SNAKE_BONUS_MIN_SCORE = 12;
     const DAILY_BONUS_LIMIT = 2;
+    const DAILY_CHALLENGE_REWARD_LIMIT = 1;
     const REFLEX_BONUS_MAX_MS = 300;
     const KARATE_BONUS_MIN_SCORE = 25;
     const CRUSH_BONUS_MIN_SCORE = 1000;
     const STORAGE_DAILY_BONUS = "patyczki_daily_game_bonus_v1";
+    const STORAGE_DAILY_CHALLENGES = "patyczki_daily_challenges_v1";
 
     const STORAGE_REGULAR_DRAWN = "patyczki_reg_drawn_v4";
     const STORAGE_GOLDEN_MONTH = "patyczki_gold_month_v4";
@@ -1668,9 +1785,65 @@
       return state;
     }
 
+
+    function makeChallengeCatalog() {
+      return [
+        {id:"draw1", icon:"🪵", title:"Wyciągnij 1 patyczek", desc:"Odbierz dziś dowolną niespodziankę", progress:s=>Math.min(1,s.draws||0), goal:1, check:(ev,s)=>ev.type==="draw"&&((s.draws||0)>=1)},
+        {id:"draw2", icon:"💝", title:"Wyciągnij 2 patyczki", desc:"Dwie małe radości w jeden dzień", progress:s=>Math.min(2,s.draws||0), goal:2, check:(ev,s)=>ev.type==="draw"&&((s.draws||0)>=2)},
+        {id:"favorite1", icon:"❤️", title:"Dodaj do ulubionych", desc:"Zapisz 1 patyczek albo zdjęcie", progress:s=>Math.min(1,s.favoriteAdds||0), goal:1, check:(ev,s)=>ev.type==="favorite"&&((s.favoriteAdds||0)>=1)},
+        {id:"game1", icon:"🎮", title:"Ukończ minigrę", desc:"Dokończ dowolną jedną grę", progress:s=>Math.min(1,s.gamesCompleted||0), goal:1, check:(ev,s)=>ev.type==="gameCompleted"&&((s.gamesCompleted||0)>=1)},
+        {id:"game2", icon:"🕹️", title:"Dwie gry jednego dnia", desc:"Ukończ dwie minigry", progress:s=>Math.min(2,s.gamesCompleted||0), goal:2, check:(ev,s)=>ev.type==="gameCompleted"&&((s.gamesCompleted||0)>=2)},
+        {id:"memoryPlay", icon:"🃏", title:"Zagraj w Memory", desc:"Ukończ partię Memory", progress:s=>Math.min(1,s.memoryPlayed||0), goal:1, check:(ev,s)=>ev.type==="gameCompleted"&&ev.game==="memory"&&((s.memoryPlayed||0)>=1)},
+        {id:"flappyPlay", icon:"🤪", title:"Zagraj we Flappy Mąż", desc:"Ukończ lot we Flappy", progress:s=>Math.min(1,s.flappyPlayed||0), goal:1, check:(ev,s)=>ev.type==="gameCompleted"&&ev.game==="flappy"&&((s.flappyPlayed||0)>=1)},
+        {id:"snakePlay", icon:"🐍", title:"Zagraj w Snake Mąż", desc:"Ukończ jedną grę w Snake", progress:s=>Math.min(1,s.snakePlayed||0), goal:1, check:(ev,s)=>ev.type==="gameCompleted"&&ev.game==="snake"&&((s.snakePlayed||0)>=1)},
+        {id:"reflexPlay", icon:"⚡", title:"Zagraj w Test refleksu", desc:"Ukończ 5 prób refleksu", progress:s=>Math.min(1,s.reflexPlayed||0), goal:1, check:(ev,s)=>ev.type==="gameCompleted"&&ev.game==="reflex"&&((s.reflexPlayed||0)>=1)},
+        {id:"karatePlay", icon:"🥋", title:"Zagraj w Karate Ola", desc:"Ukończ jedną rundę", progress:s=>Math.min(1,s.karatePlayed||0), goal:1, check:(ev,s)=>ev.type==="gameCompleted"&&ev.game==="karate"&&((s.karatePlayed||0)>=1)},
+        {id:"crushPlay", icon:"💕", title:"Zagraj w Heart Crush", desc:"Ukończ jedną planszę", progress:s=>Math.min(1,s.crushPlayed||0), goal:1, check:(ev,s)=>ev.type==="gameCompleted"&&ev.game==="crush"&&((s.crushPlayed||0)>=1)},
+        {id:"memoryScore", icon:"🧠", title:"Memory do 24 ruchów", desc:"Ukończ Memory w maks. 24 ruchach", progress:s=>Math.min(24, s.memoryBestToday ? 24 : 0), goal:24, check:(ev,s)=>ev.type==="gameCompleted"&&ev.game==="memory"&&Number.isFinite(ev.score)&&ev.score<=24},
+        {id:"flappy10", icon:"🐦", title:"10 pkt we Flappy", desc:"Zdobądź minimum 10 punktów", progress:s=>Math.min(10,s.flappyBestToday||0), goal:10, check:(ev,s)=>ev.type==="gameCompleted"&&ev.game==="flappy"&&((s.flappyBestToday||0)>=10)},
+        {id:"snake12", icon:"💚", title:"12 pkt w Snake", desc:"Zdobądź minimum 12 punktów", progress:s=>Math.min(12,s.snakeBestToday||0), goal:12, check:(ev,s)=>ev.type==="gameCompleted"&&ev.game==="snake"&&((s.snakeBestToday||0)>=12)},
+        {id:"reflex320", icon:"✨", title:"Refleks do 320 ms", desc:"Średni wynik 320 ms lub lepiej", progress:s=>s.reflexBestToday?1:0, goal:1, check:(ev,s)=>ev.type==="gameCompleted"&&ev.game==="reflex"&&Number.isFinite(ev.score)&&ev.score<=320},
+        {id:"karate15", icon:"🎯", title:"15 pkt w Karate Ola", desc:"Zdobądź minimum 15 punktów", progress:s=>Math.min(15,s.karateBestToday||0), goal:15, check:(ev,s)=>ev.type==="gameCompleted"&&ev.game==="karate"&&((s.karateBestToday||0)>=15)},
+        {id:"crush700", icon:"💗", title:"700 pkt w Heart Crush", desc:"Zdobądź minimum 700 punktów", progress:s=>Math.min(700,s.crushBestToday||0), goal:700, check:(ev,s)=>ev.type==="gameCompleted"&&ev.game==="crush"&&((s.crushBestToday||0)>=700)},
+        {id:"photo", icon:"📸", title:"Odkryj wspomnienie", desc:"Wylosuj dziś zdjęcie", progress:s=>Math.min(1,s.photos||0), goal:1, check:(ev,s)=>ev.type==="draw"&&ev.itemType==="photo"&&((s.photos||0)>=1)}
+      ];
+    }
+    function seededShuffle(array, seedStr) {
+      let seed = 0; for (const ch of seedStr) seed = ((seed << 5) - seed + ch.charCodeAt(0)) | 0;
+      const out = array.slice();
+      function rnd(){ seed = (seed * 1664525 + 1013904223) | 0; return ((seed >>> 0) / 4294967296); }
+      for(let i=out.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [out[i],out[j]]=[out[j],out[i]]; }
+      return out;
+    }
+    function buildDailyChallenges(date) {
+      const all = seededShuffle(makeChallengeCatalog(), date + '-challenges');
+      return all.slice(0,3);
+    }
+    function loadDailyChallengeState() {
+      const date = getTodayKey();
+      const todays = buildDailyChallenges(date);
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_DAILY_CHALLENGES) || 'null');
+        if (saved && saved.date === date) {
+          return {
+            date,
+            challengeIds: Array.isArray(saved.challengeIds) && saved.challengeIds.length===3 ? saved.challengeIds : todays.map(c=>c.id),
+            completed: Array.isArray(saved.completed) ? saved.completed.filter(Boolean) : [],
+            rewardEarned: !!saved.rewardEarned,
+            rewardUsed: saved.rewardEarned && saved.rewardUsed ? 1 : 0,
+            stats: saved.stats && typeof saved.stats === 'object' ? saved.stats : {}
+          };
+        }
+      } catch (_) {}
+      const state = {date, challengeIds: todays.map(c=>c.id), completed: [], rewardEarned:false, rewardUsed:0, stats:{}};
+      localStorage.setItem(STORAGE_DAILY_CHALLENGES, JSON.stringify(state));
+      return state;
+    }
+
     let goldenMonthState = loadGoldenMonthState();
     let dailyState = loadDailyState();
     let dailyBonusState = loadDailyBonusState();
+    let dailyChallengeState = loadDailyChallengeState();
     let favorites = readArray(STORAGE_FAVS_KEY).filter(f => f && ["text","photo","golden"].includes(f.type) && typeof f.value === "string");
     let currentDisplayedItem = null;
     let soundEnabled = localStorage.getItem(SOUND_KEY) !== "false";
@@ -1698,10 +1871,89 @@
     const jarGlow = document.getElementById("jarGlow");
     const pullDock = document.getElementById("pullDock");
     const pullStickTip = document.getElementById("pullStickTip");
+    const dailyChallengesListEl = document.getElementById("dailyChallengesList");
+    const dailyChallengeResultEl = document.getElementById("dailyChallengeResult");
+    const testSoundBtn = document.getElementById("testSoundBtn");
 
     function dailyBonusRemaining() {
       dailyBonusState = loadDailyBonusState();
       return dailyBonusState.earned - dailyBonusState.used;
+    }
+
+    function getChallengePool() {
+      const catalog = makeChallengeCatalog();
+      const byId = new Map(catalog.map(c=>[c.id,c]));
+      dailyChallengeState = loadDailyChallengeState();
+      return dailyChallengeState.challengeIds.map(id=>byId.get(id)).filter(Boolean);
+    }
+    function dailyChallengeRewardRemaining() {
+      dailyChallengeState = loadDailyChallengeState();
+      return (dailyChallengeState.rewardEarned ? 1 : 0) - (dailyChallengeState.rewardUsed || 0);
+    }
+    function renderDailyChallenges() {
+      if (!dailyChallengesListEl) return;
+      const list = getChallengePool();
+      const state = dailyChallengeState;
+      const completedCount = state.completed.length;
+      document.getElementById('challengeProgressPill').textContent = `${completedCount}/3`;
+      document.getElementById('challengeSubtext').textContent = state.rewardEarned ? 'Nagroda +1 patyczek gotowa do użycia 💝' : 'Zrób 3/3 i odbierz +1 patyczek';
+      dailyChallengesListEl.replaceChildren();
+      list.forEach(ch => {
+        const done = state.completed.includes(ch.id);
+        const row = document.createElement('div');
+        row.className = 'challenge-item' + (done ? ' done' : '');
+        const mark = document.createElement('span'); mark.className='mark'; mark.textContent = done ? '✅' : (ch.icon || '🎯');
+        const text = document.createElement('div');
+        const strong = document.createElement('strong'); strong.textContent = ch.title;
+        const small = document.createElement('small');
+        const progress = typeof ch.progress === 'function' ? ch.progress(state.stats || {}) : done ? 1 : 0;
+        small.textContent = `${ch.desc}${done ? '' : (ch.goal>1 || progress ? ` • Postęp: ${progress}/${ch.goal}` : '')}`;
+        text.append(strong, small);
+        const status = document.createElement('span'); status.className='status'; status.textContent = done ? 'Gotowe' : 'Do zrobienia';
+        row.append(mark, text, status);
+        dailyChallengesListEl.append(row);
+      });
+      dailyChallengeResultEl.textContent = state.rewardEarned ? (dailyChallengeRewardRemaining()>0 ? '🎁 Ukończone! Masz dodatkowy patyczek z wyzwań.' : '🎁 Wyzwania ukończone – bonus został już dziś wykorzystany.') : 'Nagroda za komplet 3/3: +1 patyczek';
+    }
+    function updateChallengeProgress(event) {
+      dailyChallengeState = loadDailyChallengeState();
+      const stats = dailyChallengeState.stats || {};
+      if (event.type === 'draw') {
+        stats.draws = (stats.draws || 0) + 1;
+        if (event.itemType === 'photo') stats.photos = (stats.photos || 0) + 1;
+      }
+      if (event.type === 'favorite') stats.favoriteAdds = (stats.favoriteAdds || 0) + 1;
+      if (event.type === 'gameCompleted') {
+        stats.gamesCompleted = (stats.gamesCompleted || 0) + 1;
+        stats[event.game + 'Played'] = (stats[event.game + 'Played'] || 0) + 1;
+        if (Number.isFinite(event.score)) {
+          const maxKey = event.game + 'BestToday';
+          const minKey = event.game + 'BestToday';
+          if (event.game === 'reflex') stats[minKey] = stats[minKey] ? Math.min(stats[minKey], event.score) : event.score;
+          else stats[maxKey] = Math.max(stats[maxKey] || 0, event.score);
+          if (event.game === 'memory' && event.score <= 24) stats.memoryBestToday = event.score;
+          if (event.game === 'reflex' && event.score <= 320) stats.reflexBestToday = event.score;
+        }
+      }
+      dailyChallengeState.stats = stats;
+      const pool = getChallengePool();
+      let changed = false;
+      for (const ch of pool) {
+        if (!dailyChallengeState.completed.includes(ch.id) && ch.check(event, stats)) {
+          dailyChallengeState.completed.push(ch.id);
+          changed = true;
+        }
+      }
+      if (!dailyChallengeState.rewardEarned && dailyChallengeState.completed.length >= 3) {
+        dailyChallengeState.rewardEarned = true;
+        gameStats.challengeDays = numberStat("challengeDays") + 1;
+        localStorage.setItem(GAME_STATS_KEY, JSON.stringify(gameStats));
+        dailyChallengeResultEl.textContent = '🎁 Brawo! Ukończyłaś 3 codzienne wyzwania i zdobyłaś +1 patyczek!';
+        playRevealChime(true);
+      }
+      localStorage.setItem(STORAGE_DAILY_CHALLENGES, JSON.stringify(dailyChallengeState));
+      if (changed || dailyChallengeState.rewardEarned) { updateUI(); updateBonusStatusBar(); }
+      renderDailyChallenges();
     }
 
     function qualifiesForBonus(kind, score) {
@@ -1709,6 +1961,7 @@
       switch (kind) {
         case "memory": return score <= MEMORY_BONUS_MAX_MOVES;
         case "flappy": return score >= FLAPPY_BONUS_MIN_SCORE;
+        case "snake": return score >= SNAKE_BONUS_MIN_SCORE;
         case "reflex": return score <= REFLEX_BONUS_MAX_MS;
         case "karate": return score >= KARATE_BONUS_MIN_SCORE;
         case "crush": return score >= CRUSH_BONUS_MIN_SCORE;
@@ -1758,21 +2011,43 @@
     }
 
     let audioCtx = null;
-    function getAudioCtx() {
+    let audioArmed = false;
+    async function getAudioCtx() {
       if (!audioCtx) {
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (Ctx) audioCtx = new Ctx();
       }
-      if (audioCtx && audioCtx.state === "suspended") {
-        audioCtx.resume();
+      if (audioCtx && (audioCtx.state === "suspended" || audioCtx.state === "interrupted")) {
+        try { await audioCtx.resume(); } catch (_) {}
       }
       return audioCtx;
     }
+    function currentAudioCtx() { return audioCtx; }
+    function primeAudio() {
+      if (!soundEnabled) return;
+      getAudioCtx().then(ctx => {
+        if (!ctx) return;
+        try {
+          const buffer = ctx.createBuffer(1, 1, 22050);
+          const source = ctx.createBufferSource();
+          const gain = ctx.createGain();
+          gain.gain.value = 0.0001;
+          source.buffer = buffer;
+          source.connect(gain);
+          gain.connect(ctx.destination);
+          source.start(0);
+          audioArmed = true;
+        } catch (_) {}
+      });
+    }
+    ["pointerdown","touchstart","keydown"].forEach(evt => document.addEventListener(evt, primeAudio, {passive:true}));
+    window.addEventListener('pageshow', () => setTimeout(primeAudio, 0));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) primeAudio(); });
 
     function playWoodTap(delay = 0, freq = 260) {
       if (!soundEnabled) return;
-      const ctx = getAudioCtx();
-      if (!ctx) return;
+      const ctx = currentAudioCtx();
+      if (!ctx) { primeAudio(); return; }
 
       const t = ctx.currentTime + delay;
       const osc = ctx.createOscillator();
@@ -1792,8 +2067,8 @@
 
     function playSoftPop(freq = 420) {
       if (!soundEnabled) return;
-      const ctx = getAudioCtx();
-      if (!ctx) return;
+      const ctx = currentAudioCtx();
+      if (!ctx) { primeAudio(); return; }
 
       const t = ctx.currentTime;
       const osc = ctx.createOscillator();
@@ -1813,8 +2088,8 @@
 
     function playRevealChime(isGolden = false) {
       if (!soundEnabled) return;
-      const ctx = getAudioCtx();
-      if (!ctx) return;
+      const ctx = currentAudioCtx();
+      if (!ctx) { primeAudio(); return; }
 
       const notes = isGolden
         ? [523.25, 659.25, 783.99, 1046.5, 1318.51]
@@ -1895,6 +2170,7 @@
           value: currentDisplayedItem.value
         });
         playWoodTap(0, 440);
+        updateChallengeProgress({type:"favorite"});
       }
       localStorage.setItem(STORAGE_FAVS_KEY, JSON.stringify(favorites));
       updateFavActionBtn();
@@ -2036,7 +2312,8 @@
       dailyState = loadDailyState();
       const regularLeft = Math.max(0, LIMIT_DZIENNY - dailyState.count);
       const bonusLeft = dailyBonusRemaining();
-      return { regularLeft, bonusLeft, total: regularLeft + bonusLeft };
+      const challengeLeft = dailyChallengeRewardRemaining();
+      return { regularLeft, bonusLeft, challengeLeft, total: regularLeft + bonusLeft + challengeLeft };
     }
 
     function updateUI() {
@@ -2047,17 +2324,18 @@
       soundToggle.textContent = soundEnabled ? "🔊" : "🔇";
       updateFavHeaderBadge();
 
-      const { regularLeft, bonusLeft, total } = getTotalRemainingDraws();
-      updateHomeDecor(regularLeft, bonusLeft);
+      const { regularLeft, bonusLeft, challengeLeft, total } = getTotalRemainingDraws();
+      updateHomeDecor(regularLeft, bonusLeft, challengeLeft);
+      renderDailyChallenges();
       document.getElementById("jarButton").disabled = total === 0;
 
       if (total === 0) {
         drawBtn.style.display = "none";
         dailyHint.style.display = "none";
         limitCard.classList.add("show");
-        const canEarn = dailyBonusState.earned < DAILY_BONUS_LIMIT;
+        const canEarn = dailyBonusState.earned < DAILY_BONUS_LIMIT || !dailyChallengeState.rewardEarned;
         limitCard.querySelector("strong").textContent = canEarn ? "Wykorzystałaś dostępne losowania 🥰" : "Wykorzystałaś wszystkie dzisiejsze losowania 🥰";
-        limitCard.querySelector("span").textContent = canEarn ? "Zagraj w mini-grę po dodatkowy patyczek! ❤️" : "Wróć jutro po kolejną porcję miłości! ❤️";
+        limitCard.querySelector("span").textContent = canEarn ? "Zagraj w mini-gry i zrób codzienne wyzwania po dodatkowe patyczki! ❤️" : "Wróć jutro po kolejną porcję miłości! ❤️";
         pullDock.classList.add("hidden");
         mainArea.classList.add("no-pull-pad");
       } else {
@@ -2067,9 +2345,12 @@
         pullDock.classList.remove("hidden");
         mainArea.classList.remove("no-pull-pad");
 
-        if (bonusLeft > 0) {
+        if (bonusLeft > 0 || challengeLeft > 0) {
           dailyHint.classList.add("bonus-ready");
-          dailyHint.textContent = `Dziś: ${regularLeft} z ${LIMIT_DZIENNY} + ${bonusLeft} ${bonusLeft === 1 ? "bonus" : "bonusy"} z gier 🎁`;
+          const parts = [`${regularLeft} z ${LIMIT_DZIENNY}`];
+          if (bonusLeft > 0) parts.push(`${bonusLeft} ${bonusLeft === 1 ? "bonus" : "bonusy"} z gier 🎁`);
+          if (challengeLeft > 0) parts.push(`${challengeLeft} bonus z wyzwań 🎯`);
+          dailyHint.textContent = `Dziś: ${parts.join(' + ')}`;
         } else {
           dailyHint.classList.remove("bonus-ready");
           const word = regularLeft === 1 ? "losowanie" : "losowania";
@@ -2115,13 +2396,14 @@
     function drawItem() {
       if (isDrawing) return;
 
-      const { regularLeft, bonusLeft, total } = getTotalRemainingDraws();
+      const { regularLeft, bonusLeft, challengeLeft, total } = getTotalRemainingDraws();
       if (total <= 0) {
         updateUI();
         return;
       }
 
-      const usingBonusNow = regularLeft === 0 && bonusLeft > 0;
+      const usingGameBonusNow = regularLeft === 0 && bonusLeft > 0;
+      const usingChallengeBonusNow = regularLeft === 0 && bonusLeft === 0 && challengeLeft > 0;
 
       isDrawing = true;
       drawBtn.disabled = true;
@@ -2141,9 +2423,17 @@
 
       const chosenItem = pickNextItem();
 
-        if (usingBonusNow) {
+        if (usingGameBonusNow) {
           dailyBonusState.used++;
           localStorage.setItem(STORAGE_DAILY_BONUS, JSON.stringify(dailyBonusState));
+          dailyState = {
+            date: getTodayKey(),
+            count: dailyState.count,
+            lastItem: chosenItem
+          };
+        } else if (usingChallengeBonusNow) {
+          dailyChallengeState.rewardUsed = 1;
+          localStorage.setItem(STORAGE_DAILY_CHALLENGES, JSON.stringify(dailyChallengeState));
           dailyState = {
             date: getTodayKey(),
             count: dailyState.count,
@@ -2158,6 +2448,7 @@
         }
         localStorage.setItem(STORAGE_DAILY_KEY, JSON.stringify(dailyState));
         recordDraw(chosenItem);
+        updateChallengeProgress({type:"draw", itemType: chosenItem.type});
       setTimeout(() => {
         stickWrapper.classList.remove("drawing");
         renderItem(chosenItem, true);
@@ -2248,6 +2539,7 @@
     const bonusStatusBar = document.getElementById("bonusStatusBar");
     const tabMemoryBtn = document.getElementById("tabMemoryBtn");
     const tabFlappyBtn = document.getElementById("tabFlappyBtn");
+    const tabSnakeBtn = document.getElementById("tabSnakeBtn");
     const panelMemory = document.getElementById("panelMemory");
     const panelFlappy = document.getElementById("panelFlappy");
 
@@ -2812,26 +3104,71 @@
       flapJump();
     });
 
+
+    // --- GRA 3: SNAKE MĄŻ ---
+    const snakeCtx = snakeCanvas.getContext('2d');
+    let snakeGrid = 14, snakeCell = 20, snakeLoopId = null, snakeLastTick = 0, snakeTickMs = 150;
+    let snake = [], snakeDir = {x:1,y:0}, snakeNextDir = {x:1,y:0}, snakeFood = {x:8,y:8}, snakeScore = 0, snakeBest = numberStat('snakeBest') || 0, snakeRunning = false, snakeState = 'idle';
+    const snakeScoreHud = document.getElementById('snakeScoreHud');
+    const snakeBestHud = document.getElementById('snakeBestHud');
+    function resizeSnakeCanvas(){
+      const wrap = snakeCanvas.parentElement;
+      const size = Math.max(280, Math.min(wrap.clientWidth || 320, 340));
+      const ratio = window.devicePixelRatio || 1;
+      snakeCanvas.width = size * ratio; snakeCanvas.height = size * ratio;
+      snakeCanvas.style.width = size + 'px'; snakeCanvas.style.height = size + 'px';
+      snakeCtx.setTransform(ratio,0,0,ratio,0,0);
+      snakeCell = size / snakeGrid;
+      drawSnakeFrame();
+    }
+    function spawnSnakeFood(){
+      const free=[]; for(let y=0;y<snakeGrid;y++) for(let x=0;x<snakeGrid;x++) if(!snake.some(s=>s.x===x&&s.y===y)) free.push({x,y});
+      snakeFood = free[Math.floor(Math.random()*free.length)] || {x:5,y:5};
+    }
+    function resetSnakeGame(){
+      snake = [{x:5,y:7},{x:4,y:7},{x:3,y:7}];
+      snakeDir = {x:1,y:0}; snakeNextDir = {x:1,y:0}; snakeScore = 0; snakeTickMs = 150; snakeState='ready'; snakeRunning=false;
+      snakeScoreHud.textContent = '0'; snakeBestHud.textContent = String(snakeBest||0); document.getElementById('snakeResult').textContent = 'Kliknij „Nowa gra” albo strzałkę i zacznij!';
+      spawnSnakeFood(); drawSnakeFrame();
+    }
+    function setSnakeDir(x,y){ if ((x===-snakeDir.x && y===-snakeDir.y) || (x===snakeDir.x && y===snakeDir.y)) return; snakeNextDir={x,y}; if(snakeState==='ready'){ startSnakeRun(); } }
+    function startSnakeRun(){ if(snakeState==='playing') return; snakeState='playing'; snakeRunning=true; snakeLastTick=0; stopSnakeLoop(); snakeLoopId=requestAnimationFrame(snakeLoop); }
+    function snakeGameOver(){ if(snakeState==='gameover') return; snakeState='gameover'; snakeRunning=false; playWoodTap(0,170); if(snakeScore>snakeBest){ snakeBest=snakeScore; snakeBestHud.textContent=String(snakeBest); } finishGame('snake', snakeScore); const awarded=tryUnlockDailyBonus('snake', snakeScore); let msg=`Koniec gry! Wynik: ${snakeScore} pkt 🐍`; const reward=bonusResultText('snake',snakeScore,awarded); if(reward) msg += ' • ' + reward; document.getElementById('snakeResult').textContent=msg; drawSnakeFrame(); }
+    function stepSnake(){ snakeDir = snakeNextDir; const head={x: snake[0].x+snakeDir.x, y: snake[0].y+snakeDir.y}; if(head.x<0||head.y<0||head.x>=snakeGrid||head.y>=snakeGrid||snake.some(s=>s.x===head.x&&s.y===head.y)){ snakeGameOver(); return; } snake.unshift(head); if(head.x===snakeFood.x&&head.y===snakeFood.y){ snakeScore++; snakeScoreHud.textContent=String(snakeScore); playSoftPop(560); snakeTickMs=Math.max(78,150 - snakeScore*3); spawnSnakeFood(); } else { snake.pop(); } }
+    function drawSnakeHead(x,y,size){ snakeCtx.save(); snakeCtx.beginPath(); snakeCtx.arc(x+size/2, y+size/2, size*0.42, 0, Math.PI*2); snakeCtx.closePath(); snakeCtx.fillStyle='#fff5f9'; snakeCtx.fill(); snakeCtx.clip(); if (headImageLoaded && headImage.naturalWidth > 0) { const iw=headImage.naturalWidth, ih=headImage.naturalHeight; const side=Math.min(iw,ih), sx=(iw-side)/2, sy=(ih-side)/2; snakeCtx.drawImage(headImage, sx, sy, side, side, x+size*0.08, y+size*0.08, size*0.84, size*0.84); } else { snakeCtx.fillStyle='#ff85b3'; snakeCtx.fillRect(x+size*0.08,y+size*0.08,size*0.84,size*0.84); snakeCtx.font=(size*0.52)+'px sans-serif'; snakeCtx.textAlign='center'; snakeCtx.textBaseline='middle'; snakeCtx.fillText('😎', x+size/2, y+size/2+1); } snakeCtx.restore(); snakeCtx.beginPath(); snakeCtx.arc(x+size/2, y+size/2, size*0.42, 0, Math.PI*2); snakeCtx.lineWidth=2; snakeCtx.strokeStyle='#fff'; snakeCtx.stroke(); }
+    function drawSnakeFrame(){ const size = parseFloat(snakeCanvas.style.width||'320'); snakeCtx.clearRect(0,0,size,size); const grad=snakeCtx.createLinearGradient(0,0,0,size); grad.addColorStop(0,'#fff7fb'); grad.addColorStop(1,'#ffe1ec'); snakeCtx.fillStyle=grad; snakeCtx.fillRect(0,0,size,size); for(let y=0;y<snakeGrid;y++) for(let x=0;x<snakeGrid;x++){ snakeCtx.fillStyle=(x+y)%2===0?'rgba(255,255,255,.38)':'rgba(255,220,233,.5)'; snakeCtx.fillRect(x*snakeCell,y*snakeCell,snakeCell,snakeCell);} snakeCtx.font=(snakeCell*0.65)+'px sans-serif'; snakeCtx.textAlign='center'; snakeCtx.textBaseline='middle'; snakeCtx.fillText('💖', snakeFood.x*snakeCell+snakeCell/2, snakeFood.y*snakeCell+snakeCell/2+1); snake.forEach((part,idx)=>{ const px=part.x*snakeCell, py=part.y*snakeCell; if(idx===0) drawSnakeHead(px,py,snakeCell); else { snakeCtx.fillStyle=idx%2===0?'#ff7ead':'#ff98bf'; snakeCtx.fillRect(px+2,py+2,snakeCell-4,snakeCell-4); snakeCtx.strokeStyle='rgba(255,255,255,.45)'; snakeCtx.strokeRect(px+2,py+2,snakeCell-4,snakeCell-4);} }); if(snakeState==='ready' || snakeState==='gameover'){ snakeCtx.fillStyle='rgba(80,20,42,.16)'; snakeCtx.fillRect(0,0,size,size); snakeCtx.fillStyle='#fff7fb'; snakeCtx.beginPath(); const bw=Math.min(260,size-32), bh= snakeState==='gameover'?132:108, bx=(size-bw)/2, by=(size-bh)/2; drawFlappyRoundRect(snakeCtx,bx,by,bw,bh,22); snakeCtx.fill(); snakeCtx.lineWidth=2; snakeCtx.strokeStyle='#ff8fb8'; snakeCtx.stroke(); snakeCtx.fillStyle='#8f2d52'; snakeCtx.font='900 18px Nunito, sans-serif'; snakeCtx.fillText(snakeState==='gameover' ? `Koniec gry! ${snakeScore} pkt` : 'Snake Mąż 🐍', size/2, by+32); snakeCtx.font='800 13px Nunito, sans-serif'; snakeCtx.fillText(snakeState==='gameover' ? `Najlepszy wynik: ${snakeBest}` : 'Steruj strzałkami lub przesuwaj palcem', size/2, by+56); snakeCtx.fillText(snakeState==='gameover' ? 'Kliknij „Nowa gra”, aby zacząć od nowa' : 'Nagroda bonusowa od 12 pkt', size/2, by+80); } }
+    function snakeLoop(ts){ if(!snakeLoopId) return; if(!snakeLastTick) snakeLastTick=ts; if(ts-snakeLastTick >= snakeTickMs){ snakeLastTick=ts; if(snakeState==='playing') stepSnake(); } drawSnakeFrame(); snakeLoopId=requestAnimationFrame(snakeLoop); }
+    function stopSnakeLoop(){ if(snakeLoopId){ cancelAnimationFrame(snakeLoopId); snakeLoopId=null; } }
+    function startSnakeLoop(){ resizeSnakeCanvas(); resetSnakeGame(); }
+    let snakeTouchStart=null;
+    snakeCanvas.addEventListener('pointerdown', e=>{ const r=snakeCanvas.getBoundingClientRect(); snakeTouchStart={x:e.clientX-r.left,y:e.clientY-r.top}; primeAudio(); if(snakeState==='ready') startSnakeRun(); });
+    snakeCanvas.addEventListener('pointerup', e=>{ if(!snakeTouchStart) return; const r=snakeCanvas.getBoundingClientRect(); const dx=(e.clientX-r.left)-snakeTouchStart.x, dy=(e.clientY-r.top)-snakeTouchStart.y; if(Math.max(Math.abs(dx),Math.abs(dy))<8){ snakeTouchStart=null; return; } if(Math.abs(dx)>Math.abs(dy)) setSnakeDir(dx>0?1:-1,0); else setSnakeDir(0,dy>0?1:-1); snakeTouchStart=null; });
+    [['snakeUpBtn',0,-1],['snakeDownBtn',0,1],['snakeLeftBtn',-1,0],['snakeRightBtn',1,0]].forEach(([id,x,y])=>document.getElementById(id).addEventListener('click',()=>{ primeAudio(); setSnakeDir(x,y); }));
+    document.getElementById('snakeStart').addEventListener('click',()=>{ primeAudio(); startSnakeLoop(); });
+    window.addEventListener('keydown', e=>{ if(!gamesModal.classList.contains('open')||!panelSnake.classList.contains('active')) return; const map={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}; if(map[e.key]){ e.preventDefault(); setSnakeDir(...map[e.key]); }});
+    resizeSnakeCanvas(); resetSnakeGame();
+
     // Przełączanie zakładek gier i otwieranie/zamykanie modala
     let selectedGame = "memory";
     function switchGameTab(tabName) {
-      stopMemoryTimer(); stopFlappyLoop(); stopExtraGames();
+      stopMemoryTimer(); stopFlappyLoop(); stopSnakeLoop(); stopExtraGames();
       selectedGame = tabName;
-      const names = {memory:"Memory",flappy:"Flappy",reflex:"Reflex",karate:"Karate",crush:"Crush"};
+      const names = {memory:"Memory",flappy:"Flappy",snake:"Snake",reflex:"Reflex",karate:"Karate",crush:"Crush"};
       Object.entries(names).forEach(([key,name])=>{
         $("tab"+name+"Btn").classList.toggle("active",key===tabName);
         $("panel"+name).classList.toggle("active",key===tabName);
       });
       if(tabName==="memory") { if(!memCards.length)initMemoryGame();else resumeMemoryTimer(); }
       if(tabName==="flappy") startFlappyLoop();
+      if(tabName==="snake") startSnakeLoop();
       if(tabName==="crush" && !crushBoard.length) initCrush();
       refreshExtraHud();
     }
     function openGamesModal() {
-      updateBonusStatusBar(); gamesModal.classList.add("open"); switchGameTab(selectedGame);
+      updateBonusStatusBar(); renderDailyChallenges(); gamesModal.classList.add("open"); switchGameTab(selectedGame);
     }
     function closeGamesModal() {
-      gamesModal.classList.remove("open"); stopMemoryTimer(); stopFlappyLoop(); stopExtraGames();
+      gamesModal.classList.remove("open"); stopMemoryTimer(); stopFlappyLoop(); stopSnakeLoop(); stopExtraGames();
     }
 
     openGamesBtn.addEventListener("click", openGamesModal);
@@ -2841,11 +3178,15 @@
 
     tabMemoryBtn.addEventListener("click", () => switchGameTab("memory"));
     tabFlappyBtn.addEventListener("click", () => switchGameTab("flappy"));
+    tabSnakeBtn.addEventListener("click", () => switchGameTab("snake"));
     ["reflex","karate","crush"].forEach(name=>document.getElementById("tab"+name[0].toUpperCase()+name.slice(1)+"Btn").addEventListener("click",()=>switchGameTab(name)));
 
     window.addEventListener("resize", () => {
       if (gamesModal.classList.contains("open") && panelFlappy.classList.contains("active")) {
         resizeFlappyCanvas();
+      }
+      if (gamesModal.classList.contains("open") && panelSnake.classList.contains("active")) {
+        resizeSnakeCanvas();
       }
     });
 
@@ -2888,7 +3229,7 @@
       persistArchives();
       evaluateAchievements();
     }
-    function updateHomeDecor(regularLeft, bonusLeft) {
+    function updateHomeDecor(regularLeft, bonusLeft, challengeLeft = 0) {
       const now = new Date();
       updateAdventBanner(now);
       const days = Math.max(0, Math.round((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(2024,7,31))/86400000));
@@ -2898,7 +3239,7 @@
       $("greeting").textContent = now.getHours()<11 ? "Dzień dobry, Kochanie!" : now.getHours()>=20 ? "Coś miłego na dobranoc?" : "Co dziś dla Ciebie mam?";
       $("dailyHearts").replaceChildren(...Array.from({length:LIMIT_DZIENNY},(_,i)=>{
         const span=document.createElement("span"); span.textContent=i<regularLeft?"♥":"♡"; if(i>=regularLeft)span.className="spent"; return span;
-      }), ...Array.from({length:bonusLeft},()=>Object.assign(document.createElement("span"),{textContent:"🎁"})));
+      }), ...Array.from({length:bonusLeft},()=>Object.assign(document.createElement("span"),{textContent:"🎁"})), ...Array.from({length:challengeLeft},()=>Object.assign(document.createElement("span"),{textContent:"🎯"})));
       soundToggle.setAttribute("aria-pressed", String(soundEnabled));
     }
     function showHome() {
@@ -2956,8 +3297,8 @@
     allModals.forEach(m=>observer.observe(m,{attributes:true,attributeFilter:["class"]}));
     document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(lightbox.classList.contains("open")){lightbox.classList.remove("open");return;}allModals.forEach(m=>{if(m.id==="gamesModal" && m.classList.contains("open"))closeGamesModal();else m.classList.remove("open");});});
     const ACH_KEY="patyczki_achievements_v1", GAME_STATS_KEY="patyczki_extra_stats_v1";
-    const optionalBackupKeys=[STORAGE_DAILY_BONUS,STORAGE_MEM_BEST,ACH_KEY,GAME_STATS_KEY,"patyczki_advent_welcome_2026_12_01"];
-    const backupKeys=[STORAGE_DAILY_BONUS,ACH_KEY,GAME_STATS_KEY,"patyczki_advent_welcome_2026_12_01",STORAGE_REGULAR_DRAWN,STORAGE_GOLDEN_MONTH,STORAGE_DAILY_KEY,STORAGE_FAVS_KEY,STORAGE_WEEKLY_BONUS,STORAGE_MEM_BEST_LEGACY,STORAGE_MEM_BEST,STORAGE_FLAPPY_BEST,SOUND_KEY,WALLET_KEY,ALBUM_KEY,HISTORY_KEY,MIGRATION_KEY];
+    const optionalBackupKeys=[STORAGE_DAILY_BONUS,STORAGE_DAILY_CHALLENGES,STORAGE_MEM_BEST,ACH_KEY,GAME_STATS_KEY,"patyczki_advent_welcome_2026_12_01"];
+    const backupKeys=[STORAGE_DAILY_BONUS,STORAGE_DAILY_CHALLENGES,ACH_KEY,GAME_STATS_KEY,"patyczki_advent_welcome_2026_12_01",STORAGE_REGULAR_DRAWN,STORAGE_GOLDEN_MONTH,STORAGE_DAILY_KEY,STORAGE_FAVS_KEY,STORAGE_WEEKLY_BONUS,STORAGE_MEM_BEST_LEGACY,STORAGE_MEM_BEST,STORAGE_FLAPPY_BEST,SOUND_KEY,WALLET_KEY,ALBUM_KEY,HISTORY_KEY,MIGRATION_KEY];
     $("exportBtn").addEventListener("click",()=>{const data=Object.fromEntries(backupKeys.map(k=>[k,localStorage.getItem(k)]));const url=URL.createObjectURL(new Blob([JSON.stringify({app:"Patyczki",version:2,data},null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download=`patyczki-${getTodayKey()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
     $("importBtn").addEventListener("click",()=>$("importFile").click());
     $("importFile").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const b=JSON.parse(await file.text());if(b.app!=="Patyczki"||b.version!==2||!b.data||!backupKeys.every(k=>(optionalBackupKeys.includes(k)&&!Object.hasOwn(b.data,k))||(Object.hasOwn(b.data,k)&&(b.data[k]===null||typeof b.data[k]==="string"))))throw Error();if(!confirm("Zastąpić obecne postępy danymi z kopii zapasowej?"))return;backupKeys.forEach(k=>{if(!Object.hasOwn(b.data,k))return;b.data[k]==null?localStorage.removeItem(k):localStorage.setItem(k,b.data[k]);});location.reload();}catch{alert("Nieprawidłowy plik kopii zapasowej.");}finally{e.target.value="";}});
@@ -3078,6 +3419,7 @@
       ["fav25","💖","Romantyczka","25 ulubionych",()=>favorites.length>=25],
       ["memory","🧠","Mistrzyni pamięci","Memory w maks. 16 ruchach",()=>bestStored(STORAGE_MEM_BEST)>0&&bestStored(STORAGE_MEM_BEST)<=16],
       ["flappy","🚀","Latający Mąż","25 punktów we Flappy",()=>bestStored(STORAGE_FLAPPY_BEST)>=25],
+      ["snake","🐍","Wężowa miłość","12 punktów w Snake Mąż",()=>numberStat("snakeBest")>=12],
       ["reflex","⚡","Błyskawica","Średni refleks do 300 ms",()=>numberStat("reflexBest")>0&&numberStat("reflexBest")<=300],
       ["karate","🥋","Sensei Ola","25 punktów w Karate Ola",()=>numberStat("karateBest")>=25],
       ["crush","💕","Królowa serduszek","1000 punktów w Heart Crush",()=>numberStat("crushBest")>=1000],
@@ -3093,10 +3435,13 @@
       ["fav10","🌸","Moje skarby","10 ulubionych",()=>favorites.length>=10],
       ["memoryPerfect","🧩","Pamięć absolutna","Ukończ Memory w dokładnie 8 ruchach",()=>bestStored(STORAGE_MEM_BEST)===8],
       ["flappy10","🐦","Mąż na skrzydłach","10 punktów we Flappy",()=>bestStored(STORAGE_FLAPPY_BEST)>=10],
+      ["snake20","💚","Turbo wąż","20 punktów w Snake Mąż",()=>numberStat("snakeBest")>=20],
       ["reflex250","⚡","Szybsza od błyskawicy","Średni refleks do 250 ms",()=>numberStat("reflexBest")>0&&numberStat("reflexBest")<=250],
       ["karate40","🏅","Czarny pas","40 punktów w Karate Ola",()=>numberStat("karateBest")>=40],
       ["crush2000","🍬","Serduszkowa mistrzyni","2000 punktów w Heart Crush",()=>numberStat("crushBest")>=2000],
-      ["allGames","🕹️","Wszechstronna gamerka","Ukończ każdą z 5 mini-gier od wersji 2.5",()=>["memory","flappy","reflex","karate","crush"].every(k=>numberStat(k+"Played")>0)],
+      ["allGames","🕹️","Wszechstronna gamerka","Ukończ każdą z 6 mini-gier",()=>["memory","flappy","snake","reflex","karate","crush"].every(k=>numberStat(k+"Played")>0)],
+      ["challenge1","🎯","Plan dnia","Ukończ komplet codziennych wyzwań",()=>dailyChallengeState.rewardEarned],
+      ["challenge5","🏹","Moc wyzwań","Ukończ komplet wyzwań 5 razy",()=>numberStat("challengeDays")>=5],
       ["games100","🏆","Legenda Patyczków","100 ukończonych gier od wersji 2.5",()=>numberStat("completed")>=100]
     ];
     function evaluateAchievements(){let changed=false;for(const [id,emoji,title,desc,condition] of achDefs){if(!achievements[id]&&condition()){achievements[id]=getTodayKey();changed=true;}}if(changed)localStorage.setItem(ACH_KEY,JSON.stringify(achievements));if($("ourModal").classList.contains("open")&&!$("ourAch").hidden)renderAchievements(false);}
@@ -3113,8 +3458,8 @@
     function ourTab(ach){$("ourTimeline").hidden=ach;$("ourAch").hidden=!ach;$("ourTimelineBtn").classList.toggle("active",!ach);$("ourAchBtn").classList.toggle("active",ach);if(ach)renderAchievements();else renderTimeline();}
     $("openOurBtn").addEventListener("click",()=>openExtra("ourModal",()=>ourTab(false)));
     $("ourTimelineBtn").addEventListener("click",()=>ourTab(false));$("ourAchBtn").addEventListener("click",()=>ourTab(true));
-    function finishGame(kind,score){gameStats.completed=numberStat("completed")+1;gameStats[kind+"Played"]=numberStat(kind+"Played")+1;if(Number.isFinite(score)){const key=kind+"Best",old=numberStat(key);gameStats[key]=kind==="reflex"?(old?Math.min(old,score):score):Math.max(old,score);}localStorage.setItem(GAME_STATS_KEY,JSON.stringify(gameStats));evaluateAchievements();refreshExtraHud();}
-    function refreshExtraHud(){ $("reflexBest").textContent="Rekord: "+(numberStat("reflexBest")?numberStat("reflexBest")+" ms":"—");$("karateBest").textContent="Rekord: "+numberStat("karateBest");$("crushBest").textContent="Rekord: "+numberStat("crushBest"); }
+    function finishGame(kind,score){gameStats.completed=numberStat("completed")+1;gameStats[kind+"Played"]=numberStat(kind+"Played")+1;if(Number.isFinite(score)){const key=kind+"Best",old=numberStat(key);gameStats[key]=kind==="reflex"?(old?Math.min(old,score):score):Math.max(old,score);}localStorage.setItem(GAME_STATS_KEY,JSON.stringify(gameStats));updateChallengeProgress({type:"gameCompleted", game:kind, score:Number.isFinite(score)?score:undefined});evaluateAchievements();refreshExtraHud();}
+    function refreshExtraHud(){ $("reflexBest").textContent="Rekord: "+(numberStat("reflexBest")?numberStat("reflexBest")+" ms":"—");$("karateBest").textContent="Rekord: "+numberStat("karateBest");$("crushBest").textContent="Rekord: "+numberStat("crushBest"); const sb=$("snakeBestHud"); if(sb) sb.textContent=numberStat("snakeBest")||0; }
     // Refleks: monotoniczny zegar, 5 prawidłowych prób; opuszczenie zakładki anuluje sesję.
     let reflexState="idle", reflexTimer=null, reflexTimes=[], reflexAt=0;
     function stopReflex(){clearTimeout(reflexTimer);reflexTimer=null;if(reflexState!=="idle"){reflexState="idle";$("reflexPad").className="reflex-pad";$("reflexPad").disabled=true;$("reflexPad").textContent="Gotowa?";$("reflexStart").disabled=false;$("reflexStart").textContent="Rozpocznij ⚡";$("reflexResult").textContent="Próba przerwana";$("reflexRound").textContent="Próba: 0/5";}}
@@ -3147,7 +3492,7 @@
     $("crushStart").addEventListener("click",initCrush);
     function stopExtraGames(){stopReflex();stopKarate();/* Heart Crush nie ma zegara; zachowujemy rozpoczętą planszę. */}
     document.addEventListener("visibilitychange",()=>{if(document.hidden){stopExtraGames();}});
-    evaluateAchievements();refreshExtraHud();
+    evaluateAchievements();refreshExtraHud(); renderDailyChallenges();
 
 
     // Inicjalizacja stanu startowego
