@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="robots" content="noindex, nofollow, noimageindex">
-  <meta name="patyczki-version" content="2.8.2">
+  <meta name="patyczki-version" content="2.8.3">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Patyczki dla Oli ❤️</title>
 
@@ -1190,6 +1190,23 @@
     .snake-controls .game-action-btn { min-height:44px; padding:0; }
     .snake-controls .empty { visibility:hidden; }
 
+
+    /* 2.8.3: szybki dotyk bez double-tap zoom, przewijanie pozostaje dostępne. */
+    html, body, .modal-sheet, button, .modal-overlay, .lightbox, .album-tile, .fav-thumb, .photo-card { touch-action: manipulation; }
+    #panelSnake { gap:10px; }
+    #panelSnake .snake-wrap { width:100%; max-width:390px; height:auto; min-height:0; aspect-ratio:1; border:3px solid #fff; border-radius:20px; background:#421a35; flex-shrink:0; touch-action:none; }
+    #snakeCanvas { width:100%; height:100%; display:block; touch-action:none; }
+    .snake-console { width:100%; max-width:390px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px; border:1px solid #e8b3c9; border-radius:20px; background:#fff8fb; }
+    #panelSnake .snake-controls { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; width:min(57%,188px); max-width:none; margin:0; flex-shrink:0; touch-action:none; }
+    .snake-direction { display:grid; place-items:center; aspect-ratio:1; min-height:44px; border-radius:13px; border:1px solid #c63a70; background:linear-gradient(145deg,#ed5b91,#be245f); color:white; box-shadow:0 3px 0 #9b1d4c; cursor:pointer; padding:0; touch-action:none; -webkit-user-select:none; }
+    .snake-direction svg { width:24px; height:24px; pointer-events:none; }
+    .snake-direction:active,.snake-direction.pressed { transform:translateY(2px); background:#8d2455; box-shadow:0 1px 0 #76163d; }
+    .snake-direction:focus-visible { outline:3px solid #70213f; outline-offset:2px; }
+    .snake-command { min-width:0; flex:1; display:flex; flex-direction:column; gap:8px; align-items:stretch; }
+    .snake-command .game-action-btn { width:100%; min-height:44px; font-size:13px; padding:8px 4px; }
+    .snake-command p { font-size:11px; color:#8f2d52; line-height:1.35; text-align:center; font-weight:800; }
+    #snakeResult { min-height:20px; }
+
   </style>
 </head>
 <body>
@@ -1368,7 +1385,7 @@
       </div>
       <div class="game-panel" id="panelSnake">
         <p class="new-game-help">🎁 Cel bonusu: min. 12 pkt</p>
-        <p class="new-game-help">Steruj wężem z Twoją głową i zbieraj serduszka. Uważaj na ściany i własny ogon!</p>
+        <p class="new-game-help">Nakarm męża serduszkami! Omijaj ściany i własny ogon ❤️</p>
         <div class="game-stats-row">
           <span class="stat-chip">Wynik: <strong id="snakeScoreHud">0</strong></span>
           <span class="stat-chip">Cel bonusu: <strong>12 pkt</strong></span>
@@ -1377,16 +1394,11 @@
         <div class="flappy-wrap snake-wrap">
           <canvas id="snakeCanvas"></canvas>
         </div>
-        <div class="snake-controls">
-          <span class="empty"></span>
-          <button class="game-action-btn" id="snakeUpBtn">⬆️</button>
-          <span class="empty"></span>
-          <button class="game-action-btn" id="snakeLeftBtn">⬅️</button>
-          <button class="game-action-btn" id="snakeDownBtn">⬇️</button>
-          <button class="game-action-btn" id="snakeRightBtn">➡️</button>
+        <div class="snake-console">
+          <div class="snake-controls" aria-label="Sterowanie kierunkiem"><span class="empty"></span><button type="button" class="snake-direction" id="snakeUpBtn" aria-label="Góra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button><span class="empty"></span><button type="button" class="snake-direction" id="snakeLeftBtn" aria-label="Lewo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button><button type="button" class="snake-direction" id="snakeDownBtn" aria-label="Dół"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></button><button type="button" class="snake-direction" id="snakeRightBtn" aria-label="Prawo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>
+          <div class="snake-command"><button type="button" class="game-action-btn" id="snakeStart">Start 🐍</button><p>Strzałki lub przesunięcie palcem po planszy</p></div>
         </div>
         <p class="new-game-result" id="snakeResult" aria-live="polite"></p>
-        <button class="game-action-btn" id="snakeStart">Nowa gra 🐍</button>
       </div>
       <div class="game-panel" id="panelReflex">
         <p class="new-game-help">🎁 Cel bonusu: średnia maks. 300 ms (5 prób)</p>
@@ -3112,48 +3124,42 @@
     });
 
 
-    // --- GRA 3: SNAKE MĄŻ ---
+    // --- GRA 3: SNAKE MĄŻ (2.8.3) ---
     const snakeCanvas = document.getElementById("snakeCanvas"), panelSnake = document.getElementById("panelSnake");
     const snakeCtx = snakeCanvas.getContext('2d');
-    let snakeGrid = 14, snakeCell = 20, snakeLoopId = null, snakeLastTick = 0, snakeTickMs = 150;
-    let snake = [], snakeDir = {x:1,y:0}, snakeNextDir = {x:1,y:0}, snakeFood = {x:8,y:8}, snakeScore = 0, snakeBest = 0, snakeRunning = false, snakeState = 'idle';
-    const snakeScoreHud = document.getElementById('snakeScoreHud');
-    const snakeBestHud = document.getElementById('snakeBestHud');
+    const snakeGrid=11;
+    let snakeCell=30, snakeSize=330, snakeLoopId=null, snakeLastTick=0, snakeTickMs=210;
+    let snake=[], snakeDir={x:1,y:0}, snakeTurns=[], snakeFood=null, snakeScore=0, snakeBest=0, snakeState='idle', snakeTouchStart=null;
+    const snakeScoreHud=document.getElementById('snakeScoreHud'), snakeBestHud=document.getElementById('snakeBestHud');
+    const snakeStartBtn=document.getElementById('snakeStart'), snakeResultEl=document.getElementById('snakeResult');
     function resizeSnakeCanvas(){
-      const wrap = snakeCanvas.parentElement;
-      const size = Math.max(100, Math.min(wrap.clientWidth || 320, 340));
-      const ratio = window.devicePixelRatio || 1;
-      snakeCanvas.width = size * ratio; snakeCanvas.height = size * ratio;
-      snakeCanvas.style.width = size + 'px'; snakeCanvas.style.height = size + 'px';
-      snakeCtx.setTransform(ratio,0,0,ratio,0,0);
-      snakeCell = size / snakeGrid;
-      drawSnakeFrame();
+      const wrap=snakeCanvas.parentElement;
+      if(!wrap.clientWidth)return;
+      snakeSize=wrap.clientWidth; snakeCell=snakeSize/snakeGrid;
+      const ratio=Math.min(3,window.devicePixelRatio||1);
+      snakeCanvas.width=Math.round(snakeSize*ratio); snakeCanvas.height=snakeCanvas.width;
+      snakeCtx.setTransform(snakeCanvas.width/snakeSize,0,0,snakeCanvas.height/snakeSize,0,0);drawSnakeFrame();
     }
-    function spawnSnakeFood(){
-      const free=[]; for(let y=0;y<snakeGrid;y++) for(let x=0;x<snakeGrid;x++) if(!snake.some(s=>s.x===x&&s.y===y)) free.push({x,y});
-      snakeFood = free[Math.floor(Math.random()*free.length)] || {x:5,y:5};
-    }
-    function resetSnakeGame(){
-      snake = [{x:5,y:7},{x:4,y:7},{x:3,y:7}];
-      snakeDir = {x:1,y:0}; snakeNextDir = {x:1,y:0}; snakeScore = 0; snakeTickMs = 150; snakeState='ready'; snakeRunning=false;
-      snakeScoreHud.textContent = '0'; snakeBestHud.textContent = String(snakeBest||0); document.getElementById('snakeResult').textContent = 'Kliknij „Nowa gra” albo strzałkę i zacznij!';
-      spawnSnakeFood(); drawSnakeFrame();
-    }
-    function setSnakeDir(x,y){ if (x===-snakeDir.x && y===-snakeDir.y) return; snakeNextDir={x,y}; if(snakeState==='ready'){ startSnakeRun(); } }
-    function startSnakeRun(){ if(snakeState==='playing') return; snakeState='playing'; snakeRunning=true; snakeLastTick=0; stopSnakeLoop(); snakeLoopId=requestAnimationFrame(snakeLoop); }
-    function snakeGameOver(){ if(snakeState==='gameover') return; snakeState='gameover'; snakeRunning=false; playWoodTap(0,170); if(snakeScore>snakeBest){ snakeBest=snakeScore; snakeBestHud.textContent=String(snakeBest); } finishGame('snake', snakeScore); const awarded=tryUnlockDailyBonus('snake', snakeScore); let msg=`Koniec gry! Wynik: ${snakeScore} pkt 🐍`; const reward=bonusResultText('snake',snakeScore,awarded); if(reward) msg += ' • ' + reward; document.getElementById('snakeResult').textContent=msg; drawSnakeFrame(); }
-    function stepSnake(){ snakeDir = snakeNextDir; const head={x: snake[0].x+snakeDir.x, y: snake[0].y+snakeDir.y}; if(head.x<0||head.y<0||head.x>=snakeGrid||head.y>=snakeGrid||snake.some(s=>s.x===head.x&&s.y===head.y)){ snakeGameOver(); return; } snake.unshift(head); if(head.x===snakeFood.x&&head.y===snakeFood.y){ snakeScore++; snakeScoreHud.textContent=String(snakeScore); playSoftPop(560); snakeTickMs=Math.max(78,150 - snakeScore*3); spawnSnakeFood(); } else { snake.pop(); } }
-    function drawSnakeHead(x,y,size){ snakeCtx.save(); snakeCtx.beginPath(); snakeCtx.arc(x+size/2, y+size/2, size*0.42, 0, Math.PI*2); snakeCtx.closePath(); snakeCtx.fillStyle='#fff5f9'; snakeCtx.fill(); snakeCtx.clip(); if (headImageLoaded && headImage.naturalWidth > 0) { const iw=headImage.naturalWidth, ih=headImage.naturalHeight; const side=Math.min(iw,ih), sx=(iw-side)/2, sy=(ih-side)/2; snakeCtx.drawImage(headImage, sx, sy, side, side, x+size*0.08, y+size*0.08, size*0.84, size*0.84); } else { snakeCtx.fillStyle='#ff85b3'; snakeCtx.fillRect(x+size*0.08,y+size*0.08,size*0.84,size*0.84); snakeCtx.font=(size*0.52)+'px sans-serif'; snakeCtx.textAlign='center'; snakeCtx.textBaseline='middle'; snakeCtx.fillText('😎', x+size/2, y+size/2+1); } snakeCtx.restore(); snakeCtx.beginPath(); snakeCtx.arc(x+size/2, y+size/2, size*0.42, 0, Math.PI*2); snakeCtx.lineWidth=2; snakeCtx.strokeStyle='#fff'; snakeCtx.stroke(); }
-    function drawSnakeFrame(){ const size = parseFloat(snakeCanvas.style.width||'320'); snakeCtx.clearRect(0,0,size,size); const grad=snakeCtx.createLinearGradient(0,0,0,size); grad.addColorStop(0,'#fff7fb'); grad.addColorStop(1,'#ffe1ec'); snakeCtx.fillStyle=grad; snakeCtx.fillRect(0,0,size,size); for(let y=0;y<snakeGrid;y++) for(let x=0;x<snakeGrid;x++){ snakeCtx.fillStyle=(x+y)%2===0?'rgba(255,255,255,.38)':'rgba(255,220,233,.5)'; snakeCtx.fillRect(x*snakeCell,y*snakeCell,snakeCell,snakeCell);} snakeCtx.font=(snakeCell*0.65)+'px sans-serif'; snakeCtx.textAlign='center'; snakeCtx.textBaseline='middle'; snakeCtx.fillText('💖', snakeFood.x*snakeCell+snakeCell/2, snakeFood.y*snakeCell+snakeCell/2+1); snake.forEach((part,idx)=>{ const px=part.x*snakeCell, py=part.y*snakeCell; if(idx===0) drawSnakeHead(px,py,snakeCell); else { snakeCtx.fillStyle=idx%2===0?'#ff7ead':'#ff98bf'; snakeCtx.fillRect(px+2,py+2,snakeCell-4,snakeCell-4); snakeCtx.strokeStyle='rgba(255,255,255,.45)'; snakeCtx.strokeRect(px+2,py+2,snakeCell-4,snakeCell-4);} }); if(snakeState==='ready' || snakeState==='gameover'){ snakeCtx.fillStyle='rgba(80,20,42,.16)'; snakeCtx.fillRect(0,0,size,size); snakeCtx.fillStyle='#fff7fb'; snakeCtx.beginPath(); const bw=Math.min(260,size-32), bh= snakeState==='gameover'?132:108, bx=(size-bw)/2, by=(size-bh)/2; drawFlappyRoundRect(snakeCtx,bx,by,bw,bh,22); snakeCtx.fill(); snakeCtx.lineWidth=2; snakeCtx.strokeStyle='#ff8fb8'; snakeCtx.stroke(); snakeCtx.fillStyle='#8f2d52'; snakeCtx.font='900 18px Nunito, sans-serif'; snakeCtx.fillText(snakeState==='gameover' ? `Koniec gry! ${snakeScore} pkt` : 'Snake Mąż 🐍', size/2, by+32); snakeCtx.font='800 13px Nunito, sans-serif'; snakeCtx.fillText(snakeState==='gameover' ? `Najlepszy wynik: ${snakeBest}` : 'Steruj strzałkami lub przesuwaj palcem', size/2, by+56); snakeCtx.fillText(snakeState==='gameover' ? 'Kliknij „Nowa gra”, aby zacząć od nowa' : 'Nagroda bonusowa od 12 pkt', size/2, by+80); } }
-    function snakeLoop(ts){ if(!snakeLoopId) return; if(!snakeLastTick) snakeLastTick=ts; if(ts-snakeLastTick >= snakeTickMs){ snakeLastTick=ts; if(snakeState==='playing') stepSnake(); } drawSnakeFrame(); if(snakeState==='playing') snakeLoopId=requestAnimationFrame(snakeLoop); else snakeLoopId=null; }
-    function stopSnakeLoop(){ if(snakeLoopId){ cancelAnimationFrame(snakeLoopId); snakeLoopId=null; } }
-    function startSnakeLoop(){ stopSnakeLoop(); snakeBest=numberStat("snakeBest"); resizeSnakeCanvas(); resetSnakeGame(); }
-    let snakeTouchStart=null;
-    snakeCanvas.addEventListener('pointerdown', e=>{ const r=snakeCanvas.getBoundingClientRect(); snakeTouchStart={x:e.clientX-r.left,y:e.clientY-r.top}; primeAudio(); if(snakeState==='ready') startSnakeRun(); });
-    snakeCanvas.addEventListener('pointerup', e=>{ if(!snakeTouchStart) return; const r=snakeCanvas.getBoundingClientRect(); const dx=(e.clientX-r.left)-snakeTouchStart.x, dy=(e.clientY-r.top)-snakeTouchStart.y; if(Math.max(Math.abs(dx),Math.abs(dy))<8){ snakeTouchStart=null; return; } if(Math.abs(dx)>Math.abs(dy)) setSnakeDir(dx>0?1:-1,0); else setSnakeDir(0,dy>0?1:-1); snakeTouchStart=null; });
-    [['snakeUpBtn',0,-1],['snakeDownBtn',0,1],['snakeLeftBtn',-1,0],['snakeRightBtn',1,0]].forEach(([id,x,y])=>document.getElementById(id).addEventListener('click',()=>{ primeAudio(); setSnakeDir(x,y); }));
-    document.getElementById('snakeStart').addEventListener('click',()=>{ primeAudio(); startSnakeLoop(); startSnakeRun(); });
-    window.addEventListener('keydown', e=>{ if(!gamesModal.classList.contains('open')||!panelSnake.classList.contains('active')) return; const map={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}; if(map[e.key]){ e.preventDefault(); setSnakeDir(...map[e.key]); }});
+    function spawnSnakeFood(){const free=[];for(let y=0;y<snakeGrid;y++)for(let x=0;x<snakeGrid;x++)if(!snake.some(p=>p.x===x&&p.y===y))free.push({x,y});snakeFood=free.length?free[Math.floor(Math.random()*free.length)]:null;}
+    function stopSnakeLoop(){if(snakeLoopId!==null)cancelAnimationFrame(snakeLoopId);snakeLoopId=null;snakeTouchStart=null;}
+    function resetSnakeGame(){stopSnakeLoop();snake=[{x:4,y:5},{x:3,y:5},{x:2,y:5}];snakeDir={x:1,y:0};snakeTurns=[];snakeScore=0;snakeTickMs=210;snakeState='ready';snakeLastTick=0;snakeScoreHud.textContent='0';snakeBestHud.textContent=String(snakeBest);snakeStartBtn.textContent='Start 🐍';snakeStartBtn.disabled=false;snakeResultEl.textContent='Gotowa? Zbierz 12 serduszek!';spawnSnakeFood();drawSnakeFrame();}
+    function startSnakeLoop(){snakeBest=numberStat('snakeBest');resizeSnakeCanvas();resetSnakeGame();}
+    function startSnakeRun(){if(snakeState!=='ready')return;snakeState='playing';snakeLastTick=0;snakeStartBtn.textContent='Gram…';snakeStartBtn.disabled=true;snakeResultEl.textContent='';drawSnakeFrame();snakeLoopId=requestAnimationFrame(snakeLoop);}
+    function setSnakeDir(x,y){if(snakeState!=='ready'&&snakeState!=='playing')return;const last=snakeTurns[snakeTurns.length-1]||snakeDir;if(x===-last.x&&y===-last.y)return;if(x!==last.x||y!==last.y){if(snakeTurns.length>=2)return;snakeTurns.push({x,y});}if(snakeState==='ready')startSnakeRun();}
+    function snakeGameOver(won=false){if(snakeState!=='playing')return;snakeState='gameover';stopSnakeLoop();snakeStartBtn.disabled=false;snakeStartBtn.textContent='Zagraj ponownie';if(won)playRevealChime(true);else playWoodTap(0,170);snakeBest=Math.max(snakeBest,snakeScore);snakeBestHud.textContent=String(snakeBest);finishGame('snake',snakeScore);const awarded=tryUnlockDailyBonus('snake',snakeScore),reward=bonusResultText('snake',snakeScore,awarded);snakeResultEl.textContent=(won?'Cała plansza Twoja! 🏆':'Koniec gry!')+` ${snakeScore} pkt`+(reward?' • '+reward:'');drawSnakeFrame();}
+    function stepSnake(){if(snakeTurns.length)snakeDir=snakeTurns.shift();const h={x:snake[0].x+snakeDir.x,y:snake[0].y+snakeDir.y};const eating=snakeFood&&h.x===snakeFood.x&&h.y===snakeFood.y;const collision=(eating?snake:snake.slice(0,-1)).some(p=>p.x===h.x&&p.y===h.y);if(h.x<0||h.y<0||h.x>=snakeGrid||h.y>=snakeGrid||collision){snakeGameOver();return;}snake.unshift(h);if(eating){snakeScore++;snakeScoreHud.textContent=String(snakeScore);playSoftPop(560);snakeTickMs=Math.max(125,210-snakeScore*3);spawnSnakeFood();if(!snakeFood)snakeGameOver(true);}else snake.pop();}
+    function drawSnakeHead(x,y,c){const ctx=snakeCtx,midX=x+c/2,midY=y+c/2,r=c*.48;ctx.save();ctx.beginPath();ctx.arc(midX,midY,r,0,Math.PI*2);ctx.fillStyle='#fff4f8';ctx.fill();ctx.clip();if(headImageLoaded&&headImage.naturalWidth>0){const iw=headImage.naturalWidth,ih=headImage.naturalHeight,side=Math.min(iw,ih);ctx.drawImage(headImage,(iw-side)/2,(ih-side)/2,side,side,midX-r,midY-r,r*2,r*2);}else{ctx.font=`${c*.7}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('😎',midX,midY);}ctx.restore();ctx.beginPath();ctx.arc(midX,midY,r-1,0,Math.PI*2);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();}
+    function drawSnakeFrame(){const ctx=snakeCtx,c=snakeCell,size=snakeSize;ctx.clearRect(0,0,size,size);ctx.fillStyle='#421a35';ctx.fillRect(0,0,size,size);for(let y=0;y<snakeGrid;y++)for(let x=0;x<snakeGrid;x++){ctx.fillStyle=(x+y)%2?'#49203e':'#542745';ctx.fillRect(x*c,y*c,c,c);}if(snakeFood){const x=(snakeFood.x+.5)*c,y=(snakeFood.y+.5)*c;ctx.save();ctx.shadowColor='#ff84b4';ctx.shadowBlur=8;ctx.fillStyle='#ff6098';ctx.beginPath();ctx.moveTo(x,y+c*.31);ctx.bezierCurveTo(x-c*.62,y-c*.07,x-c*.38,y-c*.43,x,y-c*.16);ctx.bezierCurveTo(x+c*.38,y-c*.43,x+c*.62,y-c*.07,x,y+c*.31);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#fff0f6';ctx.lineWidth=1.5;ctx.stroke();ctx.restore();}for(let i=snake.length-1;i>=1;i--){const p=snake[i];ctx.fillStyle=i%2?'#e95d90':'#c92d69';drawFlappyRoundRect(ctx,p.x*c+1,p.y*c+1,c-2,c-2,c*.26);ctx.fill();ctx.strokeStyle='#ffb3cf';ctx.lineWidth=1;ctx.stroke();}if(snake.length)drawSnakeHead(snake[0].x*c,snake[0].y*c,c);}
+    function snakeLoop(ts){if(snakeState!=='playing')return;if(!snakeLastTick)snakeLastTick=ts;if(ts-snakeLastTick>=snakeTickMs){snakeLastTick=ts;stepSnake();}drawSnakeFrame();if(snakeState==='playing')snakeLoopId=requestAnimationFrame(snakeLoop);else snakeLoopId=null;}
+    function handleSnakeSwipe(e){if(!snakeTouchStart||snakeTouchStart.id!==e.pointerId)return;const dx=e.clientX-snakeTouchStart.x,dy=e.clientY-snakeTouchStart.y;if(Math.max(Math.abs(dx),Math.abs(dy))<Math.max(12,snakeCell*.45))return;if(Math.abs(dx)>Math.abs(dy))setSnakeDir(Math.sign(dx),0);else setSnakeDir(0,Math.sign(dy));if(snakeTouchStart){snakeTouchStart.x=e.clientX;snakeTouchStart.y=e.clientY;snakeTouchStart.moved=true;}}
+    snakeCanvas.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;e.preventDefault();primeAudio();snakeTouchStart={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};try{snakeCanvas.setPointerCapture(e.pointerId);}catch(_){}});
+    snakeCanvas.addEventListener('pointermove',handleSnakeSwipe);
+    snakeCanvas.addEventListener('pointerup',e=>{if(!snakeTouchStart||snakeTouchStart.id!==e.pointerId)return;handleSnakeSwipe(e);if(snakeTouchStart&&!snakeTouchStart.moved&&snakeState==='ready')startSnakeRun();snakeTouchStart=null;});
+    ['pointercancel','lostpointercapture'].forEach(ev=>snakeCanvas.addEventListener(ev,()=>snakeTouchStart=null));
+    [['snakeUpBtn',0,-1],['snakeDownBtn',0,1],['snakeLeftBtn',-1,0],['snakeRightBtn',1,0]].forEach(([id,x,y])=>{const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;e.preventDefault();primeAudio();setSnakeDir(x,y);b.classList.add('pressed');try{b.setPointerCapture(e.pointerId);}catch(_){}});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>b.classList.remove('pressed')));b.addEventListener('click',e=>{if(e.detail===0){primeAudio();setSnakeDir(x,y);}});});
+    snakeStartBtn.addEventListener('click',()=>{primeAudio();if(snakeState==='playing')return;if(snakeState!=='ready')resetSnakeGame();startSnakeRun();});
+    window.addEventListener('keydown',e=>{if(!gamesModal.classList.contains('open')||!panelSnake.classList.contains('active'))return;const map={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};if(map[e.key]){e.preventDefault();if(!e.repeat)setSnakeDir(...map[e.key]);}});
+    headImage.addEventListener('load',()=>{if(panelSnake.classList.contains('active'))drawSnakeFrame();});
 
     // Przełączanie zakładek gier i otwieranie/zamykanie modala
     let selectedGame = "memory";
@@ -3167,7 +3173,7 @@
       });
       if(tabName==="memory") { if(!memCards.length)initMemoryGame();else resumeMemoryTimer(); }
       if(tabName==="flappy") startFlappyLoop();
-      if(tabName==="snake") startSnakeLoop();
+      if(tabName==="snake") { startSnakeLoop(); requestAnimationFrame(()=>{if(selectedGame!=="snake"||!gamesModal.classList.contains("open"))return;const sheet=panelSnake.closest(".modal-sheet");sheet.scrollTop+=panelSnake.getBoundingClientRect().top-sheet.getBoundingClientRect().top-10;}); }
       if(tabName==="crush" && !crushBoard.length) initCrush();
       refreshExtraHud();
     }
@@ -3517,7 +3523,8 @@
     function paintCrush(clearing=new Set()){const grid=$("crushGrid");grid.replaceChildren();crushBoard.forEach((v,i)=>{const b=document.createElement("button");b.type="button";b.className="crush-cell"+(i===crushSelected?" selected":"")+(clearing.has(i)?" clearing":"");b.textContent=CRUSH_ICONS[v]||"";b.setAttribute("aria-label",`Wiersz ${Math.floor(i/6)+1}, kolumna ${i%6+1}, ${CRUSH_ICONS[v]}`);b.setAttribute("aria-pressed",String(i===crushSelected));b.disabled=crushBusy||crushFinished;b.addEventListener("click",()=>tapCrush(i));grid.append(b);});$("crushMoves").textContent="Ruchy: "+crushMoves;$("crushScore").textContent=crushPoints+" pkt";}
     function initCrush(){crushEpoch++;crushBoard=newCrushBoard();crushMoves=20;crushPoints=0;crushBusy=false;crushFinished=false;crushSelected=-1;$("crushResult").textContent="";paintCrush();}
     const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-    async function tapCrush(i){if(crushBusy||crushFinished)return;if(crushSelected<0){crushSelected=i;paintCrush();return;}const a=crushSelected;crushSelected=-1;if(a===i){paintCrush();return;}if(Math.abs(Math.floor(a/6)-Math.floor(i/6))+Math.abs(a%6-i%6)!==1){crushSelected=i;paintCrush();return;}swapTiles(crushBoard,a,i);let matched=crushMatches(crushBoard);if(!matched.size){swapTiles(crushBoard,a,i);$("crushResult").textContent="Ta zamiana nie tworzy trójki – spróbuj inaczej!";paintCrush();return;}crushMoves--;crushBusy=true;const epoch=crushEpoch;let chain=0;while(matched.size){chain++;crushPoints+=matched.size*10*chain;paintCrush(matched);await delay(170);if(epoch!==crushEpoch)return;crushRefill(crushBoard,matched);paintCrush();await delay(100);if(epoch!==crushEpoch)return;matched=crushMatches(crushBoard);if(chain>=30&&matched.size){crushBoard=newCrushBoard();break;}}crushBusy=false;if(!crushMoves){crushFinished=true;$("crushResult").textContent=`Koniec gry! ${crushPoints} punktów 💕`;finishGame("crush",crushPoints);const awarded=tryUnlockDailyBonus("crush",crushPoints);const reward=bonusResultText("crush",crushPoints,awarded);if(reward)$("crushResult").textContent+=" • "+reward;}else if(!hasCrushMove(crushBoard)){crushBoard=newCrushBoard();$("crushResult").textContent="Brak ruchów – nowy układ serduszek!";}else{$("crushResult").textContent=chain>1?`Kaskada ×${chain}! ✨`:"Pięknie! 💕";}paintCrush();}
+    function crushSound(effect,value){try{if(effect==="pop")playSoftPop(value);else if(effect==="tap")playWoodTap(0,value);else playRevealChime(value);}catch(_){/* Efekty nie mogą przerwać gry. */}}
+    async function tapCrush(i){if(crushBusy||crushFinished)return;if(crushSelected<0){crushSelected=i;crushSound("pop",350);paintCrush();return;}const a=crushSelected;crushSelected=-1;if(a===i){crushSound("tap",280);paintCrush();return;}if(Math.abs(Math.floor(a/6)-Math.floor(i/6))+Math.abs(a%6-i%6)!==1){crushSelected=i;crushSound("pop",350);paintCrush();return;}swapTiles(crushBoard,a,i);let matched=crushMatches(crushBoard);if(!matched.size){swapTiles(crushBoard,a,i);crushSound("tap",180);$("crushResult").textContent="Ta zamiana nie tworzy trójki – spróbuj inaczej!";paintCrush();return;}crushMoves--;crushBusy=true;const epoch=crushEpoch;let chain=0;while(matched.size){chain++;crushSound("pop",Math.min(1050,510+(chain-1)*110));crushPoints+=matched.size*10*chain;paintCrush(matched);await delay(170);if(epoch!==crushEpoch)return;crushRefill(crushBoard,matched);paintCrush();await delay(100);if(epoch!==crushEpoch)return;matched=crushMatches(crushBoard);if(chain>=30&&matched.size){crushBoard=newCrushBoard();break;}}crushBusy=false;if(!crushMoves){crushFinished=true;$("crushResult").textContent=`Koniec gry! ${crushPoints} punktów 💕`;finishGame("crush",crushPoints);const awarded=tryUnlockDailyBonus("crush",crushPoints);const reward=bonusResultText("crush",crushPoints,awarded);if(reward)$("crushResult").textContent+=" • "+reward;crushSound("chime",awarded);}else if(!hasCrushMove(crushBoard)){crushBoard=newCrushBoard();$("crushResult").textContent="Brak ruchów – nowy układ serduszek!";}else{$("crushResult").textContent=chain>1?`Kaskada ×${chain}! ✨`:"Pięknie! 💕";}paintCrush();}
     $("crushStart").addEventListener("click",initCrush);
     function stopExtraGames(){stopReflex();stopKarate();stopSnakeLoop();/* Heart Crush nie ma zegara; zachowujemy rozpoczętą planszę. */}
     document.addEventListener("visibilitychange",()=>{if(document.hidden){stopExtraGames();if(snakeState==="playing")resetSnakeGame();}});
