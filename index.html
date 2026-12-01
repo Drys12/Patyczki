@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="robots" content="noindex, nofollow, noimageindex">
-  <meta name="patyczki-version" content="2.6.0">
+  <meta name="patyczki-version" content="2.7.1">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Patyczki dla Oli ❤️</title>
 
@@ -801,7 +801,7 @@
     }
 
     /* =========================================================================
-       MINI-GRY (MEMORY + FLAPPY GŁOWA + BONUS TYGODNIOWY)
+       MINI-GRY (MEMORY + FLAPPY GŁOWA + BONUS DZIENNY)
        ========================================================================= */
     .bonus-status-bar {
       display: flex;
@@ -1060,6 +1060,7 @@
     .marriage-card { position:relative; z-index:2; width:100%; max-width:440px; padding:13px 15px; text-align:center; background:#ffffff84; border:1px solid #fff9; border-radius:20px; box-shadow:0 7px 20px #a93e6510; }
     .marriage-card span { display:block; font-size:12px; color:#a14b6c; font-weight:800; }
     .marriage-card strong { display:block; font-size:26px; color:#9d315b; font-weight:900; line-height:1.35; }
+    .marriage-card .relationship-days { font-size:12px; line-height:1.35; font-weight:800; margin:2px 0 3px; color:#a14b6c; }
     main, main.no-pull-pad { flex:1; min-height:0; padding:0; gap:14px; justify-content:center; }
     .stage { min-height:0; }
     .jar-home { width:100%; display:flex; flex-direction:column; align-items:center; text-align:center; position:relative; z-index:3; }
@@ -1170,6 +1171,7 @@
   <div class="marriage-card">
     <span>Bubu i Dudu przez świat! 😻</span>
     <strong id="marriageDays">Nasze małżeństwo 💍</strong>
+    <span class="relationship-days" id="relationshipDays">Razem od 20 czerwca 2020 ❤️</span>
     <span>Każdy dzień z Tobą jest wyjątkowy ❤️‍🔥</span>
   </div>
 
@@ -1230,7 +1232,7 @@
       <div class="stick-wrapper" id="stickWrapper">
         <span class="golden-tag">✨ Złoty kupon ✨</span>
         <div class="popsicle-stick">
-          <div class="stick-text" id="stickText" aria-live="polite">Kocham Cię! ❤️</div>
+          <div class="stick-text" id="stickText" aria-live="polite">Kocham Cię najmocniej na świecie! ❤️</div>
         </div>
       </div>
 
@@ -1287,7 +1289,7 @@
       </div>
 
       <div class="bonus-status-bar" id="bonusStatusBar">
-        <span>🎁 Bonus tygodniowy (+1 los): <strong>do odblokowania</strong></span>
+        <span>🎁 Bonusy dzienne: <strong>0/2</strong></span>
       </div>
 
       <div class="game-tabs">
@@ -1300,6 +1302,7 @@
 
       <!-- PANEL 1: MEMORY Z NASZYMI ZDJĘCIAMI (16 kart = 8 losowych zdjęć) -->
       <div class="game-panel active" id="panelMemory">
+        <p class="new-game-help">🎁 Cel bonusu: maks. 21 ruchów</p>
         <div class="game-stats-row">
           <span class="stat-chip">Ruchy: <strong id="memMoves">0</strong></span>
           <span class="stat-chip">Czas: <strong id="memTime">00:00</strong></span>
@@ -1322,6 +1325,7 @@
         </div>
       </div>
       <div class="game-panel" id="panelReflex">
+        <p class="new-game-help">🎁 Cel bonusu: średnia maks. 300 ms (5 prób)</p>
         <p class="new-game-help">Dotknij pola dopiero, gdy zrobi się zielone! 5 prób, liczy się średnia. Przedwczesne dotknięcie powtarza próbę.</p>
         <div class="game-stats-row"><span class="stat-chip" id="reflexRound">Próba: 0/5</span><span class="stat-chip" id="reflexBest">Rekord: —</span></div>
         <button class="reflex-pad" id="reflexPad" disabled>Gotowa?</button>
@@ -1329,6 +1333,7 @@
         <button class="game-action-btn" id="reflexStart">Rozpocznij ⚡</button>
       </div>
       <div class="game-panel" id="panelKarate">
+        <p class="new-game-help">🎁 Cel bonusu: min. 25 pkt</p>
         <p class="new-game-help">Trafiaj w pojawiające się tarcze 🎯 przez 30 sekund. Za trafienie +1, za pustą kratkę −1 (minimum 0).</p>
         <div class="game-stats-row"><span class="stat-chip" id="karateTime">30 s</span><span class="stat-chip" id="karateScore">0 pkt</span><span class="stat-chip" id="karateBest">Rekord: 0</span></div>
         <div class="karate-arena" id="karateArena"></div>
@@ -1336,6 +1341,7 @@
         <button class="game-action-btn" id="karateStart">Do walki! 🥋</button>
       </div>
       <div class="game-panel" id="panelCrush">
+        <p class="new-game-help">🎁 Cel bonusu: min. 1000 pkt</p>
         <p class="new-game-help">Zaznacz dwa sąsiednie serduszka, aby je zamienić. Połącz minimum 3 w linii. Masz 20 udanych ruchów!</p>
         <div class="game-stats-row"><span class="stat-chip" id="crushMoves">Ruchy: 20</span><span class="stat-chip" id="crushScore">0 pkt</span><span class="stat-chip" id="crushBest">Rekord: 0</span></div>
         <div class="crush-grid" id="crushGrid"></div>
@@ -1448,114 +1454,119 @@
     // 4. ZWYKŁE PATYCZKI TEKSTOWE (102 hasła)
     // =========================================================================
     const PATYCZKI = [
-      "Kocham Cię! ❤️",
-      "Smacznego, Skarbie! 😋🍴",
-      "Jesteś najlepsza! 🏆",
-      "Jestem z Ciebie dumny! 🥹❤️",
-      "Jesteś moim szczęściem! 🍀",
-      "Pięknie dziś wyglądasz! 😍",
-      "Pamiętaj, że zawsze masz mnie! 🫂",
-      "Jesteś moją ulubioną osobą! 🥰",
-      "Razem możemy wszystko! 💪❤️",
-      "Uśmiechnij się, Kochanie! 😊",
-      "Jesteś cudowną żoną! 💍",
-      "Wierzę w Ciebie! 🤞",
-      "Buziak dla Ciebie! 😘",
-      "Dzisiaj będzie dobry dzień! ☀️",
-      "Jesteś moim całym światem! 🌍❤️",
-      "Dziękuję, że jesteś! 🫶",
-      "Nasze małżeństwo = NASZA SIŁA! 💍",
-      "Zasługujesz na wszystko, co najlepsze! 👑",
-      "Jesteś piękna bez makijażu! 🌸",
-      "Uwielbiam Twój uśmiech! 😍",
-      "Z Tobą wszystko jest lepsze! 👫",
-      "Pamiętaj o odpoczynku! 🧸",
-      "Jesteś silniejsza, niż myślisz! 💪",
-      "Za rączkę i przez świat! 😏❤️",
-      "Przytulam Cię na odległość! 🫂",
-      "Jesteś moim bezpiecznym miejscem! 🏡❤️",
-      "Dobrze, że Cię mam! 🥰",
-      "Uwielbiam się z Tobą wygłupiać! 🤪",
-      "Jesteś spełnieniem moich marzeń! ✨",
-      "Bubu i Dudu przez świat! 😻",
-      "Jesteś cudem! ❤️",
-      "Jestem Twoim największym kibicem! 📣",
-      "Z Tobą chcę się zestarzeć! 👴👵",
-      "Masz najpiękniejsze oczy! 🥹",
-      "Kocham nasze wspólne życie! 🏡💞",
-      "Jesteś moją najlepszą przyjaciółką! 🫶",
-      "Jesteś moją mistrzynią! 🥋🥇",
-      "Świat jest piękniejszy dzięki Tobie! 🌎🌷",
-      "Piłaś dzisiaj wystarczająco dużo wody? 💧",
-      "Jesteś niesamowita! 🌟",
-      "Do twarzy Ci ze szczęściem! 🌻",
-      "Twój mąż Cię uwielbia! 🙋‍♂️❤️",
-      "Ale mi się trafiła Żonka! 😍",
-      "Kto jest najpiękniejszy na świecie? Ty! 👑",
-      "Pamiętaj, żeby dzisiaj się nie przemęczać! 🦥",
-      "Kocham Cię nawet wtedy, gdy mnie denerwujesz! XD ❤️",
-      "Mimiiiii! 😻",
-      "A wiesz, że masz przystojnego męża? 😎",
-      "Jesteś najlepszą decyzją mojego życia! 💖",
-      "W każdym życiu wybrałbym Ciebie! ♾️❤️",
-      "Zjedz coś dobrego 💋",
-      "Dziękuję, że jesteś! 👩‍❤️‍👨",
-      "Jesteś najdzielniejszą osobą na świecie! 🥰",
-      "Dzień dobry, moja Księżniczko! 👑☀️",
-      "Jak się dzisiaj czujesz, Kochanie? Napisz mi 🥰",
-      "Pamiętaj, że jesteś wyjątkowa! ✨",
-      "Ale z Ciebie piękna Kobitka! 😍",
-      "Ktoś tu bardzo mocno Cię kocha! 🤭❤️",
-      "Jesteś moim promyczkiem słońca! 🌞",
-      "Nie zapomnij o śniadaniu! 🥪",
-      "Mam nadzieję, że dzisiaj dużo się uśmiechasz! 😊",
-      "Zgadnij, kto o Tobie myśli? 😏",
-      "Słodzinka!",
-      "O której wracasz do swojego przystojniaka? 😎",
-      "Jesteś moją ulubioną psycholożką! 🧠❤️",
-      "Nie stresuj się tym, na co nie masz wpływu! 🌿",
-      "Jesteś cudownym człowiekiem! 🥹",
-      "Dzisiaj też dasz sobie radę! 💪",
-      "Pamiętaj, że odpoczynek to nie lenistwo! 🦥",
-      "Nikt nie przytula tak dobrze jak Ty! 🫂",
-      "Jesteś moim małym szczęściem! 🐻❤️",
-      "Czy mówiłem Ci już dzisiaj, że Cię kocham? 💌",
-      "Nie mogę się doczekać naszych kolejnych podróży! ✈️",
-      "Uwielbiam budzić się obok Ciebie! 🛌❤️",
-      "Moja żona jest najpiękniejsza na świecie! 🌍",
-      "Nie bądź dla siebie zbyt surowa! 🌷",
-      "Jesteś piękniejsza niż zachód słońca! 🌅",
-      "Dziękuję za wszystkie nasze wspólne chwile! 💞",
-      "Mam nadzieję, że nikt Cię dzisiaj nie denerwuje! 🙄",
-      "A może dzisiaj zamówimy pizzę? 🍕",
-      "Jesteś moją ulubioną towarzyszką przygód! 🗺️",
-      "Dzisiaj też możesz być z siebie dumna! 🏆",
-      "Pamiętaj, że nie musisz wszystkiego robić sama! 🫶",
-      "Jak to jest być taką ślicznotką? 😍",
-      "Masz dzisiaj ochotę na przytulaski? 🐨",
-      "Niech moc będzie z Tobą! ⚔️",
-      "Twój mąż przesyła całuski! 💋",
-      "Jesteś moim ulubionym powodem do uśmiechu! 😊",
-      "Nawet poniedziałki są z Tobą fajne! 😂",
-      "Zrobiłaś już dzisiaj coś dla siebie? 🌸",
-      "Mam najlepszą żonę w całej galaktyce! 🪐",
-      "Jesteś moją najpiękniejszą historią! 📖❤️",
-      "Jak tam moja karateczka? 🥋",
-      "Kocham Cię bardziej niż PlayStation! 🎮❤️",
-      "Pamiętaj, żeby się ciepło ubrać! 🧣",
-      "Czas na małą przerwę, Kochanie! ☕",
-      "Masz ochotę na wspólny wieczór pod kocykiem? 🍿",
-      "Uwielbiam Twój śmiech! 😂❤️",
-      "Przy Tobie czuję się jak w domu! 🏡",
-      "Jesteś moim ulubionym powiadomieniem na telefonie! 📱❤️",
-      "Jeszcze tyle pięknych chwil przed nami! ✨",
-      "Jak dobrze, że nasze drogi się spotkały! 💍❤️"
-    ];
+  "Kocham Cię najmocniej na świecie! ❤️",
+  "Smacznego, Skarbie! 😋🍴",
+  "Jesteś najlepsza! 🏆",
+  "Jestem z Ciebie dumny! 🥹❤️",
+  "Jesteś moim szczęściem! 🍀",
+  "Pięknie dziś wyglądasz! 😍",
+  "Pamiętaj, że zawsze masz mnie! 🫂",
+  "Jesteś moją ulubioną osobą! 🥰",
+  "Razem możemy wszystko! 💪❤️",
+  "Uśmiechnij się, Kochanie! 😊",
+  "Jesteś cudowną żoną! 💍",
+  "Wierzę w Ciebie! 🤞",
+  "Buziak dla Ciebie! 😘",
+  "Dzisiaj będzie dobry dzień! ☀️",
+  "Jesteś moim całym światem! 🌍❤️",
+  "Dziękuję, że jesteś! 🫶",
+  "Nasze małżeństwo = NASZA SIŁA! 💍",
+  "Zasługujesz na wszystko, co najlepsze! 👑",
+  "Jesteś najpiękniejsza na świecie! 🌸",
+  "Uwielbiam Twój uśmiech! 😍",
+  "Z Tobą wszystko jest lepsze! 👫",
+  "Pamiętaj o odpoczynku! 🧸",
+  "Jesteś silniejsza, niż myślisz! 💪",
+  "Za rączkę i przez świat! 😏❤️",
+  "Przytulam Cię na odległość! 🫂",
+  "Jesteś moim bezpiecznym miejscem! 🏡❤️",
+  "Dobrze, że Cię mam! 🥰",
+  "Uwielbiam nasze głupotki! 🤪",
+  "Jesteś spełnieniem moich marzeń! ✨",
+  "Bubu i Dudu przez świat! 😻",
+  "Jesteś cudem! ❤️",
+  "Jestem Twoim największym kibicem! 📣",
+  "Z Tobą chcę się zestarzeć! 👴👵",
+  "Masz najpiękniejsze oczka! 🥹",
+  "Kocham nasze wspólne życie! 🏡💞",
+  "Jesteś moją najlepszą przyjaciółką! 🫶",
+  "Jesteś moją mistrzynią! 🥋🥇",
+  "Świat jest piękniejszy dzięki Tobie! 🌎🌷",
+  "Piłaś dzisiaj wystarczająco dużo wody? 💧",
+  "Jesteś niesamowita! 🌟",
+  "Do twarzy Ci ze szczęściem! 🌻",
+  "Twój mąż Cię uwielbia! 🙋‍♂️❤️",
+  "Ale mi się trafiła Żonka! 😍",
+  "Kto jest najpiękniejszy na świecie? Ty! 👑",
+  "Pamiętaj, żeby dzisiaj się nie przemęczać! 🦥",
+  "Kocham Cię nawet wtedy, gdy mnie denerwujesz! XD ❤️",
+  "Mimiiiii! 😻",
+  "A wiesz, że masz przystojnego męża? 😎",
+  "Jesteś najlepszą decyzją mojego życia! 💖",
+  "W każdym życiu wybrałbym Ciebie! ♾️❤️",
+  "Zjedz coś dobrego 💋",
+  "Dziękuję, że jesteś! 👩‍❤️‍👨",
+  "Jesteś najdzielniejszą osobą na świecie! 🥰",
+  "Dzień dobry, moja Księżniczko! 👑☀️",
+  "Jak się dzisiaj czujesz, Kochanie? Napisz mi 🥰",
+  "Pamiętaj, że jesteś wyjątkowa! ✨",
+  "Ale z Ciebie piękna Kobitka! 😍",
+  "Ktoś tu bardzo mocno Cię kocha! 🤭❤️",
+  "Jesteś moim promyczkiem słońca! 🌞",
+  "Nie zapomnij o śniadaniu! 🥪",
+  "Mam nadzieję, że dzisiaj dużo się uśmiechasz! 😊",
+  "Zgadnij, kto o Tobie myśli? 😏",
+  "Słodzinka!",
+  "O której wracasz do swojego przystojniaka? 😎",
+  "Jesteś moją ulubioną psycholożką! 🧠❤️",
+  "Nie stresuj się tym, na co nie masz wpływu! 🌿",
+  "Jesteś cudownym człowiekiem! 🥹",
+  "Dzisiaj też dasz sobie radę! 💪",
+  "Pamiętaj, że odpoczynek to nie lenistwo! 🦥",
+  "Tuli tuli tulu tulu! 🫂",
+  "Jesteś moim małym szczęściem! 🐻❤️",
+  "Czy mówiłem Ci już dzisiaj, że Cię kocham? 💌",
+  "Nie mogę się doczekać naszych kolejnych podróży! ✈️",
+  "Uwielbiam budzić się obok Ciebie! 🛌❤️",
+  "Moja żona jest najpiękniejsza na świecie! 🌍",
+  "Nie bądź dla siebie zbyt surowa! 🌷",
+  "Jesteś piękniejsza niż zachód słońca! 🌅",
+  "Dziękuję za wszystkie nasze wspólne chwile! 💞",
+  "Mam nadzieję, że nikt Cię dzisiaj nie denerwuje! 🙄",
+  "A może dzisiaj zamówimy kebaba?",
+  "Jesteś moją ulubioną towarzyszką przygód! 🗺️",
+  "Dzisiaj też możesz być z siebie dumna! 🏆",
+  "Pamiętaj, że nie musisz wszystkiego robić sama! 🫶",
+  "Jak to jest być taką ślicznotką? 😍",
+  "Masz dzisiaj ochotę na przytulaski? 🐨",
+  "Idziemy razem, przez świata trudy!",
+  "Twój mąż przesyła całuski! 💋",
+  "Jesteś moim ulubionym powodem do uśmiechu! 😊",
+  "Nawet poniedziałki są z Tobą fajne! 😂",
+  "Zrobiłaś już dzisiaj coś dla siebie? 🌸",
+  "Mam najlepszą żonę w całej galaktyce! 🪐",
+  "Jesteś moją najpiękniejszą historią! 📖❤️",
+  "Jak tam moja karateczka? 🥋",
+  "Kocham Cię bardziej niż PlayStation! 🎮❤️",
+  "Pamiętaj, żeby się ciepło ubrać! 🧣",
+  "Czas na małą przerwę, Kochanie! ☕",
+  "Masz ochotę na wspólny wieczór pod kocykiem? 🍿",
+  "Uwielbiam Twój śmiech! 😂❤️",
+  "Główka musi odpoczywać 💝",
+  "Jesteś moim ulubionym powiadomieniem na telefonie! 📱❤️",
+  "Jeszcze tyle pięknych chwil przed nami! ✨",
+  "Jak dobrze, że nasze drogi się spotkały! 💍❤️"
+];
 
     const LIMIT_DZIENNY = 3;
     const MEMORY_PAIR_COUNT = 8;
     const MEMORY_BONUS_MAX_MOVES = 21;
     const FLAPPY_BONUS_MIN_SCORE = 10;
+    const DAILY_BONUS_LIMIT = 2;
+    const REFLEX_BONUS_MAX_MS = 300;
+    const KARATE_BONUS_MIN_SCORE = 25;
+    const CRUSH_BONUS_MIN_SCORE = 1000;
+    const STORAGE_DAILY_BONUS = "patyczki_daily_game_bonus_v1";
 
     const STORAGE_REGULAR_DRAWN = "patyczki_reg_drawn_v4";
     const STORAGE_GOLDEN_MONTH = "patyczki_gold_month_v4";
@@ -1634,24 +1645,32 @@
       return { date: today, count: 0, lastItem: null };
     }
 
-    function loadWeeklyBonusState() {
-      const wk = getIsoWeekKey();
+    function loadDailyBonusState() {
+      const date = getTodayKey();
+      let raw = localStorage.getItem(STORAGE_DAILY_BONUS);
       try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_WEEKLY_BONUS) || "null");
-        if (saved && saved.weekKey === wk) {
-          return {
-            weekKey: wk,
-            unlocked: Boolean(saved.unlocked),
-            used: Boolean(saved.used)
-          };
+        const saved = JSON.parse(raw || "null");
+        if (saved && saved.date === date) {
+          const earned = Math.min(DAILY_BONUS_LIMIT, Math.max(0, Math.floor(Number(saved.earned) || 0)));
+          const used = Math.min(earned, Math.max(0, Math.floor(Number(saved.used) || 0)));
+          return {date, earned, used};
         }
-      } catch (e) {}
-      return { weekKey: wk, unlocked: false, used: false };
+      } catch (_) {}
+      let earned = 0;
+      if (raw === null) {
+        try {
+          const old = JSON.parse(localStorage.getItem(STORAGE_WEEKLY_BONUS) || "null");
+          if (old && old.weekKey === getIsoWeekKey() && old.unlocked && !old.used) earned = 1;
+        } catch (_) {}
+      }
+      const state = {date, earned, used: 0};
+      localStorage.setItem(STORAGE_DAILY_BONUS, JSON.stringify(state));
+      return state;
     }
 
     let goldenMonthState = loadGoldenMonthState();
     let dailyState = loadDailyState();
-    let weeklyBonusState = loadWeeklyBonusState();
+    let dailyBonusState = loadDailyBonusState();
     let favorites = readArray(STORAGE_FAVS_KEY).filter(f => f && ["text","photo","golden"].includes(f.type) && typeof f.value === "string");
     let currentDisplayedItem = null;
     let soundEnabled = localStorage.getItem(SOUND_KEY) !== "false";
@@ -1680,21 +1699,38 @@
     const pullDock = document.getElementById("pullDock");
     const pullStickTip = document.getElementById("pullStickTip");
 
-    function hasWeeklyBonusAvailable() {
-      weeklyBonusState = loadWeeklyBonusState();
-      return weeklyBonusState.unlocked && !weeklyBonusState.used;
+    function dailyBonusRemaining() {
+      dailyBonusState = loadDailyBonusState();
+      return dailyBonusState.earned - dailyBonusState.used;
     }
 
-    function tryUnlockWeeklyBonus() {
-      weeklyBonusState = loadWeeklyBonusState();
-      if (!weeklyBonusState.unlocked) {
-        weeklyBonusState.unlocked = true;
-        localStorage.setItem(STORAGE_WEEKLY_BONUS, JSON.stringify(weeklyBonusState));
-        updateUI();
-        updateBonusStatusBar();
-        return true;
+    function qualifiesForBonus(kind, score) {
+      if (!Number.isFinite(score) || score <= 0) return false;
+      switch (kind) {
+        case "memory": return score <= MEMORY_BONUS_MAX_MOVES;
+        case "flappy": return score >= FLAPPY_BONUS_MIN_SCORE;
+        case "reflex": return score <= REFLEX_BONUS_MAX_MS;
+        case "karate": return score >= KARATE_BONUS_MIN_SCORE;
+        case "crush": return score >= CRUSH_BONUS_MIN_SCORE;
+        default: return false;
       }
-      return false;
+    }
+
+    function tryUnlockDailyBonus(kind, score) {
+      if (!qualifiesForBonus(kind, score)) return false;
+      dailyBonusState = loadDailyBonusState();
+      if (dailyBonusState.earned >= DAILY_BONUS_LIMIT) return false;
+      dailyBonusState.earned++;
+      localStorage.setItem(STORAGE_DAILY_BONUS, JSON.stringify(dailyBonusState));
+      updateUI();
+      updateBonusStatusBar();
+      return true;
+    }
+
+    function bonusResultText(kind, score, awarded) {
+      if (awarded) return "🎁 Zdobyłaś dodatkowe losowanie patyczka!";
+      if (qualifiesForBonus(kind, score)) return "🎁 Zdobyłaś już maksymalnie 2 bonusy na dziś!";
+      return "";
     }
 
     function checkAnniversary() {
@@ -1999,7 +2035,7 @@
     function getTotalRemainingDraws() {
       dailyState = loadDailyState();
       const regularLeft = Math.max(0, LIMIT_DZIENNY - dailyState.count);
-      const bonusLeft = hasWeeklyBonusAvailable() ? 1 : 0;
+      const bonusLeft = dailyBonusRemaining();
       return { regularLeft, bonusLeft, total: regularLeft + bonusLeft };
     }
 
@@ -2007,7 +2043,7 @@
       checkAnniversary();
       dailyState = loadDailyState();
       goldenMonthState = loadGoldenMonthState();
-      weeklyBonusState = loadWeeklyBonusState();
+      dailyBonusState = loadDailyBonusState();
       soundToggle.textContent = soundEnabled ? "🔊" : "🔇";
       updateFavHeaderBadge();
 
@@ -2019,6 +2055,9 @@
         drawBtn.style.display = "none";
         dailyHint.style.display = "none";
         limitCard.classList.add("show");
+        const canEarn = dailyBonusState.earned < DAILY_BONUS_LIMIT;
+        limitCard.querySelector("strong").textContent = canEarn ? "Wykorzystałaś dostępne losowania 🥰" : "Wykorzystałaś wszystkie dzisiejsze losowania 🥰";
+        limitCard.querySelector("span").textContent = canEarn ? "Zagraj w mini-grę po dodatkowy patyczek! ❤️" : "Wróć jutro po kolejną porcję miłości! ❤️";
         pullDock.classList.add("hidden");
         mainArea.classList.add("no-pull-pad");
       } else {
@@ -2028,13 +2067,9 @@
         pullDock.classList.remove("hidden");
         mainArea.classList.remove("no-pull-pad");
 
-        if (regularLeft === 0 && bonusLeft === 1) {
+        if (bonusLeft > 0) {
           dailyHint.classList.add("bonus-ready");
-          dailyHint.textContent = "Bonusowe losowanie tygodniowe gotowe! (+1) 🎁✨";
-        } else if (bonusLeft === 1) {
-          dailyHint.classList.add("bonus-ready");
-          const word = regularLeft === 1 ? "losowanie" : "losowania";
-          dailyHint.textContent = `Dziś: ${regularLeft} z ${LIMIT_DZIENNY} ${word} + 1 bonus z gry 🎁`;
+          dailyHint.textContent = `Dziś: ${regularLeft} z ${LIMIT_DZIENNY} + ${bonusLeft} ${bonusLeft === 1 ? "bonus" : "bonusy"} z gier 🎁`;
         } else {
           dailyHint.classList.remove("bonus-ready");
           const word = regularLeft === 1 ? "losowanie" : "losowania";
@@ -2086,7 +2121,7 @@
         return;
       }
 
-      const usingBonusNow = regularLeft === 0 && bonusLeft === 1;
+      const usingBonusNow = regularLeft === 0 && bonusLeft > 0;
 
       isDrawing = true;
       drawBtn.disabled = true;
@@ -2107,8 +2142,8 @@
       const chosenItem = pickNextItem();
 
         if (usingBonusNow) {
-          weeklyBonusState.used = true;
-          localStorage.setItem(STORAGE_WEEKLY_BONUS, JSON.stringify(weeklyBonusState));
+          dailyBonusState.used++;
+          localStorage.setItem(STORAGE_DAILY_BONUS, JSON.stringify(dailyBonusState));
           dailyState = {
             date: getTodayKey(),
             count: dailyState.count,
@@ -2205,7 +2240,7 @@
     });
 
     // =========================================================================
-    // 5. MODUŁ MINI-GIER (MEMORY + FLAPPY MĄŻ + BONUS TYGODNIOWY)
+    // 5. MODUŁ MINI-GIER (MEMORY + FLAPPY MĄŻ + BONUS DZIENNY)
     // =========================================================================
     const gamesModal = document.getElementById("gamesModal");
     const openGamesBtn = document.getElementById("openGamesBtn");
@@ -2217,17 +2252,10 @@
     const panelFlappy = document.getElementById("panelFlappy");
 
     function updateBonusStatusBar() {
-      weeklyBonusState = loadWeeklyBonusState();
-      if (weeklyBonusState.unlocked && !weeklyBonusState.used) {
-        bonusStatusBar.classList.add("unlocked");
-        bonusStatusBar.innerHTML = `<span>🎁 Bonus tygodniowy (+1 los): <strong>ODBLOKOWANY!</strong> Wróć i kliknij Losuj ✨</span>`;
-      } else if (weeklyBonusState.used) {
-        bonusStatusBar.classList.remove("unlocked");
-        bonusStatusBar.innerHTML = `<span>✅ Bonus tygodniowy wykorzystany — kolejny od poniedziałku!</span>`;
-      } else {
-        bonusStatusBar.classList.remove("unlocked");
-        bonusStatusBar.innerHTML = `<span>🎁 Bonus (+1 los / tydz.): Memory ≤ <strong>${MEMORY_BONUS_MAX_MOVES} ruchów</strong> lub Flappy ≥ <strong>${FLAPPY_BONUS_MIN_SCORE} pkt</strong></span>`;
-      }
+      dailyBonusState = loadDailyBonusState();
+      const available = dailyBonusState.earned - dailyBonusState.used;
+      bonusStatusBar.classList.toggle("unlocked", available > 0);
+      bonusStatusBar.textContent = `🎁 Zdobyte dziś: ${dailyBonusState.earned}/${DAILY_BONUS_LIMIT} • Do wylosowania: ${available}` + (dailyBonusState.earned === DAILY_BONUS_LIMIT ? " • Limit zdobyty!" : "");
     }
 
     // --- GRA 1: MEMORY Z NASZYMI ZDJĘCIAMI (8 losowych zdjęć = 16 kart) ---
@@ -2395,16 +2423,10 @@
             finishGame("memory");
 
             let msg = `Brawo Kochanie! Ukończono w <strong>${memMoves} ruchach</strong> (${formatTime(memSeconds)}) 🥰`;
-            if (memMoves <= MEMORY_BONUS_MAX_MOVES) {
-              const unlockedNow = tryUnlockWeeklyBonus();
-              if (unlockedNow) {
-                msg += `<br>🎁 <strong>Odblokowałaś dodatkowe losowanie patyczka w tym tygodniu!</strong>`;
-              } else if (hasWeeklyBonusAvailable()) {
-                msg += `<br>🎁 Masz już aktywny bonus +1 losowanie do wykorzystania!`;
-              }
-            } else {
-              msg += `<br>Do bonusu tygodniowego potrzeba maksymalnie ${MEMORY_BONUS_MAX_MOVES} ruchów!`;
-            }
+            const awarded = tryUnlockDailyBonus("memory", memMoves);
+            const reward = bonusResultText("memory", memMoves, awarded);
+            if (reward) msg += `<br>${reward}`;
+            else msg += `<br>Do bonusu potrzeba maksymalnie ${MEMORY_BONUS_MAX_MOVES} ruchów!`;
 
             memResultBanner.innerHTML = msg;
             memResultBanner.classList.add("show");
@@ -2690,6 +2712,7 @@
     }
 
     function triggerFlappyGameOver() {
+      if (flappyState === "gameover") return;
       flappyState = "gameover";
       playWoodTap(0, 160);
       if (flappyScore > flappyBest) {
@@ -2699,7 +2722,7 @@
       }
       finishGame("flappy");
       if (flappyScore >= FLAPPY_BONUS_MIN_SCORE) {
-        const unlocked = tryUnlockWeeklyBonus();
+        const unlocked = tryUnlockDailyBonus("flappy", flappyScore);
         if (unlocked) {
           flappyBonusJustUnlocked = true;
           playRevealChime(true);
@@ -2738,11 +2761,6 @@
             flappyScore++;
             flappyScoreHud.textContent = String(flappyScore);
             playSoftPop(640);
-            if (flappyScore === FLAPPY_BONUS_MIN_SCORE && tryUnlockWeeklyBonus()) {
-              flappyBonusJustUnlocked = true;
-              playRevealChime(true);
-              spawnParticles(flappyCanvas, true);
-            }
           }
 
           // Kolizja z patyczkami (z delikatnym marginesem 3 px dla przyjemniejszej gry)
@@ -2875,10 +2893,12 @@
       updateAdventBanner(now);
       const days = Math.max(0, Math.round((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(2024,7,31))/86400000));
       $("marriageDays").textContent = `${days} dni małżeństwa 💍`;
+      const togetherDays = Math.max(0, Math.round((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(2020,5,20))/86400000));
+      $("relationshipDays").textContent = `Razem od ${togetherDays} ${togetherDays === 1 ? "dnia" : "dni"} ❤️`;
       $("greeting").textContent = now.getHours()<11 ? "Dzień dobry, Kochanie!" : now.getHours()>=20 ? "Coś miłego na dobranoc?" : "Co dziś dla Ciebie mam?";
       $("dailyHearts").replaceChildren(...Array.from({length:LIMIT_DZIENNY},(_,i)=>{
         const span=document.createElement("span"); span.textContent=i<regularLeft?"♥":"♡"; if(i>=regularLeft)span.className="spent"; return span;
-      }), ...(bonusLeft?[Object.assign(document.createElement("span"),{textContent:"🎁"})]:[]));
+      }), ...Array.from({length:bonusLeft},()=>Object.assign(document.createElement("span"),{textContent:"🎁"})));
       soundToggle.setAttribute("aria-pressed", String(soundEnabled));
     }
     function showHome() {
@@ -2936,8 +2956,8 @@
     allModals.forEach(m=>observer.observe(m,{attributes:true,attributeFilter:["class"]}));
     document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(lightbox.classList.contains("open")){lightbox.classList.remove("open");return;}allModals.forEach(m=>{if(m.id==="gamesModal" && m.classList.contains("open"))closeGamesModal();else m.classList.remove("open");});});
     const ACH_KEY="patyczki_achievements_v1", GAME_STATS_KEY="patyczki_extra_stats_v1";
-    const optionalBackupKeys=[STORAGE_MEM_BEST,ACH_KEY,GAME_STATS_KEY,"patyczki_advent_welcome_2026_12_01"];
-    const backupKeys=[ACH_KEY,GAME_STATS_KEY,"patyczki_advent_welcome_2026_12_01",STORAGE_REGULAR_DRAWN,STORAGE_GOLDEN_MONTH,STORAGE_DAILY_KEY,STORAGE_FAVS_KEY,STORAGE_WEEKLY_BONUS,STORAGE_MEM_BEST_LEGACY,STORAGE_MEM_BEST,STORAGE_FLAPPY_BEST,SOUND_KEY,WALLET_KEY,ALBUM_KEY,HISTORY_KEY,MIGRATION_KEY];
+    const optionalBackupKeys=[STORAGE_DAILY_BONUS,STORAGE_MEM_BEST,ACH_KEY,GAME_STATS_KEY,"patyczki_advent_welcome_2026_12_01"];
+    const backupKeys=[STORAGE_DAILY_BONUS,ACH_KEY,GAME_STATS_KEY,"patyczki_advent_welcome_2026_12_01",STORAGE_REGULAR_DRAWN,STORAGE_GOLDEN_MONTH,STORAGE_DAILY_KEY,STORAGE_FAVS_KEY,STORAGE_WEEKLY_BONUS,STORAGE_MEM_BEST_LEGACY,STORAGE_MEM_BEST,STORAGE_FLAPPY_BEST,SOUND_KEY,WALLET_KEY,ALBUM_KEY,HISTORY_KEY,MIGRATION_KEY];
     $("exportBtn").addEventListener("click",()=>{const data=Object.fromEntries(backupKeys.map(k=>[k,localStorage.getItem(k)]));const url=URL.createObjectURL(new Blob([JSON.stringify({app:"Patyczki",version:2,data},null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download=`patyczki-${getTodayKey()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
     $("importBtn").addEventListener("click",()=>$("importFile").click());
     $("importFile").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const b=JSON.parse(await file.text());if(b.app!=="Patyczki"||b.version!==2||!b.data||!backupKeys.every(k=>(optionalBackupKeys.includes(k)&&!Object.hasOwn(b.data,k))||(Object.hasOwn(b.data,k)&&(b.data[k]===null||typeof b.data[k]==="string"))))throw Error();if(!confirm("Zastąpić obecne postępy danymi z kopii zapasowej?"))return;backupKeys.forEach(k=>{if(!Object.hasOwn(b.data,k))return;b.data[k]==null?localStorage.removeItem(k):localStorage.setItem(k,b.data[k]);});location.reload();}catch{alert("Nieprawidłowy plik kopii zapasowej.");}finally{e.target.value="";}});
@@ -3056,7 +3076,7 @@
       ["photo","📸","Pierwsze wspomnienie","Odkryj pierwsze zdjęcie",()=>album.length>0],
       ["album","🖼️","Kolekcjonerka","Odkryj wszystkie zdjęcia",()=>album.length>=ZDJECIA.length],
       ["fav25","💖","Romantyczka","25 ulubionych",()=>favorites.length>=25],
-      ["memory","🧠","Mistrzyni pamięci","Memory w maks. 12 ruchach",()=>bestStored(STORAGE_MEM_BEST)>0&&bestStored(STORAGE_MEM_BEST)<=12],
+      ["memory","🧠","Mistrzyni pamięci","Memory w maks. 16 ruchach",()=>bestStored(STORAGE_MEM_BEST)>0&&bestStored(STORAGE_MEM_BEST)<=16],
       ["flappy","🚀","Latający Mąż","25 punktów we Flappy",()=>bestStored(STORAGE_FLAPPY_BEST)>=25],
       ["reflex","⚡","Błyskawica","Średni refleks do 300 ms",()=>numberStat("reflexBest")>0&&numberStat("reflexBest")<=300],
       ["karate","🥋","Sensei Ola","25 punktów w Karate Ola",()=>numberStat("karateBest")>=25],
@@ -3100,7 +3120,7 @@
     function stopReflex(){clearTimeout(reflexTimer);reflexTimer=null;if(reflexState!=="idle"){reflexState="idle";$("reflexPad").className="reflex-pad";$("reflexPad").disabled=true;$("reflexPad").textContent="Gotowa?";$("reflexStart").disabled=false;$("reflexStart").textContent="Rozpocznij ⚡";$("reflexResult").textContent="Próba przerwana";$("reflexRound").textContent="Próba: 0/5";}}
     function armReflex(){reflexState="waiting";const pad=$("reflexPad");pad.disabled=false;pad.className="reflex-pad waiting";pad.textContent="Czekaj…";$("reflexRound").textContent=`Próba: ${reflexTimes.length+1}/5`;reflexTimer=setTimeout(()=>{reflexState="go";pad.className="reflex-pad go";pad.textContent="TERAZ! ⚡";reflexAt=performance.now();},1100+Math.random()*2500);}
     $("reflexStart").addEventListener("click",()=>{stopReflex();reflexTimes=[];$("reflexResult").textContent="";$("reflexStart").disabled=true;armReflex();});
-    function reflexTap(){if(reflexState==="waiting"){clearTimeout(reflexTimer);$("reflexResult").textContent="Za wcześnie! Spróbuj jeszcze raz";armReflex();return;}if(reflexState!=="go")return;const ms=Math.max(1,Math.round(performance.now()-reflexAt));reflexTimes.push(ms);$("reflexResult").textContent=`Ostatnia próba: ${ms} ms`;if(reflexTimes.length<5){armReflex();return;}reflexState="idle";const avg=Math.round(reflexTimes.reduce((a,b)=>a+b,0)/5);$("reflexPad").className="reflex-pad";$("reflexPad").textContent=`Średnia: ${avg} ms`;$("reflexPad").disabled=true;$("reflexResult").textContent=`Brawo! Najszybsza próba: ${Math.min(...reflexTimes)} ms`;$("reflexStart").disabled=false;$("reflexStart").textContent="Zagraj ponownie ⚡";finishGame("reflex",avg);}
+    function reflexTap(){if(reflexState==="waiting"){clearTimeout(reflexTimer);$("reflexResult").textContent="Za wcześnie! Spróbuj jeszcze raz";armReflex();return;}if(reflexState!=="go")return;const ms=Math.max(1,Math.round(performance.now()-reflexAt));reflexTimes.push(ms);$("reflexResult").textContent=`Ostatnia próba: ${ms} ms`;if(reflexTimes.length<5){armReflex();return;}reflexState="idle";const avg=Math.round(reflexTimes.reduce((a,b)=>a+b,0)/5);$("reflexPad").className="reflex-pad";$("reflexPad").textContent=`Średnia: ${avg} ms`;$("reflexPad").disabled=true;$("reflexResult").textContent=`Brawo! Najszybsza próba: ${Math.min(...reflexTimes)} ms`;$("reflexStart").disabled=false;$("reflexStart").textContent="Zagraj ponownie ⚡";finishGame("reflex",avg);const awarded=tryUnlockDailyBonus("reflex",avg);const reward=bonusResultText("reflex",avg,awarded);if(reward)$("reflexResult").textContent+=" • "+reward;}
     $("reflexPad").addEventListener("pointerdown",e=>{if(e.button===0){e.preventDefault();reflexTap();}});$("reflexPad").addEventListener("click",e=>{if(e.detail===0)reflexTap();});
     // Karate: tarcza znika po upływie czasu lub trafieniu. Bez wielokrotnego punktowania tej samej tarczy.
     let karateRunning=false, karateTarget=-1, karatePoints=0, karateEnd=0, karateTick=null, karateSpawn=null;
@@ -3109,7 +3129,7 @@
     function nextKarateTarget(){if(!karateRunning)return;clearTimeout(karateSpawn);const prev=karateTarget;do{karateTarget=Math.floor(Math.random()*9);}while(karateTarget===prev);paintKarate();karateSpawn=setTimeout(nextKarateTarget,Math.max(420,1000-karatePoints*17));}
     function hitKarate(i){if(!karateRunning)return;if(performance.now()>=karateEnd){endKarate();return;}if(i===karateTarget){karatePoints++;playSoftPop(500);nextKarateTarget();}else{karatePoints=Math.max(0,karatePoints-1);paintKarate();}}
     function stopKarate(){clearInterval(karateTick);clearTimeout(karateSpawn);if(karateRunning)$("karateResult").textContent="Runda przerwana";karateRunning=false;karateTarget=-1;$("karateStart").disabled=false;paintKarate();}
-    function endKarate(){if(!karateRunning)return;stopKarate();$("karateTime").textContent="0 s";$("karateResult").textContent=`Brawo, Karateczko! ${karatePoints} pkt 🥋`;finishGame("karate",karatePoints);}
+    function endKarate(){if(!karateRunning)return;stopKarate();$("karateTime").textContent="0 s";$("karateResult").textContent=`Brawo, Karateczko! ${karatePoints} pkt 🥋`;finishGame("karate",karatePoints);const awarded=tryUnlockDailyBonus("karate",karatePoints);const reward=bonusResultText("karate",karatePoints,awarded);if(reward)$("karateResult").textContent+=" • "+reward;}
     $("karateStart").addEventListener("click",()=>{stopKarate();karateRunning=true;karatePoints=0;karateEnd=performance.now()+30000;$("karateTime").textContent="30 s";$("karateResult").textContent="";$("karateStart").disabled=true;nextKarateTarget();karateTick=setInterval(()=>{const left=Math.max(0,Math.ceil((karateEnd-performance.now())/1000));$("karateTime").textContent=left+" s";if(!left)endKarate();},100);});
     paintKarate();
     // Heart Crush: plansza 6x6, legalne zamiany, kaskady, grawitacja i automatyczne przetasowanie bez ruchów.
@@ -3123,7 +3143,7 @@
     function paintCrush(clearing=new Set()){const grid=$("crushGrid");grid.replaceChildren();crushBoard.forEach((v,i)=>{const b=document.createElement("button");b.type="button";b.className="crush-cell"+(i===crushSelected?" selected":"")+(clearing.has(i)?" clearing":"");b.textContent=CRUSH_ICONS[v]||"";b.setAttribute("aria-label",`Wiersz ${Math.floor(i/6)+1}, kolumna ${i%6+1}, ${CRUSH_ICONS[v]}`);b.setAttribute("aria-pressed",String(i===crushSelected));b.disabled=crushBusy||crushFinished;b.addEventListener("click",()=>tapCrush(i));grid.append(b);});$("crushMoves").textContent="Ruchy: "+crushMoves;$("crushScore").textContent=crushPoints+" pkt";}
     function initCrush(){crushEpoch++;crushBoard=newCrushBoard();crushMoves=20;crushPoints=0;crushBusy=false;crushFinished=false;crushSelected=-1;$("crushResult").textContent="";paintCrush();}
     const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-    async function tapCrush(i){if(crushBusy||crushFinished)return;if(crushSelected<0){crushSelected=i;paintCrush();return;}const a=crushSelected;crushSelected=-1;if(a===i){paintCrush();return;}if(Math.abs(Math.floor(a/6)-Math.floor(i/6))+Math.abs(a%6-i%6)!==1){crushSelected=i;paintCrush();return;}swapTiles(crushBoard,a,i);let matched=crushMatches(crushBoard);if(!matched.size){swapTiles(crushBoard,a,i);$("crushResult").textContent="Ta zamiana nie tworzy trójki – spróbuj inaczej!";paintCrush();return;}crushMoves--;crushBusy=true;const epoch=crushEpoch;let chain=0;while(matched.size){chain++;crushPoints+=matched.size*10*chain;paintCrush(matched);await delay(170);if(epoch!==crushEpoch)return;crushRefill(crushBoard,matched);paintCrush();await delay(100);if(epoch!==crushEpoch)return;matched=crushMatches(crushBoard);if(chain>=30&&matched.size){crushBoard=newCrushBoard();break;}}crushBusy=false;if(!crushMoves){crushFinished=true;$("crushResult").textContent=`Koniec gry! ${crushPoints} punktów 💕`;finishGame("crush",crushPoints);}else if(!hasCrushMove(crushBoard)){crushBoard=newCrushBoard();$("crushResult").textContent="Brak ruchów – nowy układ serduszek!";}else{$("crushResult").textContent=chain>1?`Kaskada ×${chain}! ✨`:"Pięknie! 💕";}paintCrush();}
+    async function tapCrush(i){if(crushBusy||crushFinished)return;if(crushSelected<0){crushSelected=i;paintCrush();return;}const a=crushSelected;crushSelected=-1;if(a===i){paintCrush();return;}if(Math.abs(Math.floor(a/6)-Math.floor(i/6))+Math.abs(a%6-i%6)!==1){crushSelected=i;paintCrush();return;}swapTiles(crushBoard,a,i);let matched=crushMatches(crushBoard);if(!matched.size){swapTiles(crushBoard,a,i);$("crushResult").textContent="Ta zamiana nie tworzy trójki – spróbuj inaczej!";paintCrush();return;}crushMoves--;crushBusy=true;const epoch=crushEpoch;let chain=0;while(matched.size){chain++;crushPoints+=matched.size*10*chain;paintCrush(matched);await delay(170);if(epoch!==crushEpoch)return;crushRefill(crushBoard,matched);paintCrush();await delay(100);if(epoch!==crushEpoch)return;matched=crushMatches(crushBoard);if(chain>=30&&matched.size){crushBoard=newCrushBoard();break;}}crushBusy=false;if(!crushMoves){crushFinished=true;$("crushResult").textContent=`Koniec gry! ${crushPoints} punktów 💕`;finishGame("crush",crushPoints);const awarded=tryUnlockDailyBonus("crush",crushPoints);const reward=bonusResultText("crush",crushPoints,awarded);if(reward)$("crushResult").textContent+=" • "+reward;}else if(!hasCrushMove(crushBoard)){crushBoard=newCrushBoard();$("crushResult").textContent="Brak ruchów – nowy układ serduszek!";}else{$("crushResult").textContent=chain>1?`Kaskada ×${chain}! ✨`:"Pięknie! 💕";}paintCrush();}
     $("crushStart").addEventListener("click",initCrush);
     function stopExtraGames(){stopReflex();stopKarate();/* Heart Crush nie ma zegara; zachowujemy rozpoczętą planszę. */}
     document.addEventListener("visibilitychange",()=>{if(document.hidden){stopExtraGames();}});
