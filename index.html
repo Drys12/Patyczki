@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="robots" content="noindex, nofollow, noimageindex">
-  <meta name="patyczki-version" content="2.9.1">
+  <meta name="patyczki-version" content="2.9.2">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Patyczki dla Oli ❤️</title>
 
@@ -1169,7 +1169,7 @@
     }
     .daily-challenges-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px; }
     .daily-challenges-head strong { color:#8f2d52; font-size:14px; }
-    .daily-challenges-head small { color:#9f5476; font-size:12px; }
+    .daily-challenges-head small { display:block; margin-top:3px; color:#9f5476; font-size:12px; }
     .challenge-progress-pill {
       background:#fff; color:#b53669; border:1px solid rgba(229,77,122,.2); border-radius:999px; padding:5px 10px; font-weight:800; font-size:12px;
     }
@@ -1886,7 +1886,8 @@
         {id:"karate15", icon:"🎯", title:"15 pkt w Karate Ola", desc:"Zdobądź minimum 15 punktów", progress:s=>Math.min(15,s.karateBestToday||0), goal:15, check:(ev,s)=>ev.type==="gameCompleted"&&ev.game==="karate"&&((s.karateBestToday||0)>=15)},
         {id:"crush700", icon:"💗", title:"700 pkt w Heart Crush", desc:"Zdobądź minimum 700 punktów", progress:s=>Math.min(700,s.crushBestToday||0), goal:700, check:(ev,s)=>ev.type==="gameCompleted"&&ev.game==="crush"&&((s.crushBestToday||0)>=700)},
         {id:"sudokuPlay", icon:"🔢", title:"Sudoku Oli", desc:"Rozwiąż jedną planszę Sudoku", progress:s=>Math.min(1,s.sudokuPlayed||0), goal:1, check:(ev,s)=>ev.type==="gameCompleted"&&ev.game==="sudoku"&&s.sudokuPlayed>=1},
-        {id:"photo", icon:"📸", title:"Odkryj wspomnienie", desc:"Wylosuj dziś zdjęcie", progress:s=>Math.min(1,s.photos||0), goal:1, check:(ev,s)=>ev.type==="draw"&&ev.itemType==="photo"&&((s.photos||0)>=1)}
+        {id:"snake8", icon:"🐍", title:"8 pkt w Snake", desc:"Zdobądź minimum 8 punktów", progress:s=>Math.min(8,s.snakeBestToday||0), goal:8, check:(ev,s)=>ev.type==="gameCompleted"&&ev.game==="snake"&&s.snakeBestToday>=8},
+        {id:"different3", icon:"🎮", title:"Trzy różne minigry", desc:"Ukończ 3 różne minigry", progress:s=>Math.min(3,["memory","flappy","snake","reflex","karate","crush","sudoku"].filter(k=>s[k+"Played"]>0).length), goal:3, check:(ev,s)=>ev.type==="gameCompleted"&&["memory","flappy","snake","reflex","karate","crush","sudoku"].filter(k=>s[k+"Played"]>0).length>=3}
       ];
     }
     function seededShuffle(array, seedStr) {
@@ -1897,23 +1898,52 @@
       return out;
     }
     function buildDailyChallenges(date) {
-      const all = seededShuffle(makeChallengeCatalog(), date + '-challenges');
-      return all.slice(0,3);
+      const catalog = makeChallengeCatalog();
+      const byId = new Map(catalog.map(c=>[c.id,c]));
+      // 3 grudnia: zachowaj dzisiejszy zestaw, zmieniając tylko zadanie losowe.
+      if(date === "2026-12-03") return ["draw1","game2","sudokuPlay"].map(id=>byId.get(id));
+      const easy = ["draw1","draw2","favorite1"];
+      const medium = ["game1","game2","memoryPlay","flappyPlay","snakePlay","reflexPlay","karatePlay","crushPlay","sudokuPlay"];
+      const hard = ["memoryScore","flappy10","snake8","reflex320","karate15","crush700","different3"];
+      // Rotacja łatwego zadania gwarantuje zmianę zestawu z dnia na dzień.
+      const dayIndex = Math.floor(Date.parse(date+"T00:00:00Z")/86400000);
+      const e = easy[((dayIndex%easy.length)+easy.length)%easy.length];
+      const m = seededShuffle(medium,date+"-medium")[0];
+      const h = seededShuffle(hard,date+"-hard")[0];
+      return [e,m,h].map(id=>byId.get(id));
     }
     function loadDailyChallengeState() {
       const date = getTodayKey();
       const todays = buildDailyChallenges(date);
+      const catalog = makeChallengeCatalog();
+      const byId = new Map(catalog.map(c=>[c.id,c]));
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_DAILY_CHALLENGES) || 'null');
         if (saved && saved.date === date) {
-          return {
-            date,
-            challengeIds: Array.isArray(saved.challengeIds) && saved.challengeIds.length===3 ? saved.challengeIds : todays.map(c=>c.id),
-            completed: Array.isArray(saved.completed) ? saved.completed.filter(Boolean) : [],
-            rewardEarned: !!saved.rewardEarned,
-            rewardUsed: saved.rewardEarned && saved.rewardUsed ? 1 : 0,
-            stats: saved.stats && typeof saved.stats === 'object' ? saved.stats : {}
-          };
+          const original = Array.isArray(saved.challengeIds) ? saved.challengeIds : [];
+          const oldDone = new Set(Array.isArray(saved.completed) ? saved.completed : []);
+          const stats = saved.stats && typeof saved.stats === 'object' && !Array.isArray(saved.stats) ? saved.stats : {};
+          const ids = [], completed = [];
+          const reserved = new Set(original.filter(id=>byId.has(id)));
+          const alternatives = [...todays.map(c=>c.id),"draw1","draw2","game1","game2",...catalog.map(c=>c.id)];
+          for (let i=0;i<3;i++) {
+            const oldId = original[i];
+            const id = byId.has(oldId)&&!ids.includes(oldId) ? oldId : alternatives.find(k=>!reserved.has(k)&&!ids.includes(k));
+            ids.push(id);
+            if(oldDone.has(oldId)||saved.rewardEarned) completed.push(id);
+          }
+          const changed = original.length!==3||ids.some((id,i)=>id!==original[i]);
+          if(changed) {
+            // Uwzględnij wykonane już dzisiaj losowania, także sprzed aktualizacji.
+            stats.draws=Math.max(Number(stats.draws)||0,loadDailyState().count+loadDailyBonusState().used+(saved.rewardUsed?1:0));
+            for(const id of ids) {
+              const ch=byId.get(id);
+              if(!completed.includes(id)&&ch.progress(stats)>=ch.goal) completed.push(id);
+            }
+          }
+          const state={date,challengeIds:ids,completed,rewardEarned:!!saved.rewardEarned,rewardUsed:saved.rewardEarned&&saved.rewardUsed?1:0,stats};
+          if(changed) localStorage.setItem(STORAGE_DAILY_CHALLENGES,JSON.stringify(state));
+          return state;
         }
       } catch (_) {}
       const state = {date, challengeIds: todays.map(c=>c.id), completed: [], rewardEarned:false, rewardUsed:0, stats:{}};
@@ -3730,6 +3760,14 @@
     window.addEventListener('keydown',e=>{if(selectedGame!=='sudoku'||!gamesModal.classList.contains('open'))return;if(/^[1-9]$/.test(e.key)){e.preventDefault();sudokuInput(Number(e.key));}else if(['Backspace','Delete'].includes(e.key)){e.preventDefault();sudokuInput(0);}});
     document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseSudoku();else resumeSudoku();});window.addEventListener('pagehide',pauseSudoku);
 
+    // Rozlicz komplet wyzwań odzyskany podczas aktualizacji dokładnie raz.
+    dailyChallengeState=loadDailyChallengeState();
+    if(!dailyChallengeState.rewardEarned&&dailyChallengeState.completed.length===3){
+      dailyChallengeState.rewardEarned=true;
+      localStorage.setItem(STORAGE_DAILY_CHALLENGES,JSON.stringify(dailyChallengeState));
+      gameStats.challengeDays=numberStat("challengeDays")+1;
+      localStorage.setItem(GAME_STATS_KEY,JSON.stringify(gameStats));
+    }
     evaluateAchievements();refreshExtraHud(); renderDailyChallenges();
 
 
