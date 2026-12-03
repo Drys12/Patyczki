@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="robots" content="noindex, nofollow, noimageindex">
-  <meta name="patyczki-version" content="2.9.0">
+  <meta name="patyczki-version" content="2.9.1">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Patyczki dla Oli ❤️</title>
 
@@ -1196,17 +1196,25 @@
     #panelSnake { gap:10px; }
     #panelSnake .snake-wrap { width:100%; max-width:390px; height:auto; min-height:0; aspect-ratio:1; border:3px solid #fff; border-radius:20px; background:#421a35; flex-shrink:0; touch-action:none; }
     #snakeCanvas { width:100%; height:100%; display:block; touch-action:none; }
-    .snake-console { width:100%; max-width:390px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px; border:1px solid #e8b3c9; border-radius:20px; background:#fff8fb; }
-    #panelSnake .snake-controls { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; width:min(57%,188px); max-width:none; margin:0; flex-shrink:0; touch-action:none; }
+    .snake-console { width:100%; max-width:390px; display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; gap:10px; padding:12px; border:1px solid #e8b3c9; border-radius:20px; background:#fff8fb; }
+    #panelSnake .snake-controls { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; width:min(100%,192px); max-width:none; margin:0; touch-action:none; }
     .snake-direction { display:grid; place-items:center; aspect-ratio:1; min-height:44px; border-radius:13px; border:1px solid #c63a70; background:linear-gradient(145deg,#ed5b91,#be245f); color:white; box-shadow:0 3px 0 #9b1d4c; cursor:pointer; padding:0; touch-action:none; -webkit-user-select:none; }
     .snake-direction svg { width:24px; height:24px; pointer-events:none; }
     .snake-direction:active,.snake-direction.pressed { transform:translateY(2px); background:#8d2455; box-shadow:0 1px 0 #76163d; }
     .snake-direction:focus-visible { outline:3px solid #70213f; outline-offset:2px; }
-    .snake-command { min-width:0; flex:1; display:flex; flex-direction:column; gap:8px; align-items:stretch; }
-    .snake-command .game-action-btn { width:100%; min-height:44px; font-size:13px; padding:8px 4px; }
+    .snake-command { min-width:0; width:100%; display:grid; gap:8px; }
+    .snake-command .game-action-btn { width:100%; min-height:46px; font-size:15px; padding:10px; }
+    #snakeMusicToggle { width:100%; min-height:44px; margin:0; white-space:normal; }
     .snake-command p { font-size:11px; color:#8f2d52; line-height:1.35; text-align:center; font-weight:800; }
     #snakeResult { min-height:20px; }
 
+    .backup-reminder { width:100%; max-width:440px; border:1px solid #e8b3c9; border-radius:17px; padding:12px; background:#fff5fa; color:#8f2d52; text-align:center; font-size:13px; font-weight:800; position:relative; z-index:3; }
+    .backup-reminder strong { display:block; font-size:15px; margin-bottom:4px; }
+    .backup-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:9px; }
+    .backup-actions .small-action { flex:1 1 125px; align-self:stretch; }
+    .backup-details { background:#fff8fb; border:1px solid #f3d2e0; border-radius:15px; padding:12px; display:grid; gap:8px; color:#8f2d52; font-size:13px; }
+    .backup-details select { width:100%; min-height:44px; border:1px solid #e8b3c9; border-radius:12px; background:white; color:#8f2d52; font:700 16px Nunito,sans-serif; padding:8px; }
+    .backup-details .small-action { width:100%; }
     .sudoku-levels,.sudoku-actions{display:flex;gap:6px;width:100%;max-width:390px;margin:0 auto}
     .sudoku-levels button,.sudoku-actions button,.sudoku-keys button{flex:1;min-width:0;min-height:44px;border:1px solid #e8a4bd;border-radius:12px;background:#fff3f8;color:#8f2d52;font:800 13px Nunito,sans-serif;touch-action:manipulation;cursor:pointer}
     .sudoku-levels button.active,.sudoku-actions button.active{background:#a82758;color:white;border-color:#a82758}
@@ -1234,6 +1242,11 @@
   <div class="anniversary-banner" id="anniversaryBanner">DZIŚ ROCZNICA</div>
   <aside class="season-card" id="adventBanner" hidden aria-live="polite">
     <strong id="adventTitle"></strong><span id="adventSubtitle"></span>
+  </aside>
+  <aside class="backup-reminder" id="backupReminder" hidden>
+    <strong>💾 Zabezpieczmy Twoje skarby!</strong>
+    <span id="backupReminderText">Kochanie, minęły 3 dni bez potwierdzonej kopii. Zabezpiecz swoje postępy! 💝</span>
+    <div class="backup-actions"><button type="button" class="small-action" id="backupReminderOpen">Zrób kopię</button><button type="button" class="small-action secondary" id="backupReminderLater">Przypomnij jutro</button></div>
   </aside>
   <aside class="update-notice" id="updateNotice" hidden>
     <span id="updateNoticeText" role="status"></span><button class="small-action" id="homeUpdateBtn" type="button">Aktualizuj</button>
@@ -1404,7 +1417,7 @@
         </div>
         <div class="snake-console">
           <div class="snake-controls" aria-label="Sterowanie kierunkiem"><span class="empty"></span><button type="button" class="snake-direction" id="snakeUpBtn" aria-label="Góra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button><span class="empty"></span><button type="button" class="snake-direction" id="snakeLeftBtn" aria-label="Lewo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button><button type="button" class="snake-direction" id="snakeDownBtn" aria-label="Dół"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></button><button type="button" class="snake-direction" id="snakeRightBtn" aria-label="Prawo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>
-          <div class="snake-command"><button type="button" class="game-action-btn" id="snakeStart">Start 🐍</button><p>Strzałki lub przesunięcie palcem po planszy</p></div><button type="button" class="small-action secondary" id="snakeMusicToggle" aria-pressed="true" style="align-self:center;margin:5px auto;">🎵 Muzyka: włączona</button>
+          <div class="snake-command"><p>Strzałki lub przesunięcie palcem po planszy</p><button type="button" class="game-action-btn" id="snakeStart">Start 🐍</button><button type="button" class="small-action secondary" id="snakeMusicToggle" aria-pressed="true">🎵 Muzyka: włączona</button></div>
         </div>
         <p class="new-game-result" id="snakeResult" aria-live="polite"></p>
       </div>
@@ -1467,7 +1480,8 @@
     <div class="setting-row"><span>Test zwykłego audio</span><button class="small-action secondary" id="testNativeAudioBtn">Odtwórz</button></div><p id="nativeAudioStatus" class="modal-subtitle" role="status"></p>
     <div class="setting-row"><span>Historia losowań</span><button class="small-action secondary" id="openHistoryBtn">Otwórz</button></div>
     <div class="setting-row"><span>Kopia zapasowa postępów</span><button class="small-action secondary" id="exportBtn">Utwórz</button></div>
-    <div id="backupPanel" hidden><p class="modal-subtitle">Zapisz kopię w Plikach lub skopiuj cały tekst do Notatek. Nie udostępniaj go publicznie.</p><textarea id="backupText" rows="4" readonly style="width:100%;user-select:text;-webkit-user-select:text;font-size:16px"></textarea><div class="setting-row"><button class="small-action secondary" id="copyBackupBtn">Kopiuj</button><button class="small-action secondary" id="shareBackupBtn">Udostępnij plik</button><button class="small-action secondary" id="downloadBackupBtn">Pobierz</button></div><p id="backupStatus" class="modal-subtitle" role="status"></p></div>
+    <div class="backup-details"><strong>💾 Ochrona postępów</strong><span id="backupLastExport"></span><span id="backupLocalStatus"></span><small>Kopie lokalne są na tym urządzeniu. Zapisuj również plik w iCloud Drive lub przekaż go mężowi.</small><label for="backupLocalSelect">Przywróć lokalną kopię:</label><select id="backupLocalSelect"></select><button type="button" class="small-action secondary" id="restoreLocalBtn">Przywróć wybraną kopię</button></div>
+    <div id="backupPanel" hidden><p class="modal-subtitle">Zapisz kopię w Plikach lub skopiuj cały tekst do Notatek. Nie udostępniaj go publicznie.</p><textarea id="backupText" rows="4" readonly style="width:100%;user-select:text;-webkit-user-select:text;font-size:16px"></textarea><div class="setting-row"><button class="small-action secondary" id="copyBackupBtn">Kopiuj</button><button class="small-action secondary" id="shareBackupBtn">Udostępnij plik</button><button class="small-action secondary" id="downloadBackupBtn">Pobierz</button></div><p id="backupStatus" class="modal-subtitle" role="status"></p><button type="button" class="small-action" id="confirmBackupSaved">✓ Kopia zapisana poza aplikacją</button></div>
     <div class="setting-row"><span>Przywróć kopię</span><button class="small-action secondary" id="importBtn">Wczytaj</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
     <div class="update-settings">
       <div class="setting-row"><span>Wersja aplikacji</span><strong id="appVersionLabel"></strong></div>
@@ -1512,7 +1526,17 @@
       "7.jpg",
       "8.jpg",
       "9.jpg",
-      "10.jpg"
+      "10.jpg",
+      "11.jpg",
+      "12.jpg",
+      "13.jpg",
+      "14.jpeg",
+      "15.jpg",
+      "16.jpg",
+      "17.jpg",
+      "18.jpg",
+      "19.jpg",
+      "20.jpg"
     ];
 
     const PHOTO_CAPTIONS = Object.freeze({
@@ -1525,7 +1549,17 @@
       "7.jpg": "KRETAAAA",
       "8.jpg": "Najpiękniejszy dzień w życiu",
       "9.jpg": "Pierwsza rocznica",
-      "10.jpg": "Poprawiny, zdjęcie TOP"
+      "10.jpg": "Poprawiny, zdjęcie TOP",
+      "11.jpg": "Nasze GTA 🎮❤️",
+      "12.jpg": "Warszawskie ZOO 🦒🐘",
+      "13.jpg": "Pierwszy mecz reprezentacji! 🇵🇱⚽",
+      "14.jpeg": "Urodzinki 2022 🎂🥳",
+      "15.jpg": "Zaręczyny! 💍❤️",
+      "16.jpg": "Jarmark Poznań 2023 🎄✨",
+      "17.jpg": "Sesyjka 📸💕",
+      "18.jpg": "Pani i Pan Magister 🎓❤️",
+      "19.jpg": "Święta 2021 🎄🎁",
+      "20.jpg": "Walentynki w Poznaniu 💘🌹"
 });
     function photoCaption(src) { return PHOTO_CAPTIONS[src] || "Nasze wspólne zdjęcie ❤️"; }
 
@@ -1766,8 +1800,11 @@
 
     const PULA_ZWYKLA = [
       ...PATYCZKI.slice(0,102).map(text => ({ type: "text", value: text })),
-      ...ZDJECIA.map(src => ({ type: "photo", value: src })),
-      ...PATYCZKI.slice(102).map(text => ({ type: "text", value: text }))
+      // Zachowaj dokładną kolejność wszystkich 169 elementów z wersji 2.9.0.
+      ...ZDJECIA.slice(0,10).map(src => ({ type: "photo", value: src })),
+      ...PATYCZKI.slice(102,159).map(text => ({ type: "text", value: text })),
+      ...ZDJECIA.slice(10).map(src => ({ type: "photo", value: src })),
+      ...PATYCZKI.slice(159).map(text => ({ type: "text", value: text }))
     ];
 
     function readArray(key) {
@@ -3389,7 +3426,7 @@
     function openExtra(id,render){render?.();$(id).classList.add("open");}
     $("openCouponsBtn").addEventListener("click",()=>openExtra("couponsModal",renderCoupons));
     $("openAlbumBtn").addEventListener("click",()=>openExtra("albumModal",renderAlbum));
-    $("settingsBtn").addEventListener("click",()=>openExtra("settingsModal"));
+    $("settingsBtn").addEventListener("click",()=>openExtra("settingsModal",refreshBackupUI));
     $("openHistoryBtn").addEventListener("click",()=>{$("settingsModal").classList.remove("open");openExtra("historyModal",renderHistory);});
     document.querySelectorAll("[data-close]").forEach(btn=>btn.addEventListener("click",()=>$(btn.dataset.close).classList.remove("open")));
     allModals.forEach(m=>{m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");m.addEventListener("click",e=>{if(e.target===m && m.id!=="gamesModal")m.classList.remove("open");});});
@@ -3401,17 +3438,71 @@
     allModals.forEach(m=>observer.observe(m,{attributes:true,attributeFilter:["class"]}));
     document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(lightbox.classList.contains("open")){lightbox.classList.remove("open");return;}allModals.forEach(m=>{if(m.id==="gamesModal" && m.classList.contains("open"))closeGamesModal();else m.classList.remove("open");});});
     const ACH_KEY="patyczki_achievements_v1", GAME_STATS_KEY="patyczki_extra_stats_v1";
-    const optionalBackupKeys=[SUDOKU_KEY,SNAKE_MUSIC_KEY,STORAGE_DAILY_BONUS,STORAGE_DAILY_CHALLENGES,STORAGE_MEM_BEST,ACH_KEY,GAME_STATS_KEY,"patyczki_advent_welcome_2026_12_01"];
-    const backupKeys=[SUDOKU_KEY,SNAKE_MUSIC_KEY,STORAGE_DAILY_BONUS,STORAGE_DAILY_CHALLENGES,ACH_KEY,GAME_STATS_KEY,"patyczki_advent_welcome_2026_12_01",STORAGE_REGULAR_DRAWN,STORAGE_GOLDEN_MONTH,STORAGE_DAILY_KEY,STORAGE_FAVS_KEY,STORAGE_WEEKLY_BONUS,STORAGE_MEM_BEST_LEGACY,STORAGE_MEM_BEST,STORAGE_FLAPPY_BEST,SOUND_KEY,WALLET_KEY,ALBUM_KEY,HISTORY_KEY,MIGRATION_KEY];
+    const BACKUP_META_KEY="patyczki_backup_meta_v1", LOCAL_BACKUPS_KEY="patyczki_local_backups_v1";
+    const optionalBackupKeys=[BACKUP_META_KEY,SUDOKU_KEY,SNAKE_MUSIC_KEY,STORAGE_DAILY_BONUS,STORAGE_DAILY_CHALLENGES,STORAGE_MEM_BEST,ACH_KEY,GAME_STATS_KEY,"patyczki_advent_welcome_2026_12_01"];
+    const backupKeys=[BACKUP_META_KEY,SUDOKU_KEY,SNAKE_MUSIC_KEY,STORAGE_DAILY_BONUS,STORAGE_DAILY_CHALLENGES,ACH_KEY,GAME_STATS_KEY,"patyczki_advent_welcome_2026_12_01",STORAGE_REGULAR_DRAWN,STORAGE_GOLDEN_MONTH,STORAGE_DAILY_KEY,STORAGE_FAVS_KEY,STORAGE_WEEKLY_BONUS,STORAGE_MEM_BEST_LEGACY,STORAGE_MEM_BEST,STORAGE_FLAPPY_BEST,SOUND_KEY,WALLET_KEY,ALBUM_KEY,HISTORY_KEY,MIGRATION_KEY];
     function backupJSON() {return JSON.stringify({app:"Patyczki",version:2,data:Object.fromEntries(backupKeys.map(k=>[k,localStorage.getItem(k)]))},null,2);}
-    function backupFile() {return new File([backupJSON()],`patyczki-${getTodayKey()}.json`,{type:"application/json"});}
+    function backupFile() {const stamp=new Date().toISOString().slice(11,19).replace(/:/g,"-");return new File([backupJSON()],`patyczki-${getTodayKey()}-${stamp}.json`,{type:"application/json"});}
     function showBackupText() {$("backupText").value=backupJSON();$("backupPanel").hidden=false;$("backupStatus").textContent="Kopia przygotowana. Wybierz sposób zapisania.";}
     $("exportBtn").addEventListener("click",()=>{try{showBackupText();}catch(e){$("backupPanel").hidden=false;$("backupStatus").textContent="Błąd odczytu danych: "+e.message;}});
     $("copyBackupBtn").addEventListener("click",async()=>{try{const t=$("backupText");t.value=backupJSON();if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(t.value);$("backupStatus").textContent="Skopiowano. Wklej do Notatek.";return;}}catch(_){}const t=$("backupText");t.focus();t.select();t.setSelectionRange(0,t.value.length);$("backupStatus").textContent="Skopiuj zaznaczony tekst ręcznie i wklej do Notatek.";});
     $("shareBackupBtn").addEventListener("click",async()=>{try{const file=backupFile();if(!navigator.share || !navigator.canShare || !navigator.canShare({files:[file]}))throw Error("Udostępnianie pliku niedostępne");await navigator.share({files:[file]});$("backupStatus").textContent="Sprawdź, czy kopia została zapisana w Plikach.";}catch(e){$("backupStatus").textContent=e.name==="AbortError"?"Anulowano.":"Użyj Kopiuj lub Pobierz.";}});
     $("downloadBackupBtn").addEventListener("click",()=>{try{const f=backupFile(),url=URL.createObjectURL(f),a=document.createElement("a");a.href=url;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);$("backupStatus").textContent="Sprawdź pobrane pliki. Jeśli brak kopii, użyj Kopiuj.";}catch(e){$("backupStatus").textContent="Pobieranie niedostępne. Użyj Kopiuj.";}});
+    // 2.9.1 — lokalne migawki, eksport potwierdzany przez użytkownika, przypomnienie co 72 h.
+    const BACKUP_DAY_MS=86400000;
+    function backupMeta(){try{const m=JSON.parse(localStorage.getItem(BACKUP_META_KEY)||"{}");return m&&typeof m==="object"&&!Array.isArray(m)?m:{};}catch(_){return {};}}
+    function writeBackupMeta(m){try{localStorage.setItem(BACKUP_META_KEY,JSON.stringify(m));return true;}catch(_){return false;}}
+    function validBackup(b){return !!(b&&b.app==="Patyczki"&&b.version===2&&b.data&&backupKeys.every(k=>(optionalBackupKeys.includes(k)&&!Object.hasOwn(b.data,k))||(Object.hasOwn(b.data,k)&&(b.data[k]===null||typeof b.data[k]==="string"))));}
+    function localBackups(){return readArray(LOCAL_BACKUPS_KEY).filter(x=>x&&typeof x.id==="string"&&Number.isFinite(x.at)&&typeof x.day==="string"&&validBackup(x.backup));}
+    let localBackupFailed=false;
+    function saveLocalBackup(reason="daily"){
+      try{
+        const backup=JSON.parse(backupJSON()), day=getTodayKey(), at=Date.now();
+        let copies=localBackups();
+        const prev=copies.find(x=>x.reason==="daily"&&x.day===day);
+        if(reason==="daily"&&prev&&JSON.stringify(prev.backup)===JSON.stringify(backup)){localBackupFailed=false;return true;}
+        const item={id:reason==="daily"?"daily-"+day:reason+"-"+at,at,day,reason,backup};
+        copies=[item,...copies.filter(x=>x.id!==item.id)];
+        const daily=copies.filter(x=>x.reason==="daily").sort((a,b)=>b.at-a.at).slice(0,7);
+        const checkpoints=copies.filter(x=>x.reason!=="daily").sort((a,b)=>b.at-a.at).slice(0,3);
+        localStorage.setItem(LOCAL_BACKUPS_KEY,JSON.stringify([...daily,...checkpoints]));
+        localBackupFailed=false;return true;
+      }catch(_){localBackupFailed=true;return false;}
+    }
+    function backupDate(t){return new Date(t).toLocaleString("pl-PL",{dateStyle:"short",timeStyle:"short"});}
+    function backupIsDue(now=Date.now()){
+      const m=backupMeta();const base=Number(m.lastExport)||Number(m.firstSeen)||now;
+      return now-base>=3*BACKUP_DAY_MS;
+    }
+    function refreshBackupUI(){
+      const now=Date.now(),m=backupMeta();
+      if(!m.firstSeen){m.firstSeen=now;writeBackupMeta(m);}
+      $("backupReminder").hidden=!backupIsDue(now)||now<(Number(m.snoozeUntil)||0);
+      $("backupLastExport").textContent=m.lastExport?"Ostatni potwierdzony eksport: "+backupDate(m.lastExport):"Brak potwierdzonego eksportu kopii.";
+      const copies=localBackups().sort((a,b)=>b.at-a.at);
+      $("backupLocalStatus").textContent=localBackupFailed?"Nie udało się odświeżyć kopii lokalnej. Zapisz plik ręcznie.":copies.length?`Kopie lokalne: ${copies.length} • ostatnia: ${backupDate(copies[0].at)}`:"Brak lokalnej kopii.";
+      const sel=$("backupLocalSelect"),old=sel.value;
+      sel.replaceChildren();
+      for(const x of copies){const opt=document.createElement("option");opt.value=x.id;opt.textContent=backupDate(x.at)+(x.reason==="pre-update"?" • przed aktualizacją":x.reason==="pre-import"?" • przed przywróceniem":" • dzienna");sel.append(opt);}
+      if(copies.some(x=>x.id===old))sel.value=old;
+      sel.disabled=!copies.length;$("restoreLocalBtn").disabled=!copies.length;
+    }
+    function backupTick(){if(isDrawing)return;saveLocalBackup();refreshBackupUI();}
+    function restoreBackup(b){
+      if(!validBackup(b))throw Error("Nieprawidłowa kopia");
+      if(!confirm("Zastąpić obecne postępy danymi z wybranej kopii zapasowej?"))return;
+      if(!saveLocalBackup("pre-import")){alert("Nie udało się zabezpieczyć obecnych postępów. Przywracanie anulowano.");return;}
+      const before=JSON.parse(backupJSON()).data;
+      try{for(const k of backupKeys){if(!Object.hasOwn(b.data,k))continue;b.data[k]==null?localStorage.removeItem(k):localStorage.setItem(k,b.data[k]);}}
+      catch(e){for(const k of backupKeys){try{before[k]==null?localStorage.removeItem(k):localStorage.setItem(k,before[k]);}catch(_){}}throw e;}
+      location.reload();
+    }
+    $("backupReminderOpen").addEventListener("click",()=>{openExtra("settingsModal",refreshBackupUI);showBackupText();$("backupPanel").scrollIntoView({block:"nearest"});});
+    $("backupReminderLater").addEventListener("click",()=>{const m=backupMeta();m.snoozeUntil=Date.now()+BACKUP_DAY_MS;writeBackupMeta(m);refreshBackupUI();});
+    $("confirmBackupSaved").addEventListener("click",()=>{if(!confirm("Czy kopia została już zapisana w Plikach, iCloud lub Notatkach albo przekazana mężowi?"))return;const m=backupMeta();m.lastExport=Date.now();m.snoozeUntil=0;if(!writeBackupMeta(m)){alert("Nie udało się zapisać daty eksportu.");return;}$("backupStatus").textContent="Dziękuję, Kochanie! Kopia potwierdzona 💝";backupTick();});
+    $("restoreLocalBtn").addEventListener("click",()=>{const x=localBackups().find(x=>x.id===$("backupLocalSelect").value);if(x)try{restoreBackup(x.backup);}catch(_){alert("Nie udało się przywrócić kopii.");}});
     $("importBtn").addEventListener("click",()=>$("importFile").click());
-    $("importFile").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const b=JSON.parse(await file.text());if(b.app!=="Patyczki"||b.version!==2||!b.data||!backupKeys.every(k=>(optionalBackupKeys.includes(k)&&!Object.hasOwn(b.data,k))||(Object.hasOwn(b.data,k)&&(b.data[k]===null||typeof b.data[k]==="string"))))throw Error();if(!confirm("Zastąpić obecne postępy danymi z kopii zapasowej?"))return;backupKeys.forEach(k=>{if(!Object.hasOwn(b.data,k))return;b.data[k]==null?localStorage.removeItem(k):localStorage.setItem(k,b.data[k]);});location.reload();}catch{alert("Nieprawidłowy plik kopii zapasowej.");}finally{e.target.value="";}});
+    $("importFile").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{restoreBackup(JSON.parse(await file.text()));}catch(_){alert("Nie udało się przywrócić pliku kopii zapasowej.");}finally{e.target.value="";}});
     // Patyczki 2.3: aktualizujemy tylko HTML. Przy każdej kolejnej publikacji
     // zwiększ numer w meta patyczki-version na początku pliku (np. 2.4.0).
     const APP_VERSION = document.querySelector('meta[name="patyczki-version"]').content;
@@ -3496,7 +3587,9 @@
     function installUpdate() {
       if(!availableVersion) return;
       if(isDrawing) { alert("Poczekaj na zakończenie losowania 💕"); return; }
-      if(!confirm("Wczytać nową wersję? Zapisane postępy zostaną zachowane, ale rozpoczęta minigra zostanie przerwana.")) return;
+      const warning=(!backupMeta().lastExport||backupIsDue())?"\n\nNie masz świeżej, potwierdzonej kopii poza aplikacją. Zalecamy najpierw eksport w ustawieniach. Anuluj, aby wrócić i go wykonać.":"";
+      if(!confirm("Wczytać nową wersję? Rozpoczęta minigra może zostać przerwana."+warning)) return;
+      if(!saveLocalBackup("pre-update")){alert("Nie udało się wykonać lokalnej kopii. Najpierw zabezpiecz postępy ręcznie.");return;}
       location.replace(freshAppUrl().href);
     }
     $("checkUpdateBtn").addEventListener("click",()=>checkForUpdate(true));
@@ -3526,7 +3619,8 @@
       ["gold","💛","Złota Żonka","Pierwszy złoty kupon",()=>wallet.length>0],
       ["coupon5","👑","Królowa kuponów","5 zrealizowanych kuponów",()=>wallet.filter(c=>c.used).length>=5],
       ["photo","📸","Pierwsze wspomnienie","Odkryj pierwsze zdjęcie",()=>album.length>0],
-      ["album","🖼️","Kolekcjonerka","Odkryj wszystkie zdjęcia",()=>album.length>=ZDJECIA.length],
+      ["album","🖼️","Kolekcjonerka","Odkryj pierwsze 10 zdjęć z albumu",()=>ZDJECIA.slice(0,10).every(src=>album.includes(src))],
+      ["album20","💞","Nasza pełna historia","Odkryj wszystkie 20 zdjęć",()=>ZDJECIA.every(src=>album.includes(src))],
       ["fav25","💖","Romantyczka","25 ulubionych",()=>favorites.length>=25],
       ["memory","🧠","Mistrzyni pamięci","Memory w maks. 16 ruchach",()=>bestStored(STORAGE_MEM_BEST)>0&&bestStored(STORAGE_MEM_BEST)<=16],
       ["flappy","🚀","Latający Mąż","25 punktów we Flappy",()=>bestStored(STORAGE_FLAPPY_BEST)>=25],
@@ -3541,7 +3635,7 @@
       ["twohundred","💝","200 chwil miłości","200 losowań",()=>totalKnownDraws()>=200],
       ["gold5","✨","Złota kolekcja","5 zdobytych złotych kuponów",()=>wallet.length>=5],
       ["coupon1","🎟️","Pierwsza nagroda","Zrealizuj pierwszy kupon",()=>wallet.some(c=>c.used)],
-      ["photo5","🌅","Pół albumu","Odkryj 5 zdjęć",()=>album.length>=5],
+      ["photo5","🌅","Pięć wspomnień","Odkryj 5 zdjęć",()=>album.length>=5],
       ["fav1","💌","Do serduszka","Zapisz pierwszy patyczek w ulubionych",()=>favorites.length>=1],
       ["fav10","🌸","Moje skarby","10 ulubionych",()=>favorites.length>=10],
       ["memoryPerfect","🧩","Pamięć absolutna","Ukończ Memory w dokładnie 8 ruchach",()=>bestStored(STORAGE_MEM_BEST)===8],
@@ -3565,7 +3659,7 @@
       {date:"25 kwietnia 2020",text:"Pierwsze spotkanie",emoji:"🥰"},
       {date:"20 czerwca 2020",text:"Rozpoczęcie związku",emoji:"❤️"},
       {date:"10 lipca 2020",text:"Pierwsze „kocham Cię”",emoji:"💞"},
-      {date:"9 maja 2024",text:"Zaręczyny",emoji:"💎"},
+      {date:"9 maja 2023",text:"Zaręczyny",emoji:"💎"},
       {date:"31 sierpnia 2024",text:"Nasz ślub",emoji:"💍"}
     ];
     function renderTimeline(){const list=$("timelineList");list.replaceChildren();for(const event of OUR_TIMELINE){const el=document.createElement("article");el.className="timeline-event";const date=document.createElement("small");date.textContent=event.date;const title=document.createElement("strong");title.textContent=event.emoji+" "+event.text;el.append(date,title);list.append(el);}}
@@ -3646,6 +3740,11 @@
 
     initBgHearts();
     updateUI();
+    refreshBackupUI();backupTick();
+    setInterval(()=>{if(!document.hidden)backupTick();},30000);
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)saveLocalBackup();else backupTick();});
+    window.addEventListener("pagehide",()=>saveLocalBackup());
+    window.addEventListener("pageshow",backupTick);
     checkForUpdate();
   </script>
 </body>
