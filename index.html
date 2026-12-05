@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="robots" content="noindex, nofollow, noimageindex">
-  <meta name="patyczki-version" content="2.9.2">
+  <meta name="patyczki-version" content="2.9.5">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Patyczki dla Oli ❤️</title>
 
@@ -994,7 +994,13 @@
       touch-action: manipulation;
     }
 
+    /* Flappy: avoid compositing animated layers behind the game on mobile. */
+    body.flappy-mode #bgHearts { animation-play-state: paused; visibility: hidden; }
+    body.flappy-mode #bgHearts .bg-heart { animation-play-state: paused; }
+    #gamesModal.flappy-mode { backdrop-filter:none; -webkit-backdrop-filter:none; }
+    #gamesModal.flappy-mode .flappy-wrap { touch-action:none; }
     #flappyCanvas {
+      touch-action: none;
       width: 100%;
       height: 100%;
       display: block;
@@ -1222,6 +1228,37 @@
     .sudoku-cell{position:relative;display:grid;place-items:center;min-width:0;min-height:0;padding:0;border:0;border-right:1px solid #e3c3cf;border-bottom:1px solid #e3c3cf;border-radius:0;background:#fff;color:#b11d58;font:900 clamp(16px,5vw,25px) Nunito,sans-serif;touch-action:manipulation}
     .sudoku-cell.given{background:#f8e6ed;color:#52213a}.sudoku-cell.related{background:#ffe5ef}.sudoku-cell.same{background:#f9c5d9}.sudoku-cell.selected{background:#c32f67;color:white;box-shadow:inset 0 0 0 2px #8f2d52}.sudoku-cell.conflict{color:#ab1111;background:#ffd2d2}.sudoku-cell.selected.conflict{box-shadow:inset 0 0 0 3px #ab1111}
     .sudoku-cell.block-r{border-right:2px solid #96375a}.sudoku-cell.block-b{border-bottom:2px solid #96375a}.sudoku-mini{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:100%;height:100%;font-size:clamp(7px,2.4vw,12px);line-height:1;align-items:center;text-align:center}.sudoku-keys{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;width:100%;max-width:390px;margin:auto}.sudoku-keys button{font-size:19px;padding:0}.sudoku-keys button:disabled,.sudoku-actions button:disabled{opacity:.5}
+    /* 2.9.4 — Puzzle, statystyki, motywy */
+    .puz-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin:7px 0}.puz-controls label{font-size:12px;font-weight:800;color:#8f2d52;min-width:0}.puz-controls select{display:block;width:100%;margin-top:4px;padding:8px;border:1px solid #e8b3c9;border-radius:10px;background:white;color:#87344f;font:inherit;font-size:16px;min-height:44px}
+    .puz-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;font-size:12px;font-weight:800;color:#8f2d52}.puz-actions button{min-height:40px;padding:5px 12px;border:1px solid #e8b3c9;border-radius:12px;background:#fff;color:#87344f;font:800 13px Nunito,sans-serif}.puz-actions button:disabled{opacity:.35}.puz-viewport{width:100%;max-height: min(390px,48dvh);overflow:auto;border:2px solid #e5a9c2;border-radius:12px;background:#fff3f8;overscroll-behavior:contain;touch-action:pan-x pan-y}.puz-viewport canvas{display:block;width:100%;height:auto;touch-action:pan-x pan-y}.puz-viewport.zoom canvas{width:175%;max-width:none}.puz-tray{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;min-height:65px}.puz-piece{touch-action:none;min-width:0;border:1px solid #edc7d7;border-radius:12px;background:#fff9;min-height:55px;display:grid;place-items:center;padding:3px;cursor:grab}.puz-piece canvas{display:block;max-width:100%;max-height:62px;width:100%;object-fit:contain;pointer-events:none}.puz-piece.selected{outline:2px solid var(--accent);background:#ffd9e8}.puz-ghost{position:fixed;z-index:100;pointer-events:none;filter:drop-shadow(0 3px 4px #0005);transform:translate(-50%,-50%)}
+    .stats-list{display:grid;gap:8px;width:100%}.stats-card{background:#fffc;border:1px solid #efccdb;border-radius:15px;padding:10px;color:#87344f;font-size:13px;display:grid;gap:5px}.stats-card strong{font-size:14px}.stats-card small{font-weight:700}.ach-mini{height:5px;background:#edd0de;border-radius:8px;overflow:hidden;width:100%}.ach-mini i{height:100%;display:block;background:var(--accent);border-radius:8px}.ach-toast{position:fixed;z-index:120;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);width:min(350px,90vw);border:2px solid #e8b955;border-radius:18px;background:#fff8df;color:#714911;padding:14px;text-align:center;box-shadow:0 6px 24px #0003;font-weight:900;animation:ach-in .3s ease-out;pointer-events:none}@keyframes ach-in{from{opacity:0;transform:translate(-50%,-20px) scale(.93)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+    .theme-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}.theme-choice{border:2px solid #e7bfd0;border-radius:13px;background:#fff;color:#87344f;padding:8px;min-height:66px;font:800 12px Nunito,sans-serif}.theme-choice[aria-pressed=true]{border-color:var(--accent)}.theme-choice:disabled{opacity:.55}.theme-swatch{display:block;height:16px;border-radius:7px;margin-bottom:6px}
+    :root[data-theme=lavender]{--bg-top:#f4efff;--bg-mid:#dfd3fa;--bg-bot:#c7b5ee;--accent:#7651af;--accent-dark:#5c3795;--theme-sheet:#f4efff;--theme-surface:#e6dcfc;--theme-ink:#583c83}
+    :root[data-theme=ocean]{--bg-top:#e7f8ff;--bg-mid:#c5eaf7;--bg-bot:#a3d8e9;--accent:#167b9b;--accent-dark:#10617b;--theme-sheet:#effaff;--theme-surface:#d6eff7;--theme-ink:#215b70}
+    :root[data-theme=christmas]{--bg-top:#fff2df;--bg-mid:#d7e8d8;--bg-bot:#a9cdb6;--accent:#a52e40;--accent-dark:#852335;--theme-sheet:#fff9eb;--theme-surface:#deeddf;--theme-ink:#245c40}
+    :root[data-theme=gold]{--bg-top:#fff8e9;--bg-mid:#ffe8b6;--bg-bot:#f2ce86;--accent:#a86a1d;--accent-dark:#845018;--theme-sheet:#fff8e9;--theme-surface:#fae7be;--theme-ink:#80531c}
+    :root[data-theme]:not([data-theme=pink]) .modal-sheet{background:linear-gradient(180deg,var(--theme-sheet),var(--theme-surface))}:root[data-theme]:not([data-theme=pink]) .bottom-nav{background:var(--theme-sheet)}:root[data-theme]:not([data-theme=pink]) :is(.brand,.brand small,.marriage-card span,.marriage-card strong,.marriage-card .relationship-days,.jar-home h1,.jar-home p,.nav-btn,.modal-header h2,.modal-subtitle,.new-game-help,.game-tab-btn){color:var(--theme-ink)}:root[data-theme]:not([data-theme=pink]) :is(.draw-btn,.game-action-btn,.small-action:not(.secondary)){background:var(--accent);color:white;box-shadow:0 4px 0 var(--accent-dark)}:root[data-theme]:not([data-theme=pink]) :is(.nav-btn.active,.game-tabs,.daily-challenges-box,.small-action.secondary){background:var(--theme-surface);color:var(--theme-ink)}
+
+
+    /* 2.9.5 — czytelny postęp każdej odznaki */
+    #achievementGrid{grid-template-columns:1fr;gap:9px}
+    .achievement.ach-detail{align-items:stretch;text-align:left;padding:13px 14px;gap:8px;min-width:0}
+    .ach-head{display:flex;align-items:center;gap:11px;min-width:0}
+    .ach-head .medal{flex:0 0 34px;text-align:center;font-size:28px}
+    .ach-words{flex:1;min-width:0;display:grid;gap:3px}
+    .achievement .ach-words strong{font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+    .achievement .ach-words small{font-size:12px;line-height:1.4}
+    .ach-check{color:#197449;font-size:20px;font-weight:900}
+    .ach-progress-line{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;font-weight:900;min-width:0}
+    .ach-counter{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+    .ach-percent{white-space:nowrap;flex-shrink:0}
+    .ach-detail .ach-mini{height:9px;background:#edd0de}
+    .ach-detail .ach-mini i{background:#d32d68}
+    .ach-detail.unlocked .ach-mini{background:#d7e9d8}
+    .ach-detail.unlocked .ach-mini i{background:#22864f}
+    .ach-detail.unlocked .ach-percent,.ach-detail.unlocked .ach-status{color:#197449}
+    .achievement .ach-status{font-size:11px;text-align:right;line-height:1.4;overflow-wrap:anywhere}
+    .ach-order-hint{margin:8px 0 2px;color:#8f2d52;font-size:12px;text-align:center}
   </style>
 </head>
 <body>
@@ -1378,6 +1415,7 @@
         <button class="game-tab-btn" id="tabKarateBtn">🥋 Karate Ola</button>
         <button class="game-tab-btn" id="tabCrushBtn">💕 Heart Crush</button>
         <button class="game-tab-btn" id="tabSudokuBtn">🔢 Sudoku Oli</button>
+        <button class="game-tab-btn" id="tabPuzzleBtn">🧩 Nasze Puzzle</button><button class="game-tab-btn" id="tabStatsBtn">📊 Statystyki</button>
       </div>
 
       <!-- PANEL 1: MEMORY Z NASZYMI ZDJĘCIAMI (16 kart = 8 losowych zdjęć) -->
@@ -1456,6 +1494,18 @@
         <div class="sudoku-actions"><button id="sudokuNew">Nowa plansza 🔄</button><button id="sudokuDaily">Sudoku dnia ☀️</button></div>
         <p class="new-game-help">Dotknij pola i wybierz cyfrę. Notatki pozwalają zapisać możliwe cyfry. Rozpoczęta plansza zapisuje się automatycznie.</p>
       </div>
+      <div class="game-panel" id="panelPuzzle">
+        <p class="new-game-help">Przeciągaj elementy na właściwe miejsce! 🧩 +1 patyczek za 24, 48 lub 80 elementów (wspólny limit 2/dzień).</p>
+        <div class="puz-controls"><label>Zdjęcie<select id="puzPhoto"></select></label><label>Poziom<select id="puzLevel"><option value="12">12 · Łatwy</option><option value="24">24 · Średni</option><option value="48">48 · Trudny</option><option value="80">80 · Ekspert</option></select></label></div>
+        <div class="puz-actions"><button id="puzRandom" type="button">🎲 Losuj zdjęcie</button><button class="game-action-btn" id="puzNew">Nowa układanka 🧩</button></div>
+        <div class="game-stats-row"><span class="stat-chip" id="puzCount">0/12</span><span class="stat-chip" id="puzTime">00:00</span><span class="stat-chip" id="puzMoves">Próby: 0</span></div>
+        <div class="puz-actions"><button id="puzPreview" type="button">👁 Podgląd</button><button id="puzZoom" type="button" aria-pressed="false">🔎 Powiększ</button></div>
+        <div id="puzViewport" class="puz-viewport"><canvas id="puzBoard" width="720" height="540" aria-label="Plansza puzzli"></canvas></div>
+        <div class="puz-actions"><button id="puzPrev" type="button">‹</button><span id="puzPage">Elementy</span><button id="puzNext" type="button">›</button></div>
+        <div id="puzTray" class="puz-tray" aria-label="Elementy puzzli"></div>
+        <p id="puzResult" class="new-game-result" aria-live="polite"></p><p class="new-game-help">Możesz też dotknąć elementu, a potem jego miejsca na planszy. Postęp zapisuje się automatycznie. Przy 48/80 elementach użyj powiększenia.</p>
+      </div>
+      <div class="game-panel" id="panelStats"><div id="statsContent" class="stats-list"></div></div>
     </div>
   </div>
 
@@ -1463,7 +1513,7 @@
     <div class="modal-header"><h2>Nasze małe szczęście 💞</h2><button class="icon-btn" data-close="ourModal" aria-label="Zamknij">✕</button></div>
     <div class="game-tabs our-tabs"><button class="game-tab-btn active" id="ourTimelineBtn">💍 Nasza historia</button><button class="game-tab-btn" id="ourAchBtn">🏆 Osiągnięcia</button></div>
     <section id="ourTimeline"><p class="modal-subtitle">Nasze pierwsze razy i wyjątkowe daty. Kolejne wspomnienia jeszcze przed nami!</p><div class="timeline" id="timelineList"></div></section>
-    <section id="ourAch" hidden><p class="modal-subtitle" id="achievementSummary"></p><div class="achievement-progress"><div id="achievementProgress"></div></div><div class="achievement-grid" id="achievementGrid" style="margin-top:10px"></div><p class="modal-subtitle">Nie ma serii do utrzymania – odkrywaj wszystko w swoim tempie 💗</p></section>
+    <section id="ourAch" hidden><p class="modal-subtitle" id="achievementSummary"></p><div class="achievement-progress"><div id="achievementProgress"></div></div><div class="puz-controls"><label>Kategoria<select id="achCategory"><option value="all">Wszystkie</option><option value="love">Miłość i patyczki</option><option value="photo">Wspomnienia</option><option value="games">Minigry</option><option value="challenge">Wyzwania i daty</option><option value="legend">Legendarne</option></select></label><label>Status<select id="achFilter"><option value="all">Wszystkie</option><option value="locked">Do zdobycia</option><option value="unlocked">Zdobyte</option></select></label></div><div id="achCategories" class="stats-list"></div><p class="ach-order-hint">Najbliżej celu na górze · zdobyte odznaki poniżej</p><div class="achievement-grid" id="achievementGrid" style="margin-top:10px"></div><p class="modal-subtitle">Nie ma serii do utrzymania – odkrywaj wszystko w swoim tempie 💗</p></section>
   </section></div>
   <div class="modal-overlay" id="couponsModal" role="dialog" aria-modal="true" aria-label="Złote kupony"><section class="modal-sheet">
     <div class="modal-header"><h2>🎟️ Złote kupony</h2><button class="icon-btn" data-close="couponsModal" aria-label="Zamknij">✕</button></div>
@@ -1475,7 +1525,7 @@
   </section></div>
   <div class="modal-overlay" id="settingsModal" role="dialog" aria-modal="true" aria-label="Ustawienia"><section class="modal-sheet">
     <div class="modal-header"><h2>Ustawienia 💗</h2><button class="icon-btn" data-close="settingsModal" aria-label="Zamknij">✕</button></div>
-    <div class="setting-row"><span>Efekty dźwiękowe</span><button class="icon-btn" id="soundToggle" aria-label="Włącz lub wyłącz dźwięk">🔊</button></div>
+    <div class="setting-row"><span>Motywy kolorystyczne 🎨</span></div><div id="themeOptions" class="theme-options"></div><div class="setting-row"><span>Efekty dźwiękowe</span><button class="icon-btn" id="soundToggle" aria-label="Włącz lub wyłącz dźwięk">🔊</button></div>
     <div class="setting-row"><span>Test dźwięku gry</span><button class="small-action secondary" id="testSoundBtn">Odtwórz</button></div>
     <div class="setting-row"><span>Test zwykłego audio</span><button class="small-action secondary" id="testNativeAudioBtn">Odtwórz</button></div><p id="nativeAudioStatus" class="modal-subtitle" role="status"></p>
     <div class="setting-row"><span>Historia losowań</span><button class="small-action secondary" id="openHistoryBtn">Otwórz</button></div>
@@ -1758,6 +1808,7 @@
     const KARATE_BONUS_MIN_SCORE = 25;
     const CRUSH_BONUS_MIN_SCORE = 1000;
     const STORAGE_DAILY_BONUS = "patyczki_daily_game_bonus_v1";
+    const PUZZLE_KEY="patyczki_jigsaw_v1", THEME_KEY="patyczki_theme_v1";
     const SUDOKU_KEY = "patyczki_sudoku_v1";
     const STORAGE_DAILY_CHALLENGES = "patyczki_daily_challenges_v1";
 
@@ -1887,7 +1938,8 @@
         {id:"crush700", icon:"💗", title:"700 pkt w Heart Crush", desc:"Zdobądź minimum 700 punktów", progress:s=>Math.min(700,s.crushBestToday||0), goal:700, check:(ev,s)=>ev.type==="gameCompleted"&&ev.game==="crush"&&((s.crushBestToday||0)>=700)},
         {id:"sudokuPlay", icon:"🔢", title:"Sudoku Oli", desc:"Rozwiąż jedną planszę Sudoku", progress:s=>Math.min(1,s.sudokuPlayed||0), goal:1, check:(ev,s)=>ev.type==="gameCompleted"&&ev.game==="sudoku"&&s.sudokuPlayed>=1},
         {id:"snake8", icon:"🐍", title:"8 pkt w Snake", desc:"Zdobądź minimum 8 punktów", progress:s=>Math.min(8,s.snakeBestToday||0), goal:8, check:(ev,s)=>ev.type==="gameCompleted"&&ev.game==="snake"&&s.snakeBestToday>=8},
-        {id:"different3", icon:"🎮", title:"Trzy różne minigry", desc:"Ukończ 3 różne minigry", progress:s=>Math.min(3,["memory","flappy","snake","reflex","karate","crush","sudoku"].filter(k=>s[k+"Played"]>0).length), goal:3, check:(ev,s)=>ev.type==="gameCompleted"&&["memory","flappy","snake","reflex","karate","crush","sudoku"].filter(k=>s[k+"Played"]>0).length>=3}
+        {id:"puzzlePlay",icon:"🧩",title:"Nasze Puzzle",desc:"Ułóż jedno zdjęcie na dowolnym poziomie",progress:s=>Math.min(1,s.puzzlePlayed||0),goal:1,check:(ev,s)=>ev.type==="gameCompleted"&&ev.game==="puzzle"},
+        {id:"different3", icon:"🎮", title:"Trzy różne minigry", desc:"Ukończ 3 różne minigry", progress:s=>Math.min(3,["memory","flappy","snake","reflex","karate","crush","sudoku","puzzle"].filter(k=>s[k+"Played"]>0).length), goal:3, check:(ev,s)=>ev.type==="gameCompleted"&&["memory","flappy","snake","reflex","karate","crush","sudoku","puzzle"].filter(k=>s[k+"Played"]>0).length>=3}
       ];
     }
     function seededShuffle(array, seedStr) {
@@ -1903,7 +1955,7 @@
       // 3 grudnia: zachowaj dzisiejszy zestaw, zmieniając tylko zadanie losowe.
       if(date === "2026-12-03") return ["draw1","game2","sudokuPlay"].map(id=>byId.get(id));
       const easy = ["draw1","draw2","favorite1"];
-      const medium = ["game1","game2","memoryPlay","flappyPlay","snakePlay","reflexPlay","karatePlay","crushPlay","sudokuPlay"];
+      const medium = ["game1","game2","memoryPlay","flappyPlay","snakePlay","reflexPlay","karatePlay","crushPlay","sudokuPlay","puzzlePlay"];
       const hard = ["memoryScore","flappy10","snake8","reflex320","karate15","crush700","different3"];
       // Rotacja łatwego zadania gwarantuje zmianę zestawu z dnia na dzień.
       const dayIndex = Math.floor(Date.parse(date+"T00:00:00Z")/86400000);
@@ -2064,6 +2116,7 @@
       localStorage.setItem(STORAGE_DAILY_CHALLENGES, JSON.stringify(dailyChallengeState));
       if (changed || dailyChallengeState.rewardEarned) { updateUI(); updateBonusStatusBar(); }
       renderDailyChallenges();
+      if (changed || dailyChallengeState.rewardEarned) evaluateAchievements();
     }
 
     function qualifiesForBonus(kind, score) {
@@ -2076,6 +2129,7 @@
         case "karate": return score >= KARATE_BONUS_MIN_SCORE;
         case "crush": return score >= CRUSH_BONUS_MIN_SCORE;
         case "sudoku": return score >= 1;
+        case "puzzle": return score >= 24;
         default: return false;
       }
     }
@@ -2918,19 +2972,46 @@
     const bird = { x: 88, y: 170, vy: 0, radius: 22 };
     let pipes = [];
     let pipeSpawnTimer = 0;
-
+    let flappySize = {w:340,h:340}, flappyDpr = 1;
+    let flappyClouds = null, flappyHeadSprite = null;
+    let flappyLastJumpSound = -Infinity;
+    function flappyBusy(){return flappyState==='playing' && selectedGame==='flappy' && gamesModal.classList.contains('open') && !document.hidden;}
+    function flappyLayer(w,h){
+      const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w*flappyDpr));c.height=Math.max(1,Math.ceil(h*flappyDpr));
+      const ctx=c.getContext('2d');ctx.setTransform(flappyDpr,0,0,flappyDpr,0,0);return {c,ctx};
+    }
+    function buildFlappyClouds(w,h){
+      const {c,ctx}=flappyLayer(w,h);ctx.fillStyle='rgba(255,255,255,0.5)';
+      ctx.beginPath();ctx.arc(w*.22,h*.22,26,0,Math.PI*2);ctx.arc(w*.30,h*.20,32,0,Math.PI*2);ctx.arc(w*.38,h*.23,24,0,Math.PI*2);ctx.fill();
+      ctx.beginPath();ctx.arc(w*.72,h*.34,22,0,Math.PI*2);ctx.arc(w*.79,h*.32,28,0,Math.PI*2);ctx.fill();return c;
+    }
+    function buildFlappyHead(){
+      const r=bird.radius, side=2*r+10,{c,ctx}=flappyLayer(side,side),m=side/2;
+      ctx.translate(m,m);ctx.beginPath();ctx.arc(0,3,r+2,0,Math.PI*2);ctx.fillStyle='rgba(138,43,77,.22)';ctx.fill();
+      ctx.save();ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fillStyle='#fff5f9';ctx.fill();ctx.clip();
+      if(headImageLoaded&&headImage.naturalWidth>0){const iw=headImage.naturalWidth,ih=headImage.naturalHeight,k=Math.min(iw,ih);ctx.drawImage(headImage,(iw-k)/2,(ih-k)/2,k,k,-r,-r,r*2,r*2);}
+      else{ctx.fillStyle='#ff85b3';ctx.fillRect(-r,-r,r*2,r*2);ctx.font='28px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('😎',0,2);}
+      ctx.restore();return c;
+    }
+    function buildFlappyPipe(p,h){
+      const bot=p.topHeight+p.gap, {c,ctx}=flappyLayer(p.width+4,h);
+      drawPopsicleObstacle(ctx,2,0,p.width,p.topHeight,true);
+      drawPopsicleObstacle(ctx,2,bot,p.width,h-bot,false);p.sprite=c;
+    }
     function resizeFlappyCanvas() {
-      const rect = flappyCanvas.parentElement.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      flappyCanvas.width = Math.max(280, Math.floor(rect.width * dpr));
-      flappyCanvas.height = Math.max(230, Math.floor(rect.height * dpr));
-      flappyCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w=flappyCanvas.clientWidth,h=flappyCanvas.clientHeight;
+      if(!w||!h)return;
+      const dpr=Math.min(window.devicePixelRatio||1,2);
+      if(w===flappySize.w&&h===flappySize.h&&dpr===flappyDpr&&flappyClouds)return;
+      flappySize={w,h};flappyDpr=dpr;
+      flappyCanvas.width=Math.round(w*dpr);flappyCanvas.height=Math.round(h*dpr);
+      flappyCtx.setTransform(dpr,0,0,dpr,0,0);
+      flappyClouds=buildFlappyClouds(w,h);flappyHeadSprite=buildFlappyHead();
+      for(const p of pipes)buildFlappyPipe(p,h);
+      if(flappyState==='gameover')drawFlappyFrame(w,h);
     }
 
-    function getFlappyLogicalSize() {
-      const rect = flappyCanvas.parentElement.getBoundingClientRect();
-      return { w: rect.width || 340, h: rect.height || 340 };
-    }
+    function getFlappyLogicalSize() { return flappySize; }
 
     function resetFlappyGame() {
       const { h } = getFlappyLogicalSize();
@@ -2947,19 +3028,12 @@
     }
 
     function flapJump() {
-      if (flappyState === "ready") {
-        flappyState = "playing";
-        bird.vy = -335;
-        playSoftPop(430);
-      } else if (flappyState === "playing") {
-        bird.vy = -335;
-        playSoftPop(430);
-      } else if (flappyState === "gameover") {
-        resetFlappyGame();
-        flappyState = "playing";
-        bird.vy = -335;
-        playSoftPop(430);
-      }
+      if(flappyState==='gameover')resetFlappyGame();
+      flappyState='playing';bird.vy=-335;
+      if(flappyAnimId===null){flappyLastTs=0;flappyAnimId=requestAnimationFrame(flappyLoop);}
+      const now=performance.now();
+      // Do not repeatedly restart the media decoder during rapid taps.
+      if(now-flappyLastJumpSound>=110){flappyLastJumpSound=now;playSoftPop(430);}
     }
 
     function spawnPipe(w, h) {
@@ -2967,13 +3041,8 @@
       const minTop = 40;
       const maxTop = Math.max(minTop + 20, h - gap - 48);
       const topHeight = minTop + Math.random() * (maxTop - minTop);
-      pipes.push({
-        x: w + 24,
-        width: 44,
-        topHeight,
-        gap,
-        passed: false
-      });
+      const p={x:w+24,width:44,topHeight,gap,passed:false};
+      buildFlappyPipe(p,h);pipes.push(p);
     }
 
     function drawPopsicleObstacle(ctx, x, y, width, height, isTop) {
@@ -3032,66 +3101,12 @@
       const ctx = flappyCtx;
       ctx.clearRect(0, 0, w, h);
 
-      // Delikatne chmurki/serduszka w tle
-      ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
-      ctx.beginPath();
-      ctx.arc(w * 0.22, h * 0.22, 26, 0, Math.PI * 2);
-      ctx.arc(w * 0.30, h * 0.20, 32, 0, Math.PI * 2);
-      ctx.arc(w * 0.38, h * 0.23, 24, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.arc(w * 0.72, h * 0.34, 22, 0, Math.PI * 2);
-      ctx.arc(w * 0.79, h * 0.32, 28, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Przeszkody (drewniane patyczki)
-      pipes.forEach(p => {
-        drawPopsicleObstacle(ctx, p.x, 0, p.width, p.topHeight, true);
-        const botY = p.topHeight + p.gap;
-        drawPopsicleObstacle(ctx, p.x, botY, p.width, h - botY, false);
-      });
-
-      // Gracz: Twoja głowa (twarz-gra.png) w okrągłej ramce
-      ctx.save();
-      ctx.translate(bird.x, bird.y);
-      const angle = Math.max(-0.45, Math.min(0.65, bird.vy / 580));
-      ctx.rotate(angle);
-
-      // Cień pod głową
-      ctx.beginPath();
-      ctx.arc(0, 3, bird.radius + 2, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(138, 43, 77, 0.22)";
-      ctx.fill();
-
-      // Okrągłe wycięcie na zdjęcie (z jasnym tłem dla wyciętych grafik PNG)
-      ctx.beginPath();
-      ctx.arc(0, 0, bird.radius, 0, Math.PI * 2);
-      ctx.closePath();
-      ctx.fillStyle = "#fff5f9";
-      ctx.fill();
-      ctx.clip();
-
-      if (headImageLoaded && headImage.naturalWidth > 0) {
-        const iw = headImage.naturalWidth;
-        const ih = headImage.naturalHeight;
-        const side = Math.min(iw, ih);
-        const sx = (iw - side) / 2;
-        const sy = (ih - side) / 2;
-        ctx.drawImage(
-          headImage,
-          sx, sy, side, side,
-          -bird.radius, -bird.radius, bird.radius * 2, bird.radius * 2
-        );
-      } else {
-        ctx.fillStyle = "#ff85b3";
-        ctx.fillRect(-bird.radius, -bird.radius, bird.radius * 2, bird.radius * 2);
-        ctx.font = "28px sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("😎", 0, 2);
-      }
-      ctx.restore();
+      if(flappyClouds)ctx.drawImage(flappyClouds,0,0,w,h);
+      for(const p of pipes){if(p.sprite)ctx.drawImage(p.sprite,p.x-2,0,p.width+4,h);}
+      ctx.save();ctx.translate(bird.x,bird.y);
+      const angle=Math.max(-.45,Math.min(.65,bird.vy/580));ctx.rotate(angle);
+      if(!flappyHeadSprite)flappyHeadSprite=buildFlappyHead();
+      const side=bird.radius*2+10;ctx.drawImage(flappyHeadSprite,-side/2,-side/2,side,side);ctx.restore();
 
       // Biało-różowa obwódka wokół głowy
       ctx.save();
@@ -3181,6 +3196,8 @@
     }
 
     function flappyLoop(ts) {
+      flappyAnimId=null;
+      if(document.hidden||!gamesModal.classList.contains('open')||selectedGame!=='flappy')return;
       if (!flappyLastTs) flappyLastTs = ts;
       const dt = Math.min(0.05, (ts - flappyLastTs) / 1000);
       flappyLastTs = ts;
@@ -3218,7 +3235,7 @@
           const hitTop = bird.y - hitR < p.topHeight;
           const hitBot = bird.y + hitR > p.topHeight + p.gap;
           if (withinX && (hitTop || hitBot)) {
-            triggerFlappyGameOver();
+            triggerFlappyGameOver();break;
           }
 
           if (p.x + p.width < -20) {
@@ -3238,27 +3255,32 @@
       }
 
       drawFlappyFrame(w, h);
-      flappyAnimId = requestAnimationFrame(flappyLoop);
+      if(flappyState!=='gameover')flappyAnimId=requestAnimationFrame(flappyLoop);
+      else {setTimeout(()=>{if(!flappyBusy()){refreshDate();backupTick();}},0);}
     }
 
     function startFlappyLoop() {
       stopFlappyLoop();
-      resizeFlappyCanvas();
-      resetFlappyGame();
-      flappyLastTs = 0;
-      flappyAnimId = requestAnimationFrame(flappyLoop);
+      gamesModal.classList.add('flappy-mode');document.body.classList.add('flappy-mode');
+      resizeFlappyCanvas();resetFlappyGame();flappyLastTs=0;flappyLastJumpSound=-Infinity;
+      // Prepare audio bytes outside the first jump.
+      if(soundEnabled){try{makeEffect('pop',430);makeEffect('pop',640);makeEffect('tap',160);}catch(_){}}
+      flappyAnimId=requestAnimationFrame(flappyLoop);
     }
 
     function stopFlappyLoop() {
-      if (flappyAnimId) {
-        cancelAnimationFrame(flappyAnimId);
-        flappyAnimId = null;
-      }
+      if(flappyAnimId!==null){cancelAnimationFrame(flappyAnimId);flappyAnimId=null;}
+      flappyLastTs=0;
+      gamesModal.classList.remove('flappy-mode');document.body.classList.remove('flappy-mode');
     }
-
+    function suspendFlappy(){if(flappyAnimId!==null){cancelAnimationFrame(flappyAnimId);flappyAnimId=null;}flappyLastTs=0;}
+    function resumeFlappy(){if(!document.hidden&&selectedGame==='flappy'&&gamesModal.classList.contains('open')&&flappyState!=='gameover'&&flappyAnimId===null){flappyLastTs=0;flappyAnimId=requestAnimationFrame(flappyLoop);}}
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)suspendFlappy();else resumeFlappy();});
+    window.addEventListener('pagehide',suspendFlappy);window.addEventListener('pageshow',resumeFlappy);
+    headImage.addEventListener('load',()=>{flappyHeadSprite=null;if(selectedGame==='flappy'&&gamesModal.classList.contains('open')&&flappyState==='gameover')drawFlappyFrame(flappySize.w,flappySize.h);});
     flappyCanvas.addEventListener("pointerdown", (e) => {
-      e.preventDefault();
-      flapJump();
+      if(!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return;
+      e.preventDefault();flapJump();
     });
 
 
@@ -3308,7 +3330,7 @@
     function switchGameTab(tabName) {
       stopMemoryTimer(); stopFlappyLoop(); stopSnakeLoop(); stopExtraGames();
       selectedGame = tabName;
-      const names = {memory:"Memory",flappy:"Flappy",snake:"Snake",reflex:"Reflex",karate:"Karate",crush:"Crush",sudoku:"Sudoku"};
+      const names = {memory:"Memory",flappy:"Flappy",snake:"Snake",reflex:"Reflex",karate:"Karate",crush:"Crush",sudoku:"Sudoku",puzzle:"Puzzle",stats:"Stats"};
       Object.entries(names).forEach(([key,name])=>{
         $("tab"+name+"Btn").classList.toggle("active",key===tabName);
         $("panel"+name).classList.toggle("active",key===tabName);
@@ -3318,6 +3340,8 @@
       if(tabName==="snake") { startSnakeLoop(); requestAnimationFrame(()=>{if(selectedGame!=="snake"||!gamesModal.classList.contains("open"))return;const sheet=panelSnake.closest(".modal-sheet");sheet.scrollTop+=panelSnake.getBoundingClientRect().top-sheet.getBoundingClientRect().top-10;}); }
       if(tabName==="crush" && !crushBoard.length) initCrush();
       if(tabName==="sudoku") openSudoku();
+      if(tabName==="puzzle") openPuzzle();
+      if(tabName==="stats") renderGameStats();
       refreshExtraHud();
     }
     function openGamesModal() {
@@ -3335,7 +3359,7 @@
     tabMemoryBtn.addEventListener("click", () => switchGameTab("memory"));
     tabFlappyBtn.addEventListener("click", () => switchGameTab("flappy"));
     tabSnakeBtn.addEventListener("click", () => switchGameTab("snake"));
-    ["reflex","karate","crush","sudoku"].forEach(name=>document.getElementById("tab"+name[0].toUpperCase()+name.slice(1)+"Btn").addEventListener("click",()=>switchGameTab(name)));
+    ["reflex","karate","crush","sudoku","puzzle","stats"].forEach(name=>document.getElementById("tab"+name[0].toUpperCase()+name.slice(1)+"Btn").addEventListener("click",()=>switchGameTab(name)));
 
     window.addEventListener("resize", () => {
       if (gamesModal.classList.contains("open") && panelFlappy.classList.contains("active")) {
@@ -3456,7 +3480,7 @@
     function openExtra(id,render){render?.();$(id).classList.add("open");}
     $("openCouponsBtn").addEventListener("click",()=>openExtra("couponsModal",renderCoupons));
     $("openAlbumBtn").addEventListener("click",()=>openExtra("albumModal",renderAlbum));
-    $("settingsBtn").addEventListener("click",()=>openExtra("settingsModal",refreshBackupUI));
+    $("settingsBtn").addEventListener("click",()=>openExtra("settingsModal",()=>{refreshBackupUI();renderThemes();}));
     $("openHistoryBtn").addEventListener("click",()=>{$("settingsModal").classList.remove("open");openExtra("historyModal",renderHistory);});
     document.querySelectorAll("[data-close]").forEach(btn=>btn.addEventListener("click",()=>$(btn.dataset.close).classList.remove("open")));
     allModals.forEach(m=>{m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");m.addEventListener("click",e=>{if(e.target===m && m.id!=="gamesModal")m.classList.remove("open");});});
@@ -3469,8 +3493,8 @@
     document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(lightbox.classList.contains("open")){lightbox.classList.remove("open");return;}allModals.forEach(m=>{if(m.id==="gamesModal" && m.classList.contains("open"))closeGamesModal();else m.classList.remove("open");});});
     const ACH_KEY="patyczki_achievements_v1", GAME_STATS_KEY="patyczki_extra_stats_v1";
     const BACKUP_META_KEY="patyczki_backup_meta_v1", LOCAL_BACKUPS_KEY="patyczki_local_backups_v1";
-    const optionalBackupKeys=[BACKUP_META_KEY,SUDOKU_KEY,SNAKE_MUSIC_KEY,STORAGE_DAILY_BONUS,STORAGE_DAILY_CHALLENGES,STORAGE_MEM_BEST,ACH_KEY,GAME_STATS_KEY,"patyczki_advent_welcome_2026_12_01"];
-    const backupKeys=[BACKUP_META_KEY,SUDOKU_KEY,SNAKE_MUSIC_KEY,STORAGE_DAILY_BONUS,STORAGE_DAILY_CHALLENGES,ACH_KEY,GAME_STATS_KEY,"patyczki_advent_welcome_2026_12_01",STORAGE_REGULAR_DRAWN,STORAGE_GOLDEN_MONTH,STORAGE_DAILY_KEY,STORAGE_FAVS_KEY,STORAGE_WEEKLY_BONUS,STORAGE_MEM_BEST_LEGACY,STORAGE_MEM_BEST,STORAGE_FLAPPY_BEST,SOUND_KEY,WALLET_KEY,ALBUM_KEY,HISTORY_KEY,MIGRATION_KEY];
+    const optionalBackupKeys=[PUZZLE_KEY,THEME_KEY,BACKUP_META_KEY,SUDOKU_KEY,SNAKE_MUSIC_KEY,STORAGE_DAILY_BONUS,STORAGE_DAILY_CHALLENGES,STORAGE_MEM_BEST,ACH_KEY,GAME_STATS_KEY,"patyczki_advent_welcome_2026_12_01"];
+    const backupKeys=[PUZZLE_KEY,THEME_KEY,BACKUP_META_KEY,SUDOKU_KEY,SNAKE_MUSIC_KEY,STORAGE_DAILY_BONUS,STORAGE_DAILY_CHALLENGES,ACH_KEY,GAME_STATS_KEY,"patyczki_advent_welcome_2026_12_01",STORAGE_REGULAR_DRAWN,STORAGE_GOLDEN_MONTH,STORAGE_DAILY_KEY,STORAGE_FAVS_KEY,STORAGE_WEEKLY_BONUS,STORAGE_MEM_BEST_LEGACY,STORAGE_MEM_BEST,STORAGE_FLAPPY_BEST,SOUND_KEY,WALLET_KEY,ALBUM_KEY,HISTORY_KEY,MIGRATION_KEY];
     function backupJSON() {return JSON.stringify({app:"Patyczki",version:2,data:Object.fromEntries(backupKeys.map(k=>[k,localStorage.getItem(k)]))},null,2);}
     function backupFile() {const stamp=new Date().toISOString().slice(11,19).replace(/:/g,"-");return new File([backupJSON()],`patyczki-${getTodayKey()}-${stamp}.json`,{type:"application/json"});}
     function showBackupText() {$("backupText").value=backupJSON();$("backupPanel").hidden=false;$("backupStatus").textContent="Kopia przygotowana. Wybierz sposób zapisania.";}
@@ -3517,7 +3541,7 @@
       if(copies.some(x=>x.id===old))sel.value=old;
       sel.disabled=!copies.length;$("restoreLocalBtn").disabled=!copies.length;
     }
-    function backupTick(){if(isDrawing)return;saveLocalBackup();refreshBackupUI();}
+    function backupTick(){if(isDrawing||flappyBusy())return;saveLocalBackup();refreshBackupUI();}
     function restoreBackup(b){
       if(!validBackup(b))throw Error("Nieprawidłowa kopia");
       if(!confirm("Zastąpić obecne postępy danymi z wybranej kopii zapasowej?"))return;
@@ -3628,9 +3652,9 @@
     window.addEventListener("online",()=>checkForUpdate(true));
     window.addEventListener("pageshow",()=>checkForUpdate());
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkForUpdate();});
-    setInterval(()=>{if(!document.hidden)checkForUpdate();},UPDATE_INTERVAL);
+    setInterval(()=>{if(!document.hidden&&!flappyBusy())checkForUpdate();},UPDATE_INTERVAL);
     let shownDate=getTodayKey();
-    function refreshDate(){if(isDrawing)return;if(shownDate!==getTodayKey()){shownDate=getTodayKey();showHome();}else updateUI();updateBonusStatusBar();}
+    function refreshDate(){if(isDrawing||flappyBusy())return;if(shownDate!==getTodayKey()){shownDate=getTodayKey();showHome();}else updateUI();updateBonusStatusBar();}
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshDate();});
     window.addEventListener("pageshow",refreshDate);
     setInterval(()=>{if(!document.hidden)refreshDate();},30000);
@@ -3675,15 +3699,87 @@
       ["karate40","🏅","Czarny pas","40 punktów w Karate Ola",()=>numberStat("karateBest")>=40],
       ["crush2000","🍬","Serduszkowa mistrzyni","2000 punktów w Heart Crush",()=>numberStat("crushBest")>=2000],
       ["allGames","🕹️","Wszechstronna gamerka","Ukończ każdą z 6 mini-gier",()=>["memory","flappy","snake","reflex","karate","crush"].every(k=>numberStat(k+"Played")>0)],
-      ["challenge1","🎯","Plan dnia","Ukończ komplet codziennych wyzwań",()=>dailyChallengeState.rewardEarned],
+      ["challenge1","🎯","Plan dnia","Ukończ komplet codziennych wyzwań",()=>dailyChallengeState.rewardEarned||numberStat("challengeDays")>=1],
       ["challenge5","🏹","Moc wyzwań","Ukończ komplet wyzwań 5 razy",()=>numberStat("challengeDays")>=5],
       ["sudokuFirst","🔢","Mistrzyni cyfr","Rozwiąż pierwsze Sudoku",()=>numberStat("sudokuPlayed")>=1],
       ["sudokuHard","🧠","Sudoku ekspertka","Rozwiąż Sudoku na poziomie trudnym",()=>numberStat("sudokuHardSolved")>=1],
       ["sudokuTen","💎","Królowa Sudoku","Rozwiąż 10 plansz Sudoku",()=>numberStat("sudokuPlayed")>=10],
-      ["games100","🏆","Legenda Patyczków","100 ukończonych gier od wersji 2.5",()=>numberStat("completed")>=100]
+      ["games100","🏆","Legenda Patyczków","100 ukończonych gier od wersji 2.5",()=>numberStat("completed")>=100],
+      ["puzzleFirst","🧩","Pierwszy puzzel","Ukończ pierwsze puzzle",()=>numberStat("puzzlePlayed")>=1],
+      ["puzzle24","🖼️","Układanka miłości","Ułóż 24 elementy lub więcej",()=>numberStat("puzzleBest")>=24],
+      ["puzzle80","👑","Królowa puzzli","Ułóż 80 elementów",()=>numberStat("puzzleBest")>=80],
+      ["puzzle10","🧠","Mistrzyni układanek","Ukończ 10 układanek",()=>numberStat("puzzlePlayed")>=10],
+      ["puzzlePhotos10","📸","Wspomnienia w kawałkach","Ułóż 10 różnych zdjęć",()=>puzzlePhotosSolved().length>=10],
+      ["snake30","🐍","Snake ekspertka","Zdobądź 30 pkt w Snake",()=>numberStat("snakeBest")>=30],
+      ["sudoku25","🔢","Matematyczna Żonka","Rozwiąż 25 plansz Sudoku",()=>numberStat("sudokuPlayed")>=25],
+      ["flappy40","🚀","Pilotka męża","Zdobądź 40 pkt we Flappy",()=>bestStored(STORAGE_FLAPPY_BEST)>=40],
+      ["challenge15","🎯","Mistrzyni wyzwań","Ukończ komplet wyzwań w 15 dniach",()=>numberStat("challengeDays")>=15],
+      ["games250","🎮","Profesjonalna gamerka","Ukończ 250 minigier",()=>numberStat("completed")>=250],
+      ["fav50","💝","Kolekcjonerka miłości","Zapisz 50 ulubionych",()=>favorites.length>=50],
+      ["legend49","💎","Legenda Olusia","Zdobądź wszystkie pozostałe 49 odznak",()=>achDefs.every(a=>a[0]==="legend49"||achievements[a[0]])]
     ];
-    function evaluateAchievements(){let changed=false;for(const [id,emoji,title,desc,condition] of achDefs){if(!achievements[id]&&condition()){achievements[id]=getTodayKey();changed=true;}}if(changed)localStorage.setItem(ACH_KEY,JSON.stringify(achievements));if($("ourModal").classList.contains("open")&&!$("ourAch").hidden)renderAchievements(false);}
-    function renderAchievements(check=true){if(check)evaluateAchievements();const count=achDefs.filter(a=>achievements[a[0]]).length;$("achievementSummary").textContent=`Odblokowano ${count} z ${achDefs.length} odznak`;$("achievementProgress").style.width=`${100*count/achDefs.length}%`;const grid=$("achievementGrid");grid.replaceChildren();for(const [id,emoji,title,desc] of achDefs){const unlocked=!!achievements[id];const tile=document.createElement("article");tile.className="achievement"+(unlocked?" unlocked":"");const medal=document.createElement("span");medal.className="medal";medal.textContent=emoji;const name=document.createElement("strong");name.textContent=title;const detail=document.createElement("small");detail.textContent=desc;const status=document.createElement("small");status.textContent=unlocked?"✓ Odblokowano: "+localDate(achievements[id]):"🔒 Do odkrycia";tile.append(medal,name,detail,status);grid.append(tile);}}
+    function puzzlePhotosSolved(){return Array.isArray(gameStats.puzzlePhotos)?gameStats.puzzlePhotos.filter(x=>ZDJECIA.includes(x)):[];}
+    function achCat(id){if(id==='legend49')return 'legend';if(/^(challenge|wedding|christmas)/.test(id))return 'challenge';if(/^(photo|album|puzzlePhotos)/.test(id))return 'photo';if(/^(memory|flappy|snake|reflex|karate|crush|games|allGames|sudoku|puzzle)/.test(id))return 'games';return 'love';}
+    const achCats={love:'💝 Miłość i patyczki',photo:'📸 Wspomnienia',games:'🎮 Minigry',challenge:'🎯 Wyzwania i daty',legend:'💎 Legendarne'};
+    function achCountProgress(id){const stats={first:[totalKnownDraws(),1],ten:[totalKnownDraws(),10],fifty:[totalKnownDraws(),50],hundred:[totalKnownDraws(),100],twohundred:[totalKnownDraws(),200],gold:[wallet.length,1],gold5:[wallet.length,5],coupon1:[wallet.filter(c=>c.used).length,1],coupon5:[wallet.filter(c=>c.used).length,5],photo:[album.length,1],photo5:[album.length,5],album:[ZDJECIA.slice(0,10).filter(x=>album.includes(x)).length,10],album20:[ZDJECIA.filter(x=>album.includes(x)).length,20],fav1:[favorites.length,1],fav10:[favorites.length,10],fav25:[favorites.length,25],fav50:[favorites.length,50],flappy10:[bestStored(STORAGE_FLAPPY_BEST),10],flappy:[bestStored(STORAGE_FLAPPY_BEST),25],flappy40:[bestStored(STORAGE_FLAPPY_BEST),40],snake:[numberStat('snakeBest'),12],snake20:[numberStat('snakeBest'),20],snake30:[numberStat('snakeBest'),30],karate:[numberStat('karateBest'),25],karate40:[numberStat('karateBest'),40],crush:[numberStat('crushBest'),1000],crush2000:[numberStat('crushBest'),2000],games:[numberStat('completed'),25],games100:[numberStat('completed'),100],games250:[numberStat('completed'),250],challenge1:[Math.max(numberStat('challengeDays'),dailyChallengeState.rewardEarned?1:0),1],challenge5:[numberStat('challengeDays'),5],challenge15:[numberStat('challengeDays'),15],sudokuFirst:[numberStat('sudokuPlayed'),1],sudokuHard:[numberStat('sudokuHardSolved'),1],sudokuTen:[numberStat('sudokuPlayed'),10],sudoku25:[numberStat('sudokuPlayed'),25],puzzleFirst:[numberStat('puzzlePlayed'),1],puzzle24:[numberStat('puzzleBest')>=24?1:0,1],puzzle80:[numberStat('puzzleBest')>=80?1:0,1],puzzle10:[numberStat('puzzlePlayed'),10],puzzlePhotos10:[new Set(puzzlePhotosSolved()).size,10],allGames:[['memory','flappy','snake','reflex','karate','crush'].filter(k=>numberStat(k+'Played')>0).length,6],wedding:[history.some(h=>h.date?.slice(5)==='08-31')?1:0,1],christmas:[history.some(h=>h.date?.slice(5)==='12-24')?1:0,1],legend49:[achDefs.filter(a=>a[0]!=='legend49'&&achievements[a[0]]).length,49]};return stats[id];}
+    // Lower is better for time and moves; ordinary totals use actual saved counters.
+    function achProgress(id){
+      const unlocked=!!achievements[id];
+      const lower={memory:[bestStored(STORAGE_MEM_BEST),16,'ruchów'],memoryPerfect:[bestStored(STORAGE_MEM_BEST),8,'ruchów'],reflex:[numberStat('reflexBest'),300,'ms'],reflex250:[numberStat('reflexBest'),250,'ms']}[id];
+      if(lower){
+        const [raw,target,unit]=lower, current=Number.isFinite(raw)&&raw>0?raw:0;
+        const exact=id==='memoryPerfect';
+        const ratio=current?Math.min(1,exact?Math.min(current/target,target/current):target/current):0;
+        return {ratio:unlocked?1:ratio, label:current?`${current} ${unit} · cel ${exact?'':'≤'}${target}`:`Brak rekordu · cel ${exact?'':'≤'}${target} ${unit}`,note:unlocked?'Osiągnięcie zdobyte':!current?'Zagraj, aby zapisać rekord':ratio>=1?'Cel osiągnięty':`Do celu: ${Math.abs(current-target)} ${unit}`};
+      }
+      const pair=achCountProgress(id);if(!pair)return {ratio:unlocked?1:0,label:unlocked?'1/1':'0/1',note:unlocked?'Osiągnięcie zdobyte':'Do zdobycia'};
+      const [raw,target]=pair, current=Number.isFinite(raw)?Math.max(0,raw):0;
+      const shown=unlocked&&target===1?1:current;
+      const ratio=Math.min(1,shown/target);
+      let note=unlocked?'Osiągnięcie zdobyte':`Brakuje: ${Math.max(0,target-shown)}`;
+      if(!unlocked&&(id==='wedding'||id==='christmas'))note=id==='wedding'?'Dostępne 31 sierpnia':'Dostępne 24 grudnia';
+      if(unlocked&&shown<target)note='Zdobyte wcześniej · aktualny stan';
+      return {ratio:unlocked?1:ratio,label:`${shown}/${target}`,note};
+    }
+
+    let achToastTimer=null,achReady=false;
+    function achievementToast(list){if(!achReady||!list.length)return;document.querySelector('.ach-toast')?.remove();clearTimeout(achToastTimer);const toast=document.createElement('div');toast.className='ach-toast';toast.setAttribute('role','status');toast.textContent=list.length===1?`🏆 Nowe osiągnięcie! ${list[0][1]} ${list[0][2]}`:`🏆 ${list.length} nowe osiągnięcia! ${list.map(a=>a[2]).join(' · ')}`;document.body.append(toast);playRevealChime(true);achToastTimer=setTimeout(()=>toast.remove(),3600);}
+    function evaluateAchievements(){const fresh=[];for(const a of achDefs){const [id,,,,condition]=a;if(!achievements[id]&&condition()){achievements[id]=getTodayKey();fresh.push(a);}}if(fresh.length){localStorage.setItem(ACH_KEY,JSON.stringify(achievements));achievementToast(fresh);}if($('ourModal').classList.contains('open')&&!$('ourAch').hidden)renderAchievements(false);}
+    function statCard(parent,title,detail,progress){const card=document.createElement('article');card.className='stats-card';const h=document.createElement('strong');h.textContent=title;const d=document.createElement('small');d.textContent=detail;card.append(h,d);if(progress){const bar=document.createElement('div');bar.className='ach-mini';const fill=document.createElement('i');fill.style.width=Math.max(0,Math.min(100,100*progress[0]/progress[1]))+'%';bar.append(fill);card.append(bar);}parent.append(card);}
+    function renderAchievements(check=true){
+      // Evaluation can request a render itself; avoid constructing the grid twice.
+      if(check){evaluateAchievements();if($('ourModal').classList.contains('open')&&!$('ourAch').hidden)return;}
+      const count=achDefs.filter(a=>achievements[a[0]]).length;
+      $('achievementSummary').textContent=`Odblokowano ${count} z ${achDefs.length} odznak · ${Math.round(100*count/achDefs.length)}%`;
+      $('achievementProgress').style.width=`${100*count/achDefs.length}%`;
+      const cats=$('achCategories');cats.replaceChildren();
+      for(const [k,v] of Object.entries(achCats)){const all=achDefs.filter(a=>achCat(a[0])===k),done=all.filter(a=>achievements[a[0]]).length;statCard(cats,v,`${done}/${all.length}`,[done,all.length]);}
+      const category=$('achCategory').value, filter=$('achFilter').value;
+      const rows=achDefs.map(def=>({def,unlocked:!!achievements[def[0]],p:achProgress(def[0])})).filter(({def,unlocked})=>(category==='all'||achCat(def[0])===category)&&(filter==='all'||(filter==='unlocked'?unlocked:!unlocked)));
+      rows.sort((a,b)=>Number(a.unlocked)-Number(b.unlocked)||(!a.unlocked?b.p.ratio-a.p.ratio:0));
+      const grid=$('achievementGrid');grid.replaceChildren();
+      for(const {def:[id,emoji,title,desc],unlocked,p} of rows){
+        const tile=document.createElement('article');tile.className='achievement ach-detail'+(unlocked?' unlocked':'');tile.dataset.achievement=id;
+        const head=document.createElement('div');head.className='ach-head';
+        const medal=document.createElement('span');medal.className='medal';medal.textContent=emoji;
+        const words=document.createElement('div');words.className='ach-words';
+        const name=document.createElement('strong');name.textContent=title;const detail=document.createElement('small');detail.textContent=desc;words.append(name,detail);head.append(medal,words);
+        if(unlocked){const checkmark=document.createElement('span');checkmark.className='ach-check';checkmark.textContent='✓';checkmark.setAttribute('aria-label','Zdobyte');head.append(checkmark);}
+        const progress=document.createElement('div');progress.className='ach-progress-line';
+        const label=document.createElement('span');label.className='ach-counter';label.textContent=p.label;
+        const percent=document.createElement('span');percent.className='ach-percent';percent.textContent=Math.floor(p.ratio*100)+'%';progress.append(label,percent);
+        const bar=document.createElement('div');bar.className='ach-mini';bar.setAttribute('role','progressbar');bar.setAttribute('aria-label',title);bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');bar.setAttribute('aria-valuenow',String(Math.floor(p.ratio*100)));bar.setAttribute('aria-valuetext',p.label);const fill=document.createElement('i');fill.style.width=(p.ratio*100)+'%';bar.append(fill);
+        const status=document.createElement('small');status.className='ach-status';status.textContent=unlocked?`${p.note} · ${localDate(achievements[id])}`:p.note;
+        tile.append(head,progress,bar,status);grid.append(tile);
+      }
+      if(!grid.children.length)emptyMessage(grid,'Brak osiągnięć w tym widoku.');
+    }
+    $('achCategory').addEventListener('change',()=>renderAchievements(false));$('achFilter').addEventListener('change',()=>renderAchievements(false));
+    const THEMES=[['pink','💗 Klasyczny','#ffe4ee','#e63973',0],['christmas','🎄 Świąteczny','#d7e8d8','#a52e40',0],['lavender','💜 Lawendowy','#dfd3fa','#7651af',5],['ocean','🌊 Oceaniczny','#c5eaf7','#167b9b',15],['gold','✨ Złoty','#ffe8b6','#a86a1d',30]];
+    function themeCount(){return achDefs.filter(a=>achievements[a[0]]).length;}
+    function applyTheme(){const requested=localStorage.getItem(THEME_KEY)||'pink';const t=THEMES.find(t=>t[0]===requested&&themeCount()>=t[4])||THEMES[0];document.documentElement.dataset.theme=t[0];document.querySelector('meta[name=theme-color]').content=t[2];}
+    function renderThemes(){const el=$('themeOptions');el.replaceChildren();for(const t of THEMES){const b=document.createElement('button');b.type='button';b.className='theme-choice';b.disabled=themeCount()<t[4];b.setAttribute('aria-pressed',String(document.documentElement.dataset.theme===t[0]));const sw=document.createElement('span');sw.className='theme-swatch';sw.style.background=`linear-gradient(90deg,${t[2]},${t[3]})`;b.append(sw,document.createTextNode(t[1]+(b.disabled?` · 🔒 ${t[4]} odznak`:'')));b.onclick=()=>{localStorage.setItem(THEME_KEY,t[0]);applyTheme();renderThemes();playSoftPop(520);};el.append(b);}}
+    function renderGameStats(){const el=$('statsContent');el.replaceChildren();statCard(el,'🎮 Wszystkie minigry',`${numberStat('completed')} ukończonych rozgrywek · dziś bonusy ${loadDailyBonusState().earned}/2`);const labels=[['memory','🃏 Memory',bestStored(STORAGE_MEM_BEST),' ruchów'],['flappy','🤪 Flappy Mąż',bestStored(STORAGE_FLAPPY_BEST),' pkt'],['snake','🐍 Snake Mąż',numberStat('snakeBest'),' pkt'],['reflex','⚡ Refleks',numberStat('reflexBest'),' ms'],['karate','🥋 Karate Ola',numberStat('karateBest'),' pkt'],['crush','💕 Heart Crush',numberStat('crushBest'),' pkt'],['sudoku','🔢 Sudoku Oli',0,''],['puzzle','🧩 Nasze Puzzle',numberStat('puzzleBest'),' elementów']];for(const [k,n,b,u] of labels){statCard(el,n,`${numberStat(k+'Played')} ukończonych · rekord: ${b?b+u:'—'}`);if(k==='sudoku')for(const [key,v] of Object.entries(SUDOKU_LEVELS))statCard(el,'↳ '+v.label,`Najlepszy czas: ${numberStat('sudokuTime_'+key)?sudokuTimeText(numberStat('sudokuTime_'+key)):'—'} · rozwiązane: ${numberStat('sudoku'+key[0].toUpperCase()+key.slice(1)+'Solved')}`);if(k==='puzzle')for(const n of [12,24,48,80])statCard(el,`↳ ${n} elementów`, `Ukończone: ${numberStat('puzzleSolved_'+n)} · czas: ${numberStat('puzzleTime_'+n)?sudokuTimeText(numberStat('puzzleTime_'+n)):'—'} · próby: ${numberStat('puzzleMoves_'+n)||'—'}`);}}
     const OUR_TIMELINE=[
       {date:"1 kwietnia 2020",text:"Pierwsze zapytanie o randkę",emoji:"💌"},
       {date:"25 kwietnia 2020",text:"Pierwsze spotkanie",emoji:"🥰"},
@@ -3729,7 +3825,7 @@
     function crushSound(effect,value){try{if(effect==="pop")playSoftPop(value);else if(effect==="tap")playWoodTap(0,value);else playRevealChime(value);}catch(_){/* Efekty nie mogą przerwać gry. */}}
     async function tapCrush(i){if(crushBusy||crushFinished)return;if(crushSelected<0){crushSelected=i;crushSound("pop",350);paintCrush();return;}const a=crushSelected;crushSelected=-1;if(a===i){crushSound("tap",280);paintCrush();return;}if(Math.abs(Math.floor(a/6)-Math.floor(i/6))+Math.abs(a%6-i%6)!==1){crushSelected=i;crushSound("pop",350);paintCrush();return;}swapTiles(crushBoard,a,i);let matched=crushMatches(crushBoard);if(!matched.size){swapTiles(crushBoard,a,i);crushSound("tap",180);$("crushResult").textContent="Ta zamiana nie tworzy trójki – spróbuj inaczej!";paintCrush();return;}crushMoves--;crushBusy=true;const epoch=crushEpoch;let chain=0;while(matched.size){chain++;crushSound("pop",Math.min(1050,510+(chain-1)*110));crushPoints+=matched.size*10*chain;paintCrush(matched);await delay(170);if(epoch!==crushEpoch)return;crushRefill(crushBoard,matched);paintCrush();await delay(100);if(epoch!==crushEpoch)return;matched=crushMatches(crushBoard);if(chain>=30&&matched.size){crushBoard=newCrushBoard();break;}}crushBusy=false;if(!crushMoves){crushFinished=true;$("crushResult").textContent=`Koniec gry! ${crushPoints} punktów 💕`;finishGame("crush",crushPoints);const awarded=tryUnlockDailyBonus("crush",crushPoints);const reward=bonusResultText("crush",crushPoints,awarded);if(reward)$("crushResult").textContent+=" • "+reward;crushSound("chime",awarded);}else if(!hasCrushMove(crushBoard)){crushBoard=newCrushBoard();$("crushResult").textContent="Brak ruchów – nowy układ serduszek!";}else{$("crushResult").textContent=chain>1?`Kaskada ×${chain}! ✨`:"Pięknie! 💕";}paintCrush();}
     $("crushStart").addEventListener("click",initCrush);
-    function stopExtraGames(){stopReflex();stopKarate();stopSnakeLoop();pauseSudoku();/* Heart Crush nie ma zegara; zachowujemy rozpoczętą planszę. */}
+    function stopExtraGames(){stopReflex();stopKarate();stopSnakeLoop();pauseSudoku();pausePuzzle();/* Heart Crush nie ma zegara; zachowujemy rozpoczętą planszę. */}
     document.addEventListener("visibilitychange",()=>{if(document.hidden){stopExtraGames();if(snakeState==="playing")resetSnakeGame();}});
 
     // Sudoku 2.9: generator with uniqueness checking; all data stays on device.
@@ -3760,6 +3856,33 @@
     window.addEventListener('keydown',e=>{if(selectedGame!=='sudoku'||!gamesModal.classList.contains('open'))return;if(/^[1-9]$/.test(e.key)){e.preventDefault();sudokuInput(Number(e.key));}else if(['Backspace','Delete'].includes(e.key)){e.preventDefault();sudokuInput(0);}});
     document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseSudoku();else resumeSudoku();});window.addEventListener('pagehide',pauseSudoku);
 
+        // Classic jigsaw: matching Bézier curves, cached canvases, pointer/touch + tap placement.
+    const PUZ_LEVELS={12:[4,3],24:[6,4],48:[8,6],80:[10,8]},PW=720,PH=540;
+    let puzState=null,puzPieces=[],puzImage=null,puzPage=0,puzSelected=-1,puzDrag=null,puzTimer=null,puzStarted=0,puzEpoch=0,puzPreview=false;
+    function puzAvailable(){return ZDJECIA.filter((x,i)=>i===0||album.includes(x));}
+    function puzSave(){if(puzState)localStorage.setItem(PUZZLE_KEY,JSON.stringify(puzState));}
+    function puzLoad(){try{const p=JSON.parse(localStorage.getItem(PUZZLE_KEY)||'null');if(!p||!PUZ_LEVELS[p.level]||!ZDJECIA.includes(p.photo)||!Array.isArray(p.order)||p.order.length!==p.level||new Set(p.order).size!==p.level||!p.order.every(i=>Number.isInteger(i)&&i>=0&&i<p.level)||!Array.isArray(p.placed)||!p.placed.every(i=>p.order.includes(i))||!Number.isInteger(p.seed))return null;p.placed=[...new Set(p.placed)];p.seconds=Math.max(0,Math.floor(Number(p.seconds)||0));p.moves=Math.max(0,Math.floor(Number(p.moves)||0));p.done=p.placed.length===p.level;return p;}catch(_){return null;}}
+    function puzRand(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)|0;return (seed>>>0)/4294967296;};}
+    function puzGeometry(level,seed){const [cols,rows]=PUZ_LEVELS[level],w=PW/cols,h=PH/rows,rand=puzRand(seed),sign=()=>rand()<.5?-1:1;const horizontal=Array.from({length:rows-1},()=>Array.from({length:cols},sign)),vertical=Array.from({length:rows},()=>Array.from({length:cols-1},sign));const out=[];for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const x=c*w,y=r*h,edges=[r?-horizontal[r-1][c]:0,c<cols-1?vertical[r][c]:0,r<rows-1?horizontal[r][c]:0,c?-vertical[r][c-1]:0],path=new Path2D();path.moveTo(x,y);const corners=[[x,y,x+w,y],[x+w,y,x+w,y+h],[x+w,y+h,x,y+h],[x,y+h,x,y]];for(let i=0;i<4;i++){const [ax,ay,bx,by]=corners[i],sgn=edges[i],dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy),depth=Math.min(w,h)*.23;const pt=(t,d)=>[ax+dx*t+dy/len*depth*d*sgn,ay+dy*t-dx/len*depth*d*sgn];if(!sgn){path.lineTo(bx,by);continue;}path.lineTo(...pt(.34,0));path.bezierCurveTo(...pt(.47,0),...pt(.23,1),...pt(.50,1));path.bezierCurveTo(...pt(.77,1),...pt(.53,0),...pt(.66,0));path.lineTo(bx,by);}path.closePath();out.push({id:r*cols+c,x,y,w,h,path,pad:Math.ceil(Math.min(w,h)*.28)+3});}return out;}
+    function puzDrawPhoto(ctx,img){const scale=Math.max(PW/img.naturalWidth,PH/img.naturalHeight),w=img.naturalWidth*scale,h=img.naturalHeight*scale;ctx.drawImage(img,(PW-w)/2,(PH-h)/2,w,h);}
+    function puzLoadImage(src){return new Promise((resolve,reject)=>{const im=new Image(),base=src.replace(/\.[^.]+$/,''),variants=[...new Set([src,base+'.JPG',base+'.jpeg',base+'.JPEG',base+'.png'])];let i=0;im.onload=()=>resolve(im);im.onerror=()=>{if(++i<variants.length)im.src=variants[i];else reject(Error('Brak zdjęcia'));};im.src=variants[0];});}
+    async function puzPrepare(){const s=puzState,epoch=++puzEpoch;puzPieces=[];puzImage=null;puzSelected=-1;puzPage=0;puzPreview=false;$('puzPreview').textContent='👁 Podgląd';$('puzTray').replaceChildren();$('puzResult').textContent='Wczytuję zdjęcie…';puzPaint();try{const im=await puzLoadImage(s.photo);if(epoch!==puzEpoch||s!==puzState)return;const source=document.createElement('canvas');source.width=PW;source.height=PH;puzDrawPhoto(source.getContext('2d'),im);puzImage=source;puzPieces=puzGeometry(s.level,s.seed);for(const p of puzPieces){const c=document.createElement('canvas');c.width=Math.ceil(p.w+2*p.pad);c.height=Math.ceil(p.h+2*p.pad);const ctx=c.getContext('2d');ctx.translate(p.pad-p.x,p.pad-p.y);ctx.save();ctx.clip(p.path);ctx.drawImage(source,0,0);ctx.restore();ctx.strokeStyle='#654653aa';ctx.lineWidth=1.5;ctx.stroke(p.path);p.canvas=c;} $('puzResult').textContent=s.done?'Ułożone! 💝':'Przeciągnij element z zasobnika na planszę';puzPaint();puzTrayPaint();resumePuzzle();}catch(e){if(epoch===puzEpoch)$('puzResult').textContent='Nie udało się wczytać zdjęcia. Wybierz inne lub spróbuj ponownie.';}}
+    function puzClock() {if(!puzState)return;$('puzTime').textContent=sudokuTimeText(puzState.seconds);$('puzCount').textContent=puzState.placed.length+'/'+puzState.level;$('puzMoves').textContent='Próby: '+puzState.moves;}
+    function puzTick(){if(!puzStarted||!puzState)return;const now=Date.now(),d=Math.floor((now-puzStarted)/1000);if(d>0){puzState.seconds+=d;puzStarted+=d*1000;puzClock();puzSave();}}
+    function pausePuzzle(){if(puzTimer!==null){puzTick();clearInterval(puzTimer);}puzTimer=null;puzStarted=0;puzEndDrag(null,true);}
+    function resumePuzzle(){if(puzTimer!==null||!puzImage||!puzState||puzState.done||document.hidden||selectedGame!=='puzzle'||!gamesModal.classList.contains('open'))return;puzStarted=Date.now();puzTimer=setInterval(puzTick,1000);}
+    function puzOptions(){const select=$('puzPhoto'),previous=puzState?.photo||select.value;select.replaceChildren();for(const src of [...new Set([...puzAvailable(),...(puzState?[puzState.photo]:[])])]){const opt=document.createElement('option');opt.value=src;opt.textContent=photoCaption(src);select.append(opt);}if([...select.options].some(o=>o.value===previous))select.value=previous;if(puzState)$('puzLevel').value=String(puzState.level);}
+    function puzNew(force=false){if(!force&&puzState&&!puzState.done&&puzState.placed.length&&!confirm('Zastąpić rozpoczętą układankę nową?'))return;pausePuzzle();const level=Number($('puzLevel').value),photo=$('puzPhoto').value;if(!PUZ_LEVELS[level]||!puzAvailable().includes(photo))return;const seed=(Math.random()*2147483647)|0,rand=puzRand(seed),order=Array.from({length:level},(_,i)=>i);for(let i=order.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[order[i],order[j]]=[order[j],order[i]];}puzState={level,photo,seed,order,placed:[],moves:0,seconds:0,done:false};puzSave();puzPrepare();}
+    function openPuzzle(){if(!puzState)puzState=puzLoad();puzOptions();if(!puzState)puzNew(true);else if(!puzImage)puzPrepare();else{puzPaint();puzTrayPaint();resumePuzzle();}requestAnimationFrame(()=>{if(selectedGame==='puzzle'&&gamesModal.classList.contains('open')){const panel=$('panelPuzzle'),sheet=panel.closest('.modal-sheet');sheet.scrollTop+=panel.getBoundingClientRect().top-sheet.getBoundingClientRect().top-10;}});}
+    function puzPaint(){const ctx=$('puzBoard').getContext('2d');ctx.clearRect(0,0,PW,PH);ctx.fillStyle='#fff5f9';ctx.fillRect(0,0,PW,PH);if(puzImage&&(puzPreview||puzState?.done)){ctx.save();ctx.globalAlpha=puzState.done?1:.40;ctx.drawImage(puzImage,0,0);ctx.restore();}if(!puzState?.done){ctx.strokeStyle='#d5aebf';ctx.lineWidth=1.5;for(const p of puzPieces)ctx.stroke(p.path);for(const id of puzState?.placed||[]){const p=puzPieces[id];if(p)ctx.drawImage(p.canvas,p.x-p.pad,p.y-p.pad);}}puzClock();}
+    function puzTrayPaint(){const tray=$('puzTray');tray.replaceChildren();if(!puzState||!puzPieces.length)return;const left=puzState.order.filter(id=>!puzState.placed.includes(id)),pages=Math.max(1,Math.ceil(left.length/6));puzPage=Math.min(puzPage,pages-1);$('puzPage').textContent=`${puzPage+1}/${pages} · ${left.length} pozostało`;$('puzPrev').disabled=puzPage===0;$('puzNext').disabled=puzPage>=pages-1;for(const id of left.slice(puzPage*6,puzPage*6+6)){const p=puzPieces[id],b=document.createElement('button'),c=document.createElement('canvas');b.type='button';b.className='puz-piece'+(id===puzSelected?' selected':'');b.setAttribute('aria-label','Element puzzli '+(id+1));c.width=p.canvas.width;c.height=p.canvas.height;c.getContext('2d').drawImage(p.canvas,0,0);b.append(c);b.addEventListener('pointerdown',e=>puzStartDrag(e,id,b));b.addEventListener('pointermove',puzMoveDrag);b.addEventListener('pointerup',e=>puzEndDrag(e,false));b.addEventListener('pointercancel',e=>puzEndDrag(e,true));b.addEventListener('lostpointercapture',e=>puzEndDrag(e,true));b.addEventListener('click',e=>{if(e.detail===0){puzSelected=id;puzTrayPaint();}});tray.append(b);}}
+    function puzStartDrag(e,id,b){if(!e.isPrimary||e.button!==0||puzDrag||puzState.done)return;e.preventDefault();primeAudio();const p=puzPieces[id],g=document.createElement('canvas'),rect=$('puzBoard').getBoundingClientRect();g.width=p.canvas.width;g.height=p.canvas.height;g.getContext('2d').drawImage(p.canvas,0,0);g.className='puz-ghost';g.style.width=(p.canvas.width*rect.width/PW)+'px';g.style.height=(p.canvas.height*rect.height/PH)+'px';g.style.left=e.clientX+'px';g.style.top=e.clientY+'px';g.style.visibility='hidden';document.body.append(g);puzDrag={id,pointer:e.pointerId,x:e.clientX,y:e.clientY,ghost:g,moved:false};try{b.setPointerCapture(e.pointerId);}catch(_){}}
+    function puzMoveDrag(e){const d=puzDrag;if(!d||e.pointerId!==d.pointer)return;e.preventDefault();if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>5)d.moved=true;if(d.moved){d.ghost.style.visibility='visible';d.ghost.style.left=e.clientX+'px';d.ghost.style.top=e.clientY+'px';}}
+    function puzEndDrag(e,cancel=false){const d=puzDrag;if(!d||e&&e.pointerId!==d.pointer)return;puzDrag=null;d.ghost.remove();if(cancel||!e)return;if(d.moved){const rect=$('puzBoard').getBoundingClientRect(),v=$('puzViewport').getBoundingClientRect();if(e.clientX>=Math.max(rect.left,v.left)&&e.clientX<=Math.min(rect.right,v.right)&&e.clientY>=Math.max(rect.top,v.top)&&e.clientY<=Math.min(rect.bottom,v.bottom)){puzTryPlace(d.id,e.clientX,e.clientY);return;}}else{puzSelected=d.id;puzTrayPaint();}}
+    function puzTryPlace(id,x,y){const p=puzPieces[id],s=puzState;if(!p||!s||s.done||s.placed.includes(id))return;const b=$('puzBoard').getBoundingClientRect(),xx=(x-b.left)*PW/b.width,yy=(y-b.top)*PH/b.height;s.moves++;if(Math.abs(xx-(p.x+p.w/2))<=p.w*.48&&Math.abs(yy-(p.y+p.h/2))<=p.h*.48){s.placed.push(id);puzSelected=-1;playSoftPop(650);$('puzResult').textContent='Pasuje! 💗';if(s.placed.length===s.level){puzComplete();return;}}else{$('puzResult').textContent='Nie tutaj – spróbuj jeszcze raz!';playSoftPop(260);}puzSave();puzPaint();puzTrayPaint();}
+    function puzComplete(){const s=puzState;if(!s||s.done)return;pausePuzzle();s.done=true;s.seconds=Math.max(1,s.seconds);puzSave();const n=s.level,tk='puzzleTime_'+n,mk='puzzleMoves_'+n;gameStats[tk]=numberStat(tk)?Math.min(numberStat(tk),s.seconds):s.seconds;gameStats[mk]=numberStat(mk)?Math.min(numberStat(mk),s.moves):s.moves;gameStats['puzzleSolved_'+n]=numberStat('puzzleSolved_'+n)+1;gameStats.puzzlePhotos=[...new Set([...puzzlePhotosSolved(),s.photo])];finishGame('puzzle',n);const awarded=tryUnlockDailyBonus('puzzle',n);$('puzResult').textContent='Brawo, Kochanie! 🧩💝 '+bonusResultText('puzzle',n,awarded);puzPaint();puzTrayPaint();playRevealChime(awarded);spawnParticles($('puzBoard'),true);}
+    $('puzRandom').addEventListener('click',()=>{const options=puzAvailable().filter(x=>x!==$('puzPhoto').value);if(options.length)$('puzPhoto').value=options[Math.floor(Math.random()*options.length)];else $('puzResult').textContent='Odkryj więcej zdjęć w albumie, aby losować inne wspomnienia 💗';});$('puzNew').addEventListener('click',()=>puzNew());$('puzPreview').addEventListener('click',()=>{puzPreview=!puzPreview;$('puzPreview').textContent=puzPreview?'🙈 Ukryj podgląd':'👁 Podgląd';puzPaint();});$('puzZoom').addEventListener('click',()=>{const v=$('puzViewport'),on=v.classList.toggle('zoom');$('puzZoom').setAttribute('aria-pressed',String(on));$('puzZoom').textContent=on?'🔎 Pomniejsz':'🔎 Powiększ';if(!on){v.scrollLeft=0;v.scrollTop=0;}});$('puzPrev').addEventListener('click',()=>{puzPage--;puzTrayPaint();});$('puzNext').addEventListener('click',()=>{puzPage++;puzTrayPaint();});$('puzBoard').addEventListener('click',e=>{if(puzSelected>=0)puzTryPlace(puzSelected,e.clientX,e.clientY);});document.addEventListener('visibilitychange',()=>{if(document.hidden)pausePuzzle();else resumePuzzle();});window.addEventListener('pagehide',pausePuzzle);
+
     // Rozlicz komplet wyzwań odzyskany podczas aktualizacji dokładnie raz.
     dailyChallengeState=loadDailyChallengeState();
     if(!dailyChallengeState.rewardEarned&&dailyChallengeState.completed.length===3){
@@ -3768,7 +3891,7 @@
       gameStats.challengeDays=numberStat("challengeDays")+1;
       localStorage.setItem(GAME_STATS_KEY,JSON.stringify(gameStats));
     }
-    evaluateAchievements();refreshExtraHud(); renderDailyChallenges();
+    evaluateAchievements();applyTheme();refreshExtraHud(); renderDailyChallenges();
 
 
     // Inicjalizacja stanu startowego
@@ -3783,6 +3906,7 @@
     document.addEventListener("visibilitychange",()=>{if(document.hidden)saveLocalBackup();else backupTick();});
     window.addEventListener("pagehide",()=>saveLocalBackup());
     window.addEventListener("pageshow",backupTick);
+    achReady=true;
     checkForUpdate();
   </script>
 </body>
