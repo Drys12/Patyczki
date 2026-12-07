@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="robots" content="noindex, nofollow, noimageindex">
-  <meta name="patyczki-version" content="2.9.6.1">
+  <meta name="patyczki-version" content="2.9.6.2">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Patyczki dla Oli ❤️</title>
 
@@ -177,6 +177,7 @@
 
     .anniversary-banner.show {
       display: flex;
+      text-align: center;
     }
 
     @keyframes bannerPulse {
@@ -1572,6 +1573,9 @@
     // =========================================================================
     // 2. WASZE WSPÓLNE ZDJĘCIA ORAZ GŁOWA DO MINI-GRY
     // =========================================================================
+    const NAME_DAY_DATE = "2026-12-12";
+    const NAME_DAY_COUPON_ID = "ola-name-day-2026-yes";
+    const NAME_DAY_COUPON = "💝 Kupon na DZIEŃ NA TAK! — Dziś Ty ustalasz zasady! Wybierasz przekąski, jedzonko, film, gry, spacer, przytulanie i to, jak spędzimy razem czas! Na Twoje pomysły mówię TAK! Cały dzień dla Ciebie, Kochanie! Twój Dudu ❤️";
     const ZDJECIA = [
       "1.jpg",
       "2.jpg",
@@ -2159,11 +2163,12 @@
 
     function checkAnniversary() {
       const md = getMonthDayKey();
-      if (DATY_ROCZNIC.includes(md)) {
-        anniversaryBanner.classList.add("show");
-      } else {
-        anniversaryBanner.classList.remove("show");
-      }
+      const gift = grantNameDayCoupon();
+      const nameDay = md === "12-12";
+      anniversaryBanner.textContent = nameDay
+        ? "💐 Wszystkiego najlepszego z okazji imienin, Olusiu! ❤️" + (gift && !gift.used ? " Twój Dzień na TAK czeka w Kuponach! 🎁" : "")
+        : "DZIŚ ROCZNICA";
+      anniversaryBanner.classList.toggle("show", nameDay || DATY_ROCZNIC.includes(md));
     }
 
     function initBgHearts() {
@@ -3401,6 +3406,17 @@
       localStorage.setItem(ALBUM_KEY, JSON.stringify(album));
       localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
     }
+    // Jednorazowy prezent imieninowy: nie należy do puli losowań.
+    function grantNameDayCoupon(today = getTodayKey()) {
+      if (today < NAME_DAY_DATE) return null;
+      const existing = wallet.find(c => c.id === NAME_DAY_COUPON_ID);
+      if (existing) return existing;
+      const gift = {id:NAME_DAY_COUPON_ID,date:today,value:NAME_DAY_COUPON,used:false,source:"name-day"};
+      wallet.unshift(gift);
+      persistArchives();
+      evaluateAchievements();
+      return gift;
+    }
     function migrateArchives() {
       if (localStorage.getItem(MIGRATION_KEY)) return;
       const knownPhotos = [...favorites, ...drawnRegularIndices.map(i => PULA_ZWYKLA[i]), dailyState.lastItem].filter(i => i?.type === "photo");
@@ -3458,6 +3474,7 @@
     jarButton.addEventListener("click",drawItem);
     function emptyMessage(parent, message) { const div=document.createElement("div"); div.className="fav-empty"; div.textContent=message; parent.append(div); }
     function renderCoupons() {
+      grantNameDayCoupon();
       const list=$("couponList"); list.replaceChildren();
       const active=wallet.filter(c=>!c.used).length;
       $("couponSummary").textContent=`${active} do wykorzystania · ${wallet.length-active} wykorzystanych`;
@@ -3465,7 +3482,7 @@
       [...wallet].sort((a,b)=>Number(a.used)-Number(b.used)).forEach(c=>{
         const card=document.createElement("article");card.className="coupon-card"+(c.used?" used":"");
         const title=document.createElement("strong");title.textContent=c.value;
-        const date=document.createElement("small");date.textContent=c.used?"✓ Wykorzystany"+(c.usedDate?" · "+localDate(c.usedDate):""):c.date?"Wylosowano: "+localDate(c.date):"Z wcześniejszej wersji · status do sprawdzenia";
+        const date=document.createElement("small");date.textContent=c.used?"✓ Wykorzystany"+(c.usedDate?" · "+localDate(c.usedDate):""):c.id===NAME_DAY_COUPON_ID?"🎁 Prezent imieninowy · bez terminu ważności":c.date?"Wylosowano: "+localDate(c.date):"Z wcześniejszej wersji · status do sprawdzenia";
         const btn=document.createElement("button");btn.className="small-action"+(c.used?" secondary":"");btn.textContent=c.used?"Cofnij wykorzystanie":"Oznacz jako wykorzystany";
         btn.addEventListener("click",()=>{if(!c.used&&!confirm("Czy ten kupon został już zrealizowany?"))return;c.used=!c.used;c.usedDate=c.used?getTodayKey():null;persistArchives();evaluateAchievements();renderCoupons();});
         card.append(title,date,btn);list.append(card);
@@ -3678,7 +3695,7 @@
     let gameStats=safeObject(GAME_STATS_KEY), achievements=safeObject(ACH_KEY);
     const numberStat=k=>Math.max(0,Number(gameStats[k])||0);
     const bestStored=k=>Math.max(0,Number(localStorage.getItem(k))||0);
-    const totalKnownDraws=()=>Math.max(history.length, drawnRegularIndices.length+wallet.length);
+    const totalKnownDraws=()=>Math.max(history.length, drawnRegularIndices.length+wallet.filter(c=>c.id!==NAME_DAY_COUPON_ID).length);
     const achDefs=[
       ["first","🐣","Pierwszy patyczek","Pierwsze znane losowanie",()=>totalKnownDraws()>0],
       ["ten","💞","Dziesięć uśmiechów","10 losowań",()=>totalKnownDraws()>=10],
@@ -3799,7 +3816,8 @@
       {date:"20 czerwca 2020",text:"Rozpoczęcie związku",emoji:"❤️"},
       {date:"10 lipca 2020",text:"Pierwsze „kocham Cię”",emoji:"💞"},
       {date:"9 maja 2023",text:"Zaręczyny",emoji:"💎"},
-      {date:"31 sierpnia 2024",text:"Nasz ślub",emoji:"💍"}
+      {date:"31 sierpnia 2024",text:"Nasz ślub",emoji:"💍"},
+      {date:"12 grudnia · co roku",text:"Imieniny Olusi",emoji:"💐"}
     ];
     function renderTimeline(){const list=$("timelineList");list.replaceChildren();for(const event of OUR_TIMELINE){const el=document.createElement("article");el.className="timeline-event";const date=document.createElement("small");date.textContent=event.date;const title=document.createElement("strong");title.textContent=event.emoji+" "+event.text;el.append(date,title);list.append(el);}}
     function ourTab(ach){$("ourTimeline").hidden=ach;$("ourAch").hidden=!ach;$("ourTimelineBtn").classList.toggle("active",!ach);$("ourAchBtn").classList.toggle("active",ach);if(ach)renderAchievements();else renderTimeline();}
