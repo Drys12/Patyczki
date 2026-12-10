@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="robots" content="noindex, nofollow, noimageindex">
-  <meta name="patyczki-version" content="2.9.6.2">
+  <meta name="patyczki-version" content="3.0.0">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com; manifest-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Patyczki dla Oli ❤️</title>
 
@@ -12,12 +14,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Patyczki ❤️" />
   <meta name="theme-color" content="#ffd6e5" />
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="ikona.jpeg" />
 
   <!-- Czcionka z pełnym wsparciem polskich znaków -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
 
   <style>
     :root {
@@ -1265,14 +1265,41 @@
     .ach-detail.unlocked .ach-percent,.ach-detail.unlocked .ach-status{color:#197449}
     .achievement .ach-status{font-size:11px;text-align:right;line-height:1.4;overflow-wrap:anywhere}
     .ach-order-hint{margin:8px 0 2px;color:#8f2d52;font-size:12px;text-align:center}
+    :root[data-theme=beach]{--bg-top:#b8eff4;--bg-mid:#e6f4d0;--bg-bot:#f8d69c;--accent:#117c81;--accent-dark:#075d62;--theme-sheet:#fff9e8;--theme-surface:#dbf4eb;--theme-ink:#205b60}
+    :root[data-theme=winter]{--bg-top:#f8fdff;--bg-mid:#dcecff;--bg-bot:#b6cbe8;--accent:#436caa;--accent-dark:#304e85;--theme-sheet:#f4faff;--theme-surface:#dbe9f7;--theme-ink:#31517d}
+    :root[data-theme=romantic]{--bg-top:#ffdce9;--bg-mid:#e7aac0;--bg-bot:#c982a1;--accent:#9a3263;--accent-dark:#6d2347;--theme-sheet:#fff0f6;--theme-surface:#f9dce8;--theme-ink:#792b53}
+    :root[data-theme=romantic] body{background-image:linear-gradient(160deg,#ffe4eeaf,#ffc8dd8a),var(--private-romantic,none);background-size:cover;background-position:center}
+    :root[data-theme=beach] .bg-heart{opacity:.42;font-size:28px!important}
+
+    /* GTA VI / Vice City inspired theme – original, self-contained artwork. */
+    :root[data-theme=gta6]{--bg-top:#ffe5bd;--bg-mid:#f4a8cc;--bg-bot:#9879cd;--accent:#9a276e;--accent-dark:#651d67;--theme-sheet:#fff2f8;--theme-surface:#e6d9fc;--theme-ink:#48245f}
+    :root[data-theme=gta6] body{background:linear-gradient(160deg,#ffe5bd 0%,#ffb4bb 33%,#e1a3e6 66%,#b1a0e9 100%)}
+    :root[data-theme=gta6] .bg-hearts{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20720%20380%22%3E%3Cdefs%3E%3Cg%20id%3D%22palm%22%20fill%3D%22%2342285f%22%3E%3Cpath%20d%3D%22M-7%200Q-16%2080-36%20174H-19Q-3%2081%205%200Z%22%2F%3E%3Cpath%20d%3D%22M0%205Q-55-39-108%204Q-50-14%200%2010Q-67-9-95%2034Q-44%2010%200%2014Q-39%2019-50%2067Q-24%2032%204%2015Q19%2037%2036%2062Q37%2022%209%2010Q51%2011%2086%2037Q64-6%207%203Q61-17%20100%200Q62-38%200%205Q-13-41-50-47Q-22-21%200%205Z%22%2F%3E%3C%2Fg%3E%3Cpattern%20id%3D%22win%22%20width%3D%2213%22%20height%3D%2216%22%20patternUnits%3D%22userSpaceOnUse%22%3E%3Crect%20x%3D%223%22%20y%3D%224%22%20width%3D%223%22%20height%3D%225%22%20rx%3D%221%22%20fill%3D%22%23ffd69b%22%20opacity%3D%22.55%22%2F%3E%3C%2Fpattern%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%22146%22%20r%3D%22109%22%20fill%3D%22%23ffd194%22%20opacity%3D%22.8%22%2F%3E%3Cg%20fill%3D%22%23a25b9c%22%20opacity%3D%22.73%22%3E%3Cpath%20d%3D%22M0%20300V230H30V196H69V260H92V177H122V140H153V260H181V209H228V282H252V184H294V270H325V225H355V170H385V280H412V218H443V124H479V246H505V193H546V271H571V229H600V176H637V259H669V216H720V380H0Z%22%2F%3E%3Cpath%20d%3D%22M0%20300V230H30V196H69V260H92V177H122V140H153V260H181V209H228V282H252V184H294V270H325V225H355V170H385V280H412V218H443V124H479V246H505V193H546V271H571V229H600V176H637V259H669V216H720V380H0Z%22%20fill%3D%22url%28%23win%29%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M0%20323Q180%20307%20360%20323T720%20323V380H0Z%22%20fill%3D%22%2366467e%22%20opacity%3D%22.85%22%2F%3E%3Cpath%20d%3D%22M0%20345Q180%20331%20360%20345T720%20345%22%20fill%3D%22none%22%20stroke%3D%22%2369e6e1%22%20stroke-width%3D%223%22%20opacity%3D%22.7%22%2F%3E%3Cuse%20href%3D%22%23palm%22%20transform%3D%22translate%28100%20130%29%20scale%281.35%29%22%2F%3E%3Cuse%20href%3D%22%23palm%22%20transform%3D%22translate%28633%20148%29%20scale%28-1.25%201.25%29%22%2F%3E%3C%2Fsvg%3E");background-repeat:no-repeat;background-position:center bottom;background-size:min(100%,760px) auto;}
+    :root[data-theme=gta6] .brand{color:#54226b;text-shadow:0 1px 0 #fff8}
+    :root[data-theme=gta6] .marriage-card{background:#fff1f4dd;border-color:#fff1da;box-shadow:0 6px 24px #a2449e28}
+    :root[data-theme=gta6] .jar-button svg{filter:drop-shadow(0 8px 10px #6b368655)}
+    :root[data-theme=gta6] .draw-btn:not(:disabled){background:linear-gradient(110deg,#93246f,#66359e);box-shadow:0 4px 0 #59205f,0 0 20px #ec67ad55;color:white}
+    :root[data-theme=gta6] .bottom-nav{border-top:2px solid #8e64c5;background:#fff0f8}
+    :root[data-theme=gta6] .nav-btn.active{background:#dcd3fa;color:#54226b;box-shadow:inset 0 -2px #38a6a8}
+    :root[data-theme=gta6] .daily-hint{color:#48245f;background:#fff1f4c9;border-radius:12px;padding:4px 10px}
+    :root[data-theme=gta6] .daily-hearts{color:#952866}
+    :root[data-theme=gta6] .theme-choice[aria-pressed=true]{border-color:#9a276e}
+    @media(prefers-reduced-motion:reduce){:root[data-theme=gta6] .bg-hearts{display:block}:root[data-theme=gta6] .bg-heart{display:none}}
+    .cloud-panel input,.cloud-panel select{width:100%;padding:10px;border:1px solid #dbaec1;border-radius:9px;font-size:16px;user-select:text;-webkit-user-select:text;background:#fff;color:#6b213c}
+    .cloud-panel button{width:100%;margin:2px 0}.cloud-panel [hidden]{display:none!important}.cloud-panel small{overflow-wrap:anywhere}
+    .family-banner{padding:9px 14px;border-radius:12px;background:#fff1f7;color:#853453;text-align:center;font-size:13px;font-weight:800;max-width:100%;z-index:1}.family-banner[hidden]{display:none}
+    .secret-heart{appearance:none;border:0;background:transparent;padding:0 2px;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;vertical-align:baseline;line-height:1.2}
+    .secret-pulse{animation:secretPulse .9s ease-in-out 4 alternate}@keyframes secretPulse{from{transform:scale(.88)}to{transform:scale(1.12)}}
+    @media(prefers-reduced-motion:reduce){.secret-pulse{animation:none}}
   </style>
 </head>
 <body>
 
   <div class="bg-hearts" id="bgHearts"></div>
+  <div id="familyBanner" class="family-banner" hidden role="status"></div>
 
   <header>
-    <div class="brand">Dla Olusi 💝<small>Patyczki od męża</small></div>
+    <div class="brand">Dla Olusi <button type="button" class="secret-heart" id="secretHeart" aria-label="Serduszko">💝</button><small>Patyczki od męża</small></div>
     <button class="icon-btn" id="settingsBtn" aria-label="Ustawienia" title="Ustawienia">⚙️</button>
   </header>
   <div class="marriage-card">
@@ -1302,6 +1329,14 @@
     <button class="small-action" id="adventWelcomeClose" type="button" autofocus>Otwórz prezent ❤️</button>
   </dialog>
 
+  <dialog class="advent-welcome secret-dialog" id="secretDialog" aria-labelledby="secretTitle">
+    <div class="gift secret-pulse" aria-hidden="true">🔓❤️</div>
+    <h2 id="secretTitle">Sekretny tryb żonki</h2>
+    <p>Gratulacje! Odkryłaś tajną funkcję aplikacji!</p>
+    <h2>Poziom miłości: 9999%</h2>
+    <p>Twój mąż jest w Tobie bezgranicznie zakochany! 💝</p>
+    <button class="small-action" id="secretClose" type="button">Buziak dla męża ❤️</button>
+  </dialog>
   <main id="mainArea">
     <div class="stage" id="stage">
       <div class="jar-glow" id="jarGlow"></div>
@@ -1520,7 +1555,7 @@
     <div class="modal-header"><h2>Nasze małe szczęście 💞</h2><button class="icon-btn" data-close="ourModal" aria-label="Zamknij">✕</button></div>
     <div class="game-tabs our-tabs"><button class="game-tab-btn active" id="ourTimelineBtn">💍 Nasza historia</button><button class="game-tab-btn" id="ourAchBtn">🏆 Osiągnięcia</button></div>
     <section id="ourTimeline"><p class="modal-subtitle">Nasze pierwsze razy i wyjątkowe daty. Kolejne wspomnienia jeszcze przed nami!</p><div class="timeline" id="timelineList"></div></section>
-    <section id="ourAch" hidden><p class="modal-subtitle" id="achievementSummary"></p><div class="achievement-progress"><div id="achievementProgress"></div></div><div class="puz-controls"><label>Kategoria<select id="achCategory"><option value="all">Wszystkie</option><option value="love">Miłość i patyczki</option><option value="photo">Wspomnienia</option><option value="games">Minigry</option><option value="challenge">Wyzwania i daty</option><option value="legend">Legendarne</option></select></label><label>Status<select id="achFilter"><option value="all">Wszystkie</option><option value="locked">Do zdobycia</option><option value="unlocked">Zdobyte</option></select></label></div><div id="achCategories" class="stats-list"></div><p class="ach-order-hint">Najbliżej celu na górze · zdobyte odznaki poniżej</p><div class="achievement-grid" id="achievementGrid" style="margin-top:10px"></div><p class="modal-subtitle">Nie ma serii do utrzymania – odkrywaj wszystko w swoim tempie 💗</p></section>
+    <section id="ourAch" hidden><p class="modal-subtitle" id="achievementSummary"></p><div class="achievement-progress"><div id="achievementProgress"></div></div><div class="puz-controls"><label>Kategoria<select id="achCategory"><option value="all">Wszystkie</option><option value="love">Miłość i patyczki</option><option value="photo">Wspomnienia</option><option value="games">Minigry</option><option value="challenge">Wyzwania i daty</option><option value="legend">Legendarne</option><option value="theme">Motywy</option></select></label><label>Status<select id="achFilter"><option value="all">Wszystkie</option><option value="locked">Do zdobycia</option><option value="unlocked">Zdobyte</option></select></label></div><div id="achCategories" class="stats-list"></div><p class="ach-order-hint">Najbliżej celu na górze · zdobyte odznaki poniżej</p><div class="achievement-grid" id="achievementGrid" style="margin-top:10px"></div><p class="modal-subtitle">Nie ma serii do utrzymania – odkrywaj wszystko w swoim tempie 💗</p></section>
   </section></div>
   <div class="modal-overlay" id="couponsModal" role="dialog" aria-modal="true" aria-label="Złote kupony"><section class="modal-sheet">
     <div class="modal-header"><h2>🎟️ Złote kupony</h2><button class="icon-btn" data-close="couponsModal" aria-label="Zamknij">✕</button></div>
@@ -1537,6 +1572,8 @@
     <div class="setting-row"><span>Test zwykłego audio</span><button class="small-action secondary" id="testNativeAudioBtn">Odtwórz</button></div><p id="nativeAudioStatus" class="modal-subtitle" role="status"></p>
     <div class="setting-row"><span>Historia losowań</span><button class="small-action secondary" id="openHistoryBtn">Otwórz</button></div>
     <div class="setting-row"><span>Kopia zapasowa postępów</span><button class="small-action secondary" id="exportBtn">Utwórz</button></div>
+    <div class="backup-details" id="pushPanel"><strong>🔔 Powiadomienia</strong><small>Przypomnienia o ważnych datach. Wymagają zgody i połączenia telefonu.</small><button type="button" class="small-action" id="pushEnable">Włącz powiadomienia</button><button type="button" class="small-action secondary" id="pushDisable">Wyłącz powiadomienia</button><small id="pushStatus" role="status" aria-live="polite">Nie skonfigurowano.</small></div>
+    <div class="backup-details cloud-panel"><strong>☁️ Kopie w chmurze</strong><span id="cloudState">Telefon niepołączony</span><small id="cloudLast">Nie wykonano kopii w chmurze.</small><small id="cloudNote">Kopie działają podczas korzystania z aplikacji. Lokalne kopie pozostają dostępne.</small><div id="cloudPair"><label for="cloudToken">Prywatny klucz telefonu</label><input id="cloudToken" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="64 znaki"><button type="button" class="small-action" id="cloudConnect">Połącz telefon</button></div><div id="cloudActions" hidden><button type="button" class="small-action" id="cloudSave">Zapisz kopię teraz</button><button type="button" class="small-action secondary" id="cloudList">Odśwież historię</button><label for="cloudSelect">Kopia do przywrócenia</label><select id="cloudSelect"></select><button type="button" class="small-action secondary" id="cloudRestore">Przywróć wybraną kopię</button><button type="button" class="small-action secondary" id="cloudDisconnect">Rozłącz telefon</button></div><small id="cloudStatus" role="status" aria-live="polite"></small></div>
     <div class="backup-details"><strong>💾 Ochrona postępów</strong><span id="backupLastExport"></span><span id="backupLocalStatus"></span><small>Kopie lokalne są na tym urządzeniu. Zapisuj również plik w iCloud Drive lub przekaż go mężowi.</small><label for="backupLocalSelect">Przywróć lokalną kopię:</label><select id="backupLocalSelect"></select><button type="button" class="small-action secondary" id="restoreLocalBtn">Przywróć wybraną kopię</button></div>
     <div id="backupPanel" hidden><p class="modal-subtitle">Zapisz kopię w Plikach lub skopiuj cały tekst do Notatek. Nie udostępniaj go publicznie.</p><textarea id="backupText" rows="4" readonly style="width:100%;user-select:text;-webkit-user-select:text;font-size:16px"></textarea><div class="setting-row"><button class="small-action secondary" id="copyBackupBtn">Kopiuj</button><button class="small-action secondary" id="shareBackupBtn">Udostępnij plik</button><button class="small-action secondary" id="downloadBackupBtn">Pobierz</button></div><p id="backupStatus" class="modal-subtitle" role="status"></p><button type="button" class="small-action" id="confirmBackupSaved">✓ Kopia zapisana poza aplikacją</button></div>
     <div class="setting-row"><span>Przywróć kopię</span><button class="small-action secondary" id="importBtn">Wczytaj</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
@@ -1624,6 +1661,35 @@
     function photoCaption(src) { return PHOTO_CAPTIONS[src] || "Nasze wspólne zdjęcie ❤️"; }
 
     const FLAPPY_HEAD_IMG = "twarz-gra.png";
+    const CLOUD_URL = "https://script.google.com/macros/s/AKfycbxv_3OPmf7deTixc2nJ6CmfTTx6ZhBgvZXMgypq9PrGg9oLpzL26z3WshJpHRUow_oD/exec";
+    const CLOUD_TOKEN_KEY = "patyczki_cloud_device_token_v1";
+    const CLOUD_META_KEY = "patyczki_cloud_device_meta_v1";
+    const CLOUD_ALLOWED = location.origin === "https://drys12.github.io" && location.pathname.startsWith("/Patyczki/");
+    const privateAssets = new Map(), privatePending = new Map();
+    let privateQueue = [Promise.resolve()],privateSlot=0;
+    function cloudToken(){try{return CLOUD_ALLOWED ? localStorage.getItem(CLOUD_TOKEN_KEY)||"" : "";}catch(_){return "";}}
+    async function cloudRequest(action, extra={}, token=cloudToken()){
+      if(!CLOUD_ALLOWED || !/^[0-9a-f]{64}$/.test(token))throw Error("PHONE_NOT_CONNECTED");
+      const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),35000);
+      try{const response=await fetch(CLOUD_URL,{method:"POST",credentials:"omit",headers:{"Content-Type":"text/plain"},body:JSON.stringify({...extra,action,token}),signal:controller.signal,cache:"no-store",referrerPolicy:"no-referrer"});if(!response.ok)throw Error("HTTP_ERROR");return await response.json();}finally{clearTimeout(timeout);}
+    }
+    function privateAsset(name){
+      if(!ZDJECIA.includes(name)&&name!==FLAPPY_HEAD_IMG)return Promise.reject(Error("INVALID_ASSET"));
+      if(privateAssets.has(name))return Promise.resolve(privateAssets.get(name));
+      if(privatePending.has(name))return privatePending.get(name);
+      const token=cloudToken();if(!token)return Promise.reject(Error("PHONE_NOT_CONNECTED"));
+      const slot=privateSlot++%privateQueue.length;const job=privateQueue[slot].catch(()=>{}).then(async()=>{
+        if(cloudToken()!==token)throw Error("PHONE_NOT_CONNECTED");
+        const r=await cloudRequest("asset_get",{name},token);
+        if(!r.ok||!/^image\/(jpeg|png|webp)$/.test(r.mime)||typeof r.base64!=="string"||r.base64.length>13333336||cloudToken()!==token)throw Error("ASSET_UNAVAILABLE");
+        const decoded=atob(r.base64),bytes=new Uint8Array(decoded.length);for(let i=0;i<decoded.length;i++)bytes[i]=decoded.charCodeAt(i);
+        const url=URL.createObjectURL(new Blob([bytes],{type:r.mime}));privateAssets.set(name,url);return url;
+      });
+      privateQueue[slot]=job;privatePending.set(name,job);job.finally(()=>privatePending.delete(name)).catch(()=>{});return job;
+    }
+    function clearPrivateAssets(){for(const url of privateAssets.values())URL.revokeObjectURL(url);privateAssets.clear();}
+    window.addEventListener("pagehide",e=>{if(!e.persisted)clearPrivateAssets();});
+
 
     // =========================================================================
     // 3. ZŁOTE KUPONY (każdy może wypaść maksymalnie raz w miesiącu)
@@ -1639,7 +1705,8 @@
       "🎲 Kupon na wieczór z grą / planszówką – pełne skupienie tylko na nas, zero telefonów",
       "🌅 Kupon na spontaniczną wycieczkę lub spacer – jedziemy w wybrane przez Ciebie miejsce",
       "🛁 Kupon na wieczór totalnego relaksu – cisza, spokój, zero spraw na głowie i pełna obsługa",
-      "🎟️ Złoty Joker – jedno dowolne życzenie do spełnienia przez męża od ręki!"
+      "🎟️ Złoty Joker – jedno dowolne życzenie do spełnienia przez męża od ręki!",
+      "🚲 Rowerowa randeczka – wspólna wycieczka rowerowa, Ty wybierasz trasę, mężuś organizuje pyszne jedzonko i resztę! ❤️"
     ];
 
     // =========================================================================
@@ -1805,6 +1872,97 @@
   "Jak się czujesz, moja Słodzinko? 🥺",
   "Jak coś Cię boli, to mąż przytuli! 🫂",
   "Dzisiaj pamiętaj również o sobie! 🌸",
+  "Z Tobą mógłbym przejechać cały świat! 🌍❤️",
+  "Kiedy kolejna wycieczka rowerowa, Kochanie? 🚲",
+  "Nieważne dokąd jedziemy, ważne, że razem! 💗",
+  "Jesteś moją ulubioną kompanką rowerowych przygód! 🚴‍♀️",
+  "Nasze wspólne kilometry to kolejne piękne wspomnienia! 🥰",
+  "Nawet pod górkę jest łatwiej, kiedy jesteś obok! ⛰️",
+  "Pakujemy rowery i uciekamy od świata? 🚲",
+  "Rowerki, słoneczko i moja żonka – zestaw idealny! ☀️",
+  "Z Tobą nawet zgubienie drogi jest przygodą! 🗺️",
+  "Żaden krajobraz nie jest piękniejszy od Ciebie! ❤️",
+  "Gdzie tym razem poniosą nas dwa kółka? 🚲",
+  "Moje ulubione tempo to takie, w którym jesteś obok! 💕",
+  "Przerwa na buziaka obowiązkowa! 😘",
+  "Wszystkie drogi prowadzą do mojej Olusi! 💝",
+  "Zbierajmy kilometry i wspomnienia, a nie wymówki! 🌳",
+  "Rowerowa randeczka brzmi jak plan idealny! 💗",
+  "Ty, ja, rowery i coś pysznego po drodze? 🧺",
+  "Najlepsze wyprawy to te z moją żonką! 🚴‍♀️",
+  "Kocham Cię bardziej niż jazdę z górki! ❤️",
+  "Gdy zabraknie Ci sił, mąż będzie Twoim wsparciem! 💪",
+  "Bubu i Dudu przez świat! 🌍❤️",
+  "Gdzie jest moja Kotulinka? 😻",
+  "Olusia Kotusia to najpiękniejsza żonusia! 💝",
+  "Kocham mojego Gnojka Dziambkę! ❤️",
+  "Gnojek Bombka zasługuje dzisiaj na dużo buziaków! 😘",
+  "Moje Szczęście w płynie! 🥹❤️",
+  "Co tam u mojej Bździnki? 🤭",
+  "Mimi, mąż Cię kocha! 💕",
+  "Bubu bez Dudu? Nie ma takiej opcji! 🐻",
+  "Czy moja Kotulinka była dzisiaj głaskana? 😻",
+  "To co, dzisiaj planszóweczki? 🎲",
+  "Nawet jak wygrywasz ze mną, to i tak jestem największym wygranym! ❤️",
+  "Bubu i Dudu to najlepszy tryb kooperacji! 🎮",
+  "Split Fiction z Tobą to zupełnie inny poziom zabawy! 💕",
+  "Czas na kolejną przygodę w Raymanie? 🎮",
+  "Jesteś moim ulubionym graczem numer dwa! 🕹️",
+  "Czy mamy miejsce na jeszcze jedną planszówkę? XD",
+  "Najlepszy multiplayer to nasze małżeństwo! 💍",
+  "Z Tobą chcę przejść wszystkie poziomy życia! ❤️",
+  "Dudu i Bubu – drużyna nie do pokonania! 🏆",
+  "To co, jeszcze jeden odcineczek Rekruta? 🍿",
+  "Wieczorek z The Good Doctor i przytulaskami? ❤️",
+  "Lucyfer nie miałby ze mną szans w walce o Twoje serduszko! 😈",
+  "Nawet Profesor z Domu z Papieru nie zaplanowałby tak pięknej historii jak nasza! 💝",
+  "Może czas wrócić do piosenek z Violetty? 🎶",
+  "Sprawdzamy, czy OjWojtek coś wrzucił? 📺",
+  "Patec zwiedza świat, a my jeszcze tyle mamy do zobaczenia! 🌍",
+  "Co by Książulo powiedział o śniadanku od męża? XD",
+  "Przez świat na Fazie? Wolę przez świat z moją Bubu! ❤️",
+  "AJ, Mięczaki, kocyk i moja żonka – wieczór idealny! 🍿",
+  "Co dzisiaj szef kuchni Dudu przygotuje dla swojej Bubu? 👨‍🍳",
+  "Śniadanka dla Olusi to moja specjalność! 🍳",
+  "Najważniejszy składnik Twojego śniadania? Miłość męża! ❤️",
+  "Uwielbiam robić dla Ciebie te małe rzeczy! 🥹",
+  "Chcę, żebyś po powrocie do domu mogła spokojnie odpocząć! 🏡",
+  "Mężuś ogarnia mieszkanko, a Olusia odpoczywa! 🧹",
+  "Mój ulubiony gość w restauracji Dudu? Oczywiście Bubu! 😋",
+  "Kocham Cię nie tylko słowami, ale też czynami! 💝",
+  "Nawet zmywanie naczyń jest przyjemniejsze, kiedy wiem, że odciążam Ciebie! 🫧",
+  "Buziak, przytulasek i coś pysznego dla mojej Kotulinki! 😘",
+  "Mężuś trenuje, żeby mieć jeszcze więcej siły na przytulanie Bubu! 💪",
+  "Chcę dbać o siebie, żebyśmy jak najdłużej mogli cieszyć się sobą! ❤️",
+  "Spacer z Tobą to najlepszy sposób na odpoczynek! 🌳",
+  "Może dzisiaj mały spacerek Bubu i Dudu? 🐻",
+  "Uwielbiam budować z Tobą nasze małe, wielkie życie! 🏡",
+  "Mój ulubiony moment dnia? Powrót do mojej Żonki! 💕",
+  "Chcę być dla Ciebie coraz lepszym mężem! 💍",
+  "Nie potrzebuję specjalnej okazji, żeby zrobić Ci przyjemność! 🌷",
+  "Z Tobą chcę się zestarzeć, ale nigdy nie przestać wygłupiać! XD",
+  "Najlepsza decyzja mojego życia? Moja Olusia Kotusia! ❤️",
+  "Szakszuczka od Dudu dla mojej Bubu? ❤️",
+  "Jajecznica od mężusia smakuje najlepiej, prawda? 🍳",
+  "Restauracja Dudu ma tylko jedną klientkę VIP – Olusię! 👨‍🍳",
+  "Ile jajeczek dzisiaj dla mojej Kotulinki? 😻",
+  "Szakszuka, buziaczek i wspólny poranek – czego chcieć więcej? 💕",
+  "Uwielbiam patrzeć, jak smakuje Ci moje jedzonko! 🥹",
+  "Jedna partyjka w Wirusa? Wiadomo, że na jednej się nie skończy! XD",
+  "Jedyny wirus, którym chcę się od Ciebie zarazić, to miłość! ❤️",
+  "Nawet jak zniszczysz mi wszystkie organy w Wirusie, nadal Cię kocham! XD",
+  "Dixit wieczorkiem, moja Bubu? 🃏",
+  "Gdyby nasze życie było kartą w Dixit, byłaby najpiękniejsza w całej talii! 💝",
+  "Mąż może przegrać każdą planszówkę, byle nie stracił swojej Bubu! 🐻❤️",
+  "Śmieci to zadanie dla Dudu, nie dla jego księżniczki! 👑",
+  "Zmywanie naczyń to kolejna misja specjalna mężusia! 🫡",
+  "Gnojek Bombka odpoczywa, a mąż sprząta! ❤️",
+  "Czasami najpiękniejsze wyznanie miłości to czysty zlew! XD",
+  "Moim największym marzeniem jest mieć jak najwięcej czasu z Tobą! 🥹",
+  "Dbajmy o siebie, żebyśmy mogli jeszcze przez dziesiątki lat się przytulać! 🫂",
+  "Chcę jeździć z Tobą na rowerach nawet wtedy, kiedy będziemy staruszkami! 🚲",
+  "Nie potrzebuję idealnego życia, potrzebuję życia z Tobą! ❤️",
+  "Zdrowi, szczęśliwi i razem – tylko tyle i aż tyle! 💍",
 ];
 
     const LIMIT_DZIENNY = 3;
@@ -2173,7 +2331,7 @@
 
     function initBgHearts() {
       const container = document.getElementById("bgHearts");
-      const icons = ["💗", "💖", "💕", "🌸", "✨"];
+      container.replaceChildren();const theme=document.documentElement.dataset.theme;const icons=theme==='christmas'?["🎁","🎄","✨"]:theme==='winter'?["❄️","❅","✧"]:theme==='beach'?["🌴","☀️","🌊","🐚"]:theme==='gta6'?["🌴","✨","🩷","🌅"]:["💗", "💖", "💕", "🌸", "✨"];
       for (let i = 0; i < 14; i++) {
         const el = document.createElement("div");
         el.className = "bg-heart";
@@ -2414,10 +2572,10 @@
         if (item.type === "photo") {
           const img = document.createElement("img");
           img.className = "fav-thumb";
-          img.src = item.value;
+          attachPhotoWithVariants(img,item.value);
           img.alt = "Ulubione zdjęcie";
           img.addEventListener("click", () => {
-            lightboxImg.src = item.value;
+            if(!img.naturalWidth)return; lightboxImg.src = img.src;
             lightbox.classList.add("open");
           });
           const label = document.createElement("div");
@@ -2505,14 +2663,8 @@
         }
         updateFavActionBtn();
       };
-      const variants = [src, ...["JPG","jpeg","JPEG","png"].map(ext => src.replace(/\.[^.]+$/, "." + ext))];
-      let attempt = 0;
-      loader.onerror = () => {
-        if (currentDisplayedItem?.type !== "photo" || currentDisplayedItem.value !== src) return;
-        if (++attempt < variants.length) { loader.src = variants[attempt]; return; }
-        showStickOnly("Nie udało się wczytać zdjęcia 📸 Spróbuj ponownie w albumie!", false, animate);
-      };
-      loader.src = variants[0];
+      loader.onerror = () => {if(currentDisplayedItem?.type === "photo"&&currentDisplayedItem.value===src)showStickOnly("Zdjęcie prywatne 📸 Połącz telefon lub spróbuj ponownie w albumie!",false,animate);};
+      privateAsset(src).then(url=>{loader.src=url;}).catch(()=>loader.onerror());
     }
 
     function renderItem(item, animate = true) {
@@ -2538,6 +2690,7 @@
 
     function updateUI() {
       checkAnniversary();
+      refreshFamilyBanner();
       dailyState = loadDailyState();
       goldenMonthState = loadGoldenMonthState();
       dailyBonusState = loadDailyBonusState();
@@ -2580,6 +2733,7 @@
     }
 
     function pickNextItem() {
+      const diamond=pickDiamond();if(diamond)return diamond;
       goldenMonthState = loadGoldenMonthState();
 
       const availableGolden = [];
@@ -2817,21 +2971,14 @@
     }
 
     function attachPhotoWithVariants(imgEl, baseSrc) {
-      const baseName = baseSrc.replace(/\.[^.]+$/, "");
-      const variants = [baseSrc, `${baseName}.JPG`, `${baseName}.jpeg`, `${baseName}.JPEG`, `${baseName}.png`];
-      let attempt = 0;
-      imgEl.onerror = () => {
-        attempt++;
-        if (attempt < variants.length) {
-          imgEl.src = variants[attempt];
-        } else {
-          imgEl.onerror = null;
-        }
-      };
-      imgEl.src = variants[0];
+      imgEl.alt=imgEl.alt||"Prywatne zdjęcie";
+      privateAsset(baseSrc).then(url=>{imgEl.src=url;}).catch(()=>{imgEl.alt="Zdjęcie niedostępne – połącz telefon";});
     }
 
+    let memLoadEpoch=0;
     function initMemoryGame() {
+      const epoch=++memLoadEpoch;
+      if(!cloudToken()){memoryGrid.replaceChildren();memResultBanner.textContent="Połącz telefon w ustawieniach, aby wczytać prywatne zdjęcia.";memResultBanner.classList.add("show");return;}
       clearTimeout(memFlipTimeout);
       memFlipTimeout = null;
       stopMemoryTimer();
@@ -2859,6 +3006,8 @@
         const j = selectedPhotos.length + Math.floor(Math.random() * (photoPool.length - selectedPhotos.length));
         selectedPhotos[i] = photoPool[j];
       }
+      memLocked=true;memResultBanner.textContent="Wczytuję prywatne zdjęcia…";memResultBanner.classList.add("show");
+      Promise.all(selectedPhotos.map(privateAsset)).then(()=>{if(epoch===memLoadEpoch){memLocked=false;memResultBanner.classList.remove("show");}}).catch(()=>{if(epoch===memLoadEpoch){memResultBanner.textContent="Nie udało się wczytać zdjęć. Spróbuj ponownie.";}});
       memPreviousPhotos = [...selectedPhotos];
       memTotalPairs = selectedPhotos.length;
 
@@ -2971,7 +3120,7 @@
     let headImageLoaded = false;
     headImage.onload = () => { headImageLoaded = true; };
     headImage.onerror = () => { headImageLoaded = false; };
-    headImage.src = FLAPPY_HEAD_IMG;
+    privateAsset(FLAPPY_HEAD_IMG).then(url=>{headImage.src=url;}).catch(()=>{});
 
     let flappyAnimId = null;
     let flappyLastTs = 0;
@@ -3445,8 +3594,9 @@
       const id = (globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`);
       history.unshift({id,date,type:item.type,value:item.value});
       if (item.type === "photo" && !album.includes(item.value)) album.push(item.value);
-      if (item.type === "golden") wallet.unshift({id,date,value:item.value,used:false});
+      if (item.type === "golden") wallet.unshift({id,date,value:item.value,used:false,...(item.diamond?{source:"diamond",diamondId:item.diamondId}:{})});
       persistArchives();
+      if(item.diamond)commitDiamond(item,date);
       evaluateAchievements();
     }
     function updateHomeDecor(regularLeft, bonusLeft, challengeLeft = 0) {
@@ -3569,14 +3719,15 @@
       if(copies.some(x=>x.id===old))sel.value=old;
       sel.disabled=!copies.length;$("restoreLocalBtn").disabled=!copies.length;
     }
-    function backupTick(){if(isDrawing||flappyBusy())return;saveLocalBackup();refreshBackupUI();}
-    function restoreBackup(b){
+    function backupTick(){if(isDrawing||flappyBusy())return;saveLocalBackup();refreshBackupUI(); cloudAutoTick();}
+    function restoreBackup(b,onSuccess){
       if(!validBackup(b))throw Error("Nieprawidłowa kopia");
       if(!confirm("Zastąpić obecne postępy danymi z wybranej kopii zapasowej?"))return;
       if(!saveLocalBackup("pre-import")){alert("Nie udało się zabezpieczyć obecnych postępów. Przywracanie anulowano.");return;}
       const before=JSON.parse(backupJSON()).data;
       try{for(const k of backupKeys){if(!Object.hasOwn(b.data,k))continue;b.data[k]==null?localStorage.removeItem(k):localStorage.setItem(k,b.data[k]);}}
       catch(e){for(const k of backupKeys){try{before[k]==null?localStorage.removeItem(k):localStorage.setItem(k,before[k]);}catch(_){}}throw e;}
+      if(onSuccess)onSuccess();
       location.reload();
     }
     $("backupReminderOpen").addEventListener("click",()=>{openExtra("settingsModal",refreshBackupUI);showBackupText();$("backupPanel").scrollIntoView({block:"nearest"});});
@@ -3642,7 +3793,7 @@
     }
     async function checkForUpdate(manual = false) {
       if (flappyBusy() || checkingUpdate || (!manual && Date.now()-lastUpdateCheck < UPDATE_INTERVAL)) return;
-      if (!/^https?:$/.test(location.protocol)) {
+      if (!CLOUD_ALLOWED) {
         $("updateStatus").textContent = "Sprawdzanie aktualizacji działa po opublikowaniu aplikacji w internecie.";
         return;
       }
@@ -3658,7 +3809,7 @@
         if(flappyBusy()){lastUpdateCheck=0;return;}
         const html = new DOMParser().parseFromString(text, "text/html");
         const version = html.querySelector('meta[name="patyczki-version"]')?.content;
-        if(!version || !/^\d+\.\d+\.\d+$/.test(version)) throw new Error("Nie znaleziono numeru wersji");
+        if(!version || !/^\d+\.\d+\.\d+(?:\.\d+)?$/.test(version)) throw new Error("Nie znaleziono numeru wersji");
         const newer = compareVersions(version,APP_VERSION)>0;
         showUpdateState(newer?version:null);
         $("updateStatus").textContent = newer ? `Dostępna wersja v${version}. Kliknij, aby ją wczytać.` : `Masz aktualną wersję v${APP_VERSION}. 💗`;
@@ -3668,12 +3819,16 @@
         clearTimeout(timeout); checkingUpdate=false; $("checkUpdateBtn").disabled=false;
       }
     }
-    function installUpdate() {
+    async function installUpdate() {
       if(!availableVersion) return;
       if(isDrawing) { alert("Poczekaj na zakończenie losowania 💕"); return; }
       const warning=(!backupMeta().lastExport||backupIsDue())?"\n\nNie masz świeżej, potwierdzonej kopii poza aplikacją. Zalecamy najpierw eksport w ustawieniach. Anuluj, aby wrócić i go wykonać.":"";
       if(!confirm("Wczytać nową wersję? Rozpoczęta minigra może zostać przerwana."+warning)) return;
       if(!saveLocalBackup("pre-update")){alert("Nie udało się wykonać lokalnej kopii. Najpierw zabezpiecz postępy ręcznie.");return;}
+      if(cloudToken()){
+        const saved=await cloudSaveNow("pre-update",true);
+        if(!saved||!sameBackup(cloudVerifiedSnapshot,JSON.parse(backupJSON()))){alert("Nie potwierdzono kopii w chmurze. Aktualizacja zatrzymana. Wykonaj ręczny eksport lub spróbuj ponownie.");return;}
+      }
       location.replace(freshAppUrl().href);
     }
     $("checkUpdateBtn").addEventListener("click",()=>checkForUpdate(true));
@@ -3746,12 +3901,25 @@
       ["challenge15","🎯","Mistrzyni wyzwań","Ukończ komplet wyzwań w 15 dniach",()=>numberStat("challengeDays")>=15],
       ["games250","🎮","Profesjonalna gamerka","Ukończ 250 minigier",()=>numberStat("completed")>=250],
       ["fav50","💝","Kolekcjonerka miłości","Zapisz 50 ulubionych",()=>favorites.length>=50],
-      ["legend49","💎","Legenda Olusia","Zdobądź wszystkie pozostałe 49 odznak",()=>achDefs.every(a=>a[0]==="legend49"||achievements[a[0]])]
+      ["legend49","💎","Legenda Olusia","Zdobądź wszystkie pozostałe 49 odznak",()=>achDefs.slice(0,49).every(a=>achievements[a[0]])],
+      ["diamondSecret","💎","Diamentowa Olusia","Wylosuj pierwszy diamentowy patyczek",()=>wallet.some(c=>c.source==="diamond")],
+      ["puzzle150","🏆","Cesarzowa puzzli","Ułóż puzzle ze 150 elementów",()=>numberStat("puzzleBest")>=150||numberStat("puzzleSolved_150")>0],
+      ["themeLavender","💜","Lawendowa dusza","Odblokuj motyw lawendowy",()=>themeCount()>=5],
+      ["themeOcean","🌊","Królowa oceanów","Odblokuj motyw oceaniczny",()=>themeCount()>=15],
+      ["themeGold","✨","Złota elegancja","Odblokuj motyw złoty",()=>themeCount()>=30],
+      ["themeAll","🎨","Mistrzyni stylu","Wypróbuj wszystkie 9 motywów",()=>usedThemeCount()>=9],
+      ["allGames8","🎮","Gamerka absolutna","Ukończ każdą z 8 minigier",()=>gamesPlayed8()>=8],
+      ["puzzlePhotos20","🖼️","Nasze życie w kawałkach","Ułóż wszystkie 20 różnych zdjęć",()=>new Set(puzzlePhotosSolved()).size>=20],
+      ["sudokuAll","🔢","Geniusz Sudoku","Rozwiąż Sudoku na każdym poziomie",()=>sudokuLevelsSolved()>=3],
+      ["challenge30","🎯","Królowa wyzwań","Ukończ 30 pełnych zestawów codziennych wyzwań",()=>numberStat("challengeDays")>=30]
     ];
+    function usedThemeCount(){return Array.isArray(gameStats.usedThemesV1)?new Set(gameStats.usedThemesV1.filter(x=>THEMES.some(t=>t[0]===x))).size:0;}
+    function gamesPlayed8(){return ['memory','flappy','snake','reflex','karate','crush','sudoku','puzzle'].filter(k=>numberStat(k+'Played')>0).length;}
+    function sudokuLevelsSolved(){return ['Easy','Medium','Hard'].filter(k=>numberStat('sudoku'+k+'Solved')>0||numberStat('sudokuTime_'+k.toLowerCase())>0).length;}
     function puzzlePhotosSolved(){return Array.isArray(gameStats.puzzlePhotos)?gameStats.puzzlePhotos.filter(x=>ZDJECIA.includes(x)):[];}
-    function achCat(id){if(id==='legend49')return 'legend';if(/^(challenge|wedding|christmas)/.test(id))return 'challenge';if(/^(photo|album|puzzlePhotos)/.test(id))return 'photo';if(/^(memory|flappy|snake|reflex|karate|crush|games|allGames|sudoku|puzzle)/.test(id))return 'games';return 'love';}
-    const achCats={love:'💝 Miłość i patyczki',photo:'📸 Wspomnienia',games:'🎮 Minigry',challenge:'🎯 Wyzwania i daty',legend:'💎 Legendarne'};
-    function achCountProgress(id){const stats={first:[totalKnownDraws(),1],ten:[totalKnownDraws(),10],fifty:[totalKnownDraws(),50],hundred:[totalKnownDraws(),100],twohundred:[totalKnownDraws(),200],gold:[wallet.length,1],gold5:[wallet.length,5],coupon1:[wallet.filter(c=>c.used).length,1],coupon5:[wallet.filter(c=>c.used).length,5],photo:[album.length,1],photo5:[album.length,5],album:[ZDJECIA.slice(0,10).filter(x=>album.includes(x)).length,10],album20:[ZDJECIA.filter(x=>album.includes(x)).length,20],fav1:[favorites.length,1],fav10:[favorites.length,10],fav25:[favorites.length,25],fav50:[favorites.length,50],flappy10:[bestStored(STORAGE_FLAPPY_BEST),10],flappy:[bestStored(STORAGE_FLAPPY_BEST),25],flappy40:[bestStored(STORAGE_FLAPPY_BEST),40],snake:[numberStat('snakeBest'),12],snake20:[numberStat('snakeBest'),20],snake30:[numberStat('snakeBest'),30],karate:[numberStat('karateBest'),25],karate40:[numberStat('karateBest'),40],crush:[numberStat('crushBest'),1000],crush2000:[numberStat('crushBest'),2000],games:[numberStat('completed'),25],games100:[numberStat('completed'),100],games250:[numberStat('completed'),250],challenge1:[Math.max(numberStat('challengeDays'),dailyChallengeState.rewardEarned?1:0),1],challenge5:[numberStat('challengeDays'),5],challenge15:[numberStat('challengeDays'),15],sudokuFirst:[numberStat('sudokuPlayed'),1],sudokuHard:[numberStat('sudokuHardSolved'),1],sudokuTen:[numberStat('sudokuPlayed'),10],sudoku25:[numberStat('sudokuPlayed'),25],puzzleFirst:[numberStat('puzzlePlayed'),1],puzzle24:[numberStat('puzzleBest')>=24?1:0,1],puzzle80:[numberStat('puzzleBest')>=80?1:0,1],puzzle10:[numberStat('puzzlePlayed'),10],puzzlePhotos10:[new Set(puzzlePhotosSolved()).size,10],allGames:[['memory','flappy','snake','reflex','karate','crush'].filter(k=>numberStat(k+'Played')>0).length,6],wedding:[history.some(h=>h.date?.slice(5)==='08-31')?1:0,1],christmas:[history.some(h=>h.date?.slice(5)==='12-24')?1:0,1],legend49:[achDefs.filter(a=>a[0]!=='legend49'&&achievements[a[0]]).length,49]};return stats[id];}
+    function achCat(id){if(id==='legend49'||id==='diamondSecret')return 'legend';if(id.startsWith('theme'))return 'theme';if(/^(challenge|wedding|christmas)/.test(id))return 'challenge';if(/^(photo|album|puzzlePhotos)/.test(id))return 'photo';if(/^(memory|flappy|snake|reflex|karate|crush|games|allGames|sudoku|puzzle)/.test(id))return 'games';return 'love';}
+    const achCats={love:'💝 Miłość i patyczki',photo:'📸 Wspomnienia',games:'🎮 Minigry',challenge:'🎯 Wyzwania i daty',legend:'💎 Legendarne',theme:'🎨 Motywy'};
+    function achCountProgress(id){const stats={first:[totalKnownDraws(),1],ten:[totalKnownDraws(),10],fifty:[totalKnownDraws(),50],hundred:[totalKnownDraws(),100],twohundred:[totalKnownDraws(),200],gold:[wallet.length,1],gold5:[wallet.length,5],coupon1:[wallet.filter(c=>c.used).length,1],coupon5:[wallet.filter(c=>c.used).length,5],photo:[album.length,1],photo5:[album.length,5],album:[ZDJECIA.slice(0,10).filter(x=>album.includes(x)).length,10],album20:[ZDJECIA.filter(x=>album.includes(x)).length,20],fav1:[favorites.length,1],fav10:[favorites.length,10],fav25:[favorites.length,25],fav50:[favorites.length,50],flappy10:[bestStored(STORAGE_FLAPPY_BEST),10],flappy:[bestStored(STORAGE_FLAPPY_BEST),25],flappy40:[bestStored(STORAGE_FLAPPY_BEST),40],snake:[numberStat('snakeBest'),12],snake20:[numberStat('snakeBest'),20],snake30:[numberStat('snakeBest'),30],karate:[numberStat('karateBest'),25],karate40:[numberStat('karateBest'),40],crush:[numberStat('crushBest'),1000],crush2000:[numberStat('crushBest'),2000],games:[numberStat('completed'),25],games100:[numberStat('completed'),100],games250:[numberStat('completed'),250],challenge1:[Math.max(numberStat('challengeDays'),dailyChallengeState.rewardEarned?1:0),1],challenge5:[numberStat('challengeDays'),5],challenge15:[numberStat('challengeDays'),15],sudokuFirst:[numberStat('sudokuPlayed'),1],sudokuHard:[numberStat('sudokuHardSolved'),1],sudokuTen:[numberStat('sudokuPlayed'),10],sudoku25:[numberStat('sudokuPlayed'),25],puzzleFirst:[numberStat('puzzlePlayed'),1],puzzle24:[numberStat('puzzleBest')>=24?1:0,1],puzzle80:[numberStat('puzzleBest')>=80?1:0,1],puzzle10:[numberStat('puzzlePlayed'),10],puzzlePhotos10:[new Set(puzzlePhotosSolved()).size,10],allGames:[['memory','flappy','snake','reflex','karate','crush'].filter(k=>numberStat(k+'Played')>0).length,6],wedding:[history.some(h=>h.date?.slice(5)==='08-31')?1:0,1],christmas:[history.some(h=>h.date?.slice(5)==='12-24')?1:0,1],legend49:[achDefs.slice(0,49).filter(a=>achievements[a[0]]).length,49],puzzle150:[numberStat('puzzleBest')>=150||numberStat('puzzleSolved_150')>0?1:0,1],themeLavender:[Math.min(themeCount(),5),5],themeOcean:[Math.min(themeCount(),15),15],themeGold:[Math.min(themeCount(),30),30],themeAll:[usedThemeCount(),9],allGames8:[gamesPlayed8(),8],puzzlePhotos20:[new Set(puzzlePhotosSolved()).size,20],sudokuAll:[sudokuLevelsSolved(),3],challenge30:[numberStat('challengeDays'),30]};return stats[id];}
     // Lower is better for time and moves; ordinary totals use actual saved counters.
     function achProgress(id){
       const unlocked=!!achievements[id];
@@ -3774,7 +3942,7 @@
 
     let achToastTimer=null,achReady=false;
     function achievementToast(list){if(!achReady||!list.length)return;document.querySelector('.ach-toast')?.remove();clearTimeout(achToastTimer);const toast=document.createElement('div');toast.className='ach-toast';toast.setAttribute('role','status');toast.textContent=list.length===1?`🏆 Nowe osiągnięcie! ${list[0][1]} ${list[0][2]}`:`🏆 ${list.length} nowe osiągnięcia! ${list.map(a=>a[2]).join(' · ')}`;document.body.append(toast);playRevealChime(true);achToastTimer=setTimeout(()=>toast.remove(),3600);}
-    function evaluateAchievements(){const fresh=[];for(const a of achDefs){const [id,,,,condition]=a;if(!achievements[id]&&condition()){achievements[id]=getTodayKey();fresh.push(a);}}if(fresh.length){localStorage.setItem(ACH_KEY,JSON.stringify(achievements));achievementToast(fresh);}if($('ourModal').classList.contains('open')&&!$('ourAch').hidden)renderAchievements(false);}
+    function evaluateAchievements(){const fresh=[];let changed;do{changed=false;for(const a of achDefs){const [id,,,,condition]=a;if(!achievements[id]&&condition()){achievements[id]=getTodayKey();fresh.push(a);changed=true;}}}while(changed);if(fresh.length){localStorage.setItem(ACH_KEY,JSON.stringify(achievements));achievementToast(fresh);}if($('ourModal').classList.contains('open')&&!$('ourAch').hidden)renderAchievements(false);}
     function statCard(parent,title,detail,progress){const card=document.createElement('article');card.className='stats-card';const h=document.createElement('strong');h.textContent=title;const d=document.createElement('small');d.textContent=detail;card.append(h,d);if(progress){const bar=document.createElement('div');bar.className='ach-mini';const fill=document.createElement('i');fill.style.width=Math.max(0,Math.min(100,100*progress[0]/progress[1]))+'%';bar.append(fill);card.append(bar);}parent.append(card);}
     function renderAchievements(check=true){
       // Evaluation can request a render itself; avoid constructing the grid twice.
@@ -3793,7 +3961,7 @@
         const head=document.createElement('div');head.className='ach-head';
         const medal=document.createElement('span');medal.className='medal';medal.textContent=emoji;
         const words=document.createElement('div');words.className='ach-words';
-        const name=document.createElement('strong');name.textContent=title;const detail=document.createElement('small');detail.textContent=desc;words.append(name,detail);head.append(medal,words);
+        const name=document.createElement('strong');name.textContent=id==='diamondSecret'&&!unlocked?'Ukryte':title;const detail=document.createElement('small');detail.textContent=id==='diamondSecret'&&!unlocked?'Tajemnica do odkrycia':desc;if(id==='diamondSecret'&&!unlocked)medal.textContent='❔';words.append(name,detail);head.append(medal,words);
         if(unlocked){const checkmark=document.createElement('span');checkmark.className='ach-check';checkmark.textContent='✓';checkmark.setAttribute('aria-label','Zdobyte');head.append(checkmark);}
         const progress=document.createElement('div');progress.className='ach-progress-line';
         const label=document.createElement('span');label.className='ach-counter';label.textContent=p.label;
@@ -3805,10 +3973,10 @@
       if(!grid.children.length)emptyMessage(grid,'Brak osiągnięć w tym widoku.');
     }
     $('achCategory').addEventListener('change',()=>renderAchievements(false));$('achFilter').addEventListener('change',()=>renderAchievements(false));
-    const THEMES=[['pink','💗 Klasyczny','#ffe4ee','#e63973',0],['christmas','🎄 Świąteczny','#d7e8d8','#a52e40',0],['lavender','💜 Lawendowy','#dfd3fa','#7651af',5],['ocean','🌊 Oceaniczny','#c5eaf7','#167b9b',15],['gold','✨ Złoty','#ffe8b6','#a86a1d',30]];
+    const THEMES=[['pink','💗 Klasyczny','#ffe4ee','#e63973',0],['christmas','🎄 Świąteczny','#d7e8d8','#a52e40',0],['lavender','💜 Lawendowy','#dfd3fa','#7651af',5],['ocean','🌊 Oceaniczny','#c5eaf7','#167b9b',15],['gold','✨ Złoty','#ffe8b6','#a86a1d',30],['beach','🏝️ Plażowy','#e6f4d0','#117c81',0],['romantic','💕 Romantyczny','#e7aac0','#9a3263',0],['winter','❄️ Zimowy','#dcecff','#436caa',0],['gta6','🌴 GTA VI','#ffb4bb','#66359e',0]];
     function themeCount(){return achDefs.filter(a=>achievements[a[0]]).length;}
-    function applyTheme(){const requested=localStorage.getItem(THEME_KEY)||'pink';const t=THEMES.find(t=>t[0]===requested&&themeCount()>=t[4])||THEMES[0];document.documentElement.dataset.theme=t[0];document.querySelector('meta[name=theme-color]').content=t[2];}
-    function renderThemes(){const el=$('themeOptions');el.replaceChildren();for(const t of THEMES){const b=document.createElement('button');b.type='button';b.className='theme-choice';b.disabled=themeCount()<t[4];b.setAttribute('aria-pressed',String(document.documentElement.dataset.theme===t[0]));const sw=document.createElement('span');sw.className='theme-swatch';sw.style.background=`linear-gradient(90deg,${t[2]},${t[3]})`;b.append(sw,document.createTextNode(t[1]+(b.disabled?` · 🔒 ${t[4]} odznak`:'')));b.onclick=()=>{localStorage.setItem(THEME_KEY,t[0]);applyTheme();renderThemes();playSoftPop(520);};el.append(b);}}
+    function applyTheme(){const requested=localStorage.getItem(THEME_KEY)||'pink';const t=THEMES.find(t=>t[0]===requested&&themeCount()>=t[4])||THEMES[0];document.documentElement.dataset.theme=t[0];const used=Array.isArray(gameStats.usedThemesV1)?gameStats.usedThemesV1:[];if(!used.includes(t[0])){gameStats.usedThemesV1=[...new Set([...used,t[0]])];localStorage.setItem(GAME_STATS_KEY,JSON.stringify(gameStats));}document.querySelector('meta[name=theme-color]').content=t[2];initBgHearts();if(t[0]==='romantic'){privateAsset('10.jpg').then(url=>{if(document.documentElement.dataset.theme==='romantic')document.documentElement.style.setProperty('--private-romantic',`url("${url}")`);}).catch(()=>{});}else document.documentElement.style.removeProperty('--private-romantic');}
+    function renderThemes(){const el=$('themeOptions');el.replaceChildren();for(const t of THEMES){const b=document.createElement('button');b.type='button';b.className='theme-choice';b.disabled=themeCount()<t[4];b.setAttribute('aria-pressed',String(document.documentElement.dataset.theme===t[0]));const sw=document.createElement('span');sw.className='theme-swatch';sw.style.background=`linear-gradient(90deg,${t[2]},${t[3]})`;b.append(sw,document.createTextNode(t[1]+(b.disabled?` · 🔒 ${t[4]} odznak`:'')));b.onclick=()=>{localStorage.setItem(THEME_KEY,t[0]);applyTheme();evaluateAchievements();renderThemes();playSoftPop(520);};el.append(b);}}
     function renderGameStats(){const el=$('statsContent');el.replaceChildren();statCard(el,'🎮 Wszystkie minigry',`${numberStat('completed')} ukończonych rozgrywek · dziś bonusy ${loadDailyBonusState().earned}/2`);const labels=[['memory','🃏 Memory',bestStored(STORAGE_MEM_BEST),' ruchów'],['flappy','🤪 Flappy Mąż',bestStored(STORAGE_FLAPPY_BEST),' pkt'],['snake','🐍 Snake Mąż',numberStat('snakeBest'),' pkt'],['reflex','⚡ Refleks',numberStat('reflexBest'),' ms'],['karate','🥋 Karate Ola',numberStat('karateBest'),' pkt'],['crush','💕 Heart Crush',numberStat('crushBest'),' pkt'],['sudoku','🔢 Sudoku Oli',0,''],['puzzle','🧩 Nasze Puzzle',numberStat('puzzleBest'),' elementów']];for(const [k,n,b,u] of labels){statCard(el,n,`${numberStat(k+'Played')} ukończonych · rekord: ${b?b+u:'—'}`);if(k==='sudoku')for(const [key,v] of Object.entries(SUDOKU_LEVELS))statCard(el,'↳ '+v.label,`Najlepszy czas: ${numberStat('sudokuTime_'+key)?sudokuTimeText(numberStat('sudokuTime_'+key)):'—'} · rozwiązane: ${numberStat('sudoku'+key[0].toUpperCase()+key.slice(1)+'Solved')}`);if(k==='puzzle')for(const n of [12,24,48,80,150])statCard(el,`↳ ${n} elementów`, `Ukończone: ${numberStat('puzzleSolved_'+n)} · czas: ${numberStat('puzzleTime_'+n)?sudokuTimeText(numberStat('puzzleTime_'+n)):'—'} · próby: ${numberStat('puzzleMoves_'+n)||'—'}`);}}
     const OUR_TIMELINE=[
       {date:"1 kwietnia 2020",text:"Pierwsze zapytanie o randkę",emoji:"💌"},
@@ -3898,7 +4066,7 @@
     function puzRand(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)|0;return (seed>>>0)/4294967296;};}
     function puzGeometry(level,seed){const [cols,rows]=PUZ_LEVELS[level],w=PW/cols,h=PH/rows,rand=puzRand(seed),sign=()=>rand()<.5?-1:1;const horizontal=Array.from({length:rows-1},()=>Array.from({length:cols},sign)),vertical=Array.from({length:rows},()=>Array.from({length:cols-1},sign));const out=[];for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const x=c*w,y=r*h,edges=[r?-horizontal[r-1][c]:0,c<cols-1?vertical[r][c]:0,r<rows-1?horizontal[r][c]:0,c?-vertical[r][c-1]:0],path=new Path2D();path.moveTo(x,y);const corners=[[x,y,x+w,y],[x+w,y,x+w,y+h],[x+w,y+h,x,y+h],[x,y+h,x,y]];for(let i=0;i<4;i++){const [ax,ay,bx,by]=corners[i],sgn=edges[i],dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy),depth=Math.min(w,h)*.23;const pt=(t,d)=>[ax+dx*t+dy/len*depth*d*sgn,ay+dy*t-dx/len*depth*d*sgn];if(!sgn){path.lineTo(bx,by);continue;}path.lineTo(...pt(.34,0));path.bezierCurveTo(...pt(.47,0),...pt(.23,1),...pt(.50,1));path.bezierCurveTo(...pt(.77,1),...pt(.53,0),...pt(.66,0));path.lineTo(bx,by);}path.closePath();out.push({id:r*cols+c,x,y,w,h,path,pad:Math.ceil(Math.min(w,h)*.28)+3});}return out;}
     function puzDrawPhoto(ctx,img){const scale=Math.max(PW/img.naturalWidth,PH/img.naturalHeight),w=img.naturalWidth*scale,h=img.naturalHeight*scale;ctx.drawImage(img,(PW-w)/2,(PH-h)/2,w,h);}
-    function puzLoadImage(src){return new Promise((resolve,reject)=>{const im=new Image(),base=src.replace(/\.[^.]+$/,''),variants=[...new Set([src,base+'.JPG',base+'.jpeg',base+'.JPEG',base+'.png'])];let i=0;im.onload=()=>resolve(im);im.onerror=()=>{if(++i<variants.length)im.src=variants[i];else reject(Error('Brak zdjęcia'));};im.src=variants[0];});}
+    async function puzLoadImage(src){const url=await privateAsset(src);return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error("Brak zdjęcia"));im.src=url;});}
     async function puzPrepare(){const s=puzState,epoch=++puzEpoch;puzPieces=[];puzImage=null;puzSelected=-1;puzPage=0;puzPreview=false;$('puzViewport').classList.toggle('puz150',s.level===150);$('puzPreview').textContent='👁 Podgląd';$('puzTray').replaceChildren();$('puzResult').textContent='Wczytuję zdjęcie…';puzPaint();try{const im=await puzLoadImage(s.photo);if(epoch!==puzEpoch||s!==puzState)return;const source=document.createElement('canvas');source.width=PW;source.height=PH;puzDrawPhoto(source.getContext('2d'),im);puzImage=source;puzPieces=puzGeometry(s.level,s.seed);for(const p of puzPieces){const c=document.createElement('canvas');c.width=Math.ceil(p.w+2*p.pad);c.height=Math.ceil(p.h+2*p.pad);const ctx=c.getContext('2d');ctx.translate(p.pad-p.x,p.pad-p.y);ctx.save();ctx.clip(p.path);ctx.drawImage(source,0,0);ctx.restore();ctx.strokeStyle='#654653aa';ctx.lineWidth=1.5;ctx.stroke(p.path);p.canvas=c;} $('puzResult').textContent=s.done?'Ułożone! 💝':'Przeciągnij element z zasobnika na planszę';puzPaint();puzTrayPaint();resumePuzzle();}catch(e){if(epoch===puzEpoch)$('puzResult').textContent='Nie udało się wczytać zdjęcia. Wybierz inne lub spróbuj ponownie.';}}
     function puzClock() {if(!puzState)return;$('puzTime').textContent=sudokuTimeText(puzState.seconds);$('puzCount').textContent=puzState.placed.length+'/'+puzState.level;$('puzMoves').textContent='Próby: '+puzState.moves;}
     function puzTick(){if(!puzStarted||!puzState)return;const now=Date.now(),d=Math.floor((now-puzStarted)/1000);if(d>0){puzState.seconds+=d;puzStarted+=d*1000;puzClock();puzSave();}}
@@ -3924,7 +4092,64 @@
       gameStats.challengeDays=numberStat("challengeDays")+1;
       localStorage.setItem(GAME_STATS_KEY,JSON.stringify(gameStats));
     }
-    evaluateAchievements();applyTheme();refreshExtraHud(); renderDailyChallenges();
+    // RC1: protected device API; no production writes before explicit pairing and confirmation.
+    let cloudBusy=false, cloudAutoAt=0, cloudEnabled=false, cloudRows=[], familyEvents=[], cloudVerifiedSnapshot=null;
+    const cloudMessages={PRODUCTION_DISABLED:"Kopie produkcyjne jeszcze wyłączone.",UNAUTHORIZED:"Nieprawidłowy lub cofnięty klucz.",FORBIDDEN:"Brak uprawnień.",RATE_LIMIT:"Limit zapisów. Spróbuj ponownie za kilka minut.",INVALID_BACKUP:"Brak postępów lub nieprawidłowa kopia.",BUSY:"Serwer zajęty. Spróbuj ponownie.",PHONE_NOT_CONNECTED:"Połącz telefon.",REQUEST_FAILED:"Błąd serwera."};
+    function cloudMeta(){try{return JSON.parse(localStorage.getItem(CLOUD_META_KEY)||"{}")||{};}catch(_){return {};}}
+    function setCloudMeta(m){localStorage.setItem(CLOUD_META_KEY,JSON.stringify(m));}
+    function cloudStatus(s){$("cloudStatus").textContent=s;}
+    function cloudError(e){return cloudMessages[e?.message||e]||"Nie udało się wykonać operacji. Sprawdź połączenie.";}
+    function cloudUi(){const connected=!!cloudToken(),m=cloudMeta();$("cloudPair").hidden=connected;$("cloudActions").hidden=!connected;$("cloudState").textContent=connected?(cloudEnabled?"✓ Telefon połączony":"Telefon połączony – sprawdzam dostęp"):(CLOUD_ALLOWED?"Telefon niepołączony":"Tryb lokalny – chmura niedostępna");$("cloudLast").textContent=m.lastAt?"Ostatnia zweryfikowana kopia: "+backupDate(m.lastAt):"Nie wykonano kopii w chmurze.";$("cloudNote").textContent=connected&&!m.ready?"Pierwszą kopię lub odzyskanie wybierz ręcznie. Automatyczny zapis jeszcze nieaktywny.":"Kopie dzienne podczas korzystania z aplikacji. Lokalne kopie pozostają dostępne.";for(const id of ["cloudConnect","cloudSave","cloudList","cloudRestore","cloudDisconnect"])$(id).disabled=cloudBusy||(!CLOUD_ALLOWED&&id==="cloudConnect");$("cloudRestore").disabled=cloudBusy||!cloudRows.length;}
+    function checkedCloud(r){if(!r?.ok)throw Error(r?.error||"REQUEST_FAILED");return r;}
+    function setCloudRows(rows){cloudRows=Array.isArray(rows)?rows.filter(r=>typeof r.id==="string"&&Number.isFinite(Date.parse(r.createdAt))):[];const select=$("cloudSelect"),old=select.value;select.replaceChildren();for(const r of cloudRows){const op=document.createElement("option");op.value=r.id;op.textContent=backupDate(Date.parse(r.createdAt))+(r.reason==="pre-update"?" · przed aktualizacją":r.reason==="pre-import"?" · przed przywróceniem":"");select.append(op);}if(cloudRows.some(r=>r.id===old))select.value=old;cloudUi();}
+    async function cloudListInternal(){const r=checkedCloud(await cloudRequest("backup_list"));setCloudRows(r.backups);return cloudRows;}
+    function sameBackup(a,b){return !!(validBackup(a)&&validBackup(b)&&backupKeys.every(k=>a.data[k]===b.data[k]));}
+    async function cloudSaveInternal(reason){
+      const b=JSON.parse(backupJSON());if(!validBackup(b))throw Error("INVALID_BACKUP");
+      const r=await cloudRequest("backup_save",{backup:b,reason});
+      if(!r.ok)throw Error(r.error);if(!r.verified||!r.id)throw Error("REQUEST_FAILED");
+      const read=checkedCloud(await cloudRequest("backup_restore",{id:r.id}));
+      if(!sameBackup(b,read.backup))throw Error("REQUEST_FAILED");
+      setCloudMeta({...cloudMeta(),ready:true,lastAt:Date.parse(r.createdAt)||Date.now(),lastDay:getTodayKey()});cloudVerifiedSnapshot=b;
+      return r;
+    }
+    async function cloudSaveNow(reason="manual",quiet=false){if(cloudBusy||!cloudToken()||!cloudEnabled||isDrawing||flappyBusy()||gamesModal.classList.contains("open"))return false;cloudBusy=true;cloudUi();try{if(!quiet)cloudStatus("Zapisuję i sprawdzam kopię…");await cloudSaveInternal(reason);cloudStatus("✓ Kopia zapisana i zweryfikowana");try{await cloudListInternal();}catch(_){}return true;}catch(e){cloudStatus(cloudError(e));return false;}finally{cloudBusy=false;cloudUi();}}
+    async function cloudAutoTick(){if(!cloudToken()||!cloudEnabled||!cloudMeta().ready||cloudMeta().lastDay===getTodayKey()||cloudBusy||document.hidden||gamesModal.classList.contains("open")||isDrawing||Date.now()-cloudAutoAt<300000)return;cloudAutoAt=Date.now();await cloudSaveNow("daily",true);}
+    async function refreshPrivateCalendar(){try{const r=checkedCloud(await cloudRequest("calendar_get"));familyEvents=Array.isArray(r.events)?r.events:[];refreshFamilyBanner();}catch(_){familyEvents=[];refreshFamilyBanner();}}
+    function refreshFamilyBanner(){const el=$("familyBanner");if(!el)return;const d=new Date(),tomorrow=new Date(d);tomorrow.setDate(d.getDate()+1);const fmt=x=>String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");const today=fmt(d),next=fmt(tomorrow);const matches=familyEvents.filter(x=>x&&typeof x.title==="string"&&(x.md===today||(d.getHours()>=18&&x.md===next)));el.hidden=!matches.length;el.textContent=matches.map(x=>(x.md===today?"💝 Dzisiaj: ":"🔔 Jutro: ")+x.title).join(" · ");}
+    async function cloudRefresh(){if(!cloudToken())return;try{const auth=checkedCloud(await cloudRequest("device_auth"));if(auth.role!=="device")throw Error("FORBIDDEN");cloudEnabled=auth.productionEnabled===true;cloudUi();if(cloudEnabled){await cloudListInternal();await refreshPrivateCalendar();}else cloudStatus("Połączenie działa. Produkcja wyłączona.");}catch(e){cloudEnabled=false;cloudStatus(cloudError(e));}finally{cloudUi();}}
+    $("cloudConnect").onclick=async()=>{if(cloudBusy)return;const token=$("cloudToken").value.trim();$("cloudToken").value="";if(!/^[0-9a-f]{64}$/.test(token)){cloudStatus("Wpisz poprawny prywatny klucz (64 znaki).");return;}cloudBusy=true;cloudUi();try{const r=checkedCloud(await cloudRequest("device_auth",{},token));if(r.role!=="device")throw Error("FORBIDDEN");localStorage.setItem(CLOUD_TOKEN_KEY,token);setCloudMeta({ready:false});cloudEnabled=r.productionEnabled===true;cloudStatus(cloudEnabled?"Telefon połączony. Wybierz pierwszy zapis lub odzyskanie.":"Telefon połączony; produkcja wyłączona.");if(cloudEnabled){await cloudListInternal();await refreshPrivateCalendar();privateAsset(FLAPPY_HEAD_IMG).then(url=>{headImage.src=url;}).catch(()=>{});applyTheme();if(currentDisplayedItem?.type==="photo")renderItem(currentDisplayedItem,false);}}catch(e){cloudStatus(cloudError(e));}finally{cloudBusy=false;cloudUi();}};
+    $("cloudSave").onclick=()=>{if(!cloudMeta().ready&&!confirm("Czy to właściwy telefon z postępami Oli? Kopia nie zastąpi starszych zapisów."))return;cloudSaveNow("manual");};
+    $("cloudList").onclick=async()=>{if(cloudBusy)return;cloudBusy=true;cloudUi();try{await cloudRefresh();}finally{cloudBusy=false;cloudUi();}};
+    $("cloudRestore").onclick=async()=>{if(cloudBusy||!cloudEnabled||isDrawing||flappyBusy())return;const id=$("cloudSelect").value;if(!id)return;cloudBusy=true;cloudUi();try{const r=checkedCloud(await cloudRequest("backup_restore",{id}));if(!validBackup(r.backup))throw Error("INVALID_BACKUP");restoreBackup(r.backup,()=>{try{setCloudMeta({...cloudMeta(),ready:true,lastAt:Date.parse(cloudRows.find(x=>x.id===id)?.createdAt)||Date.now(),lastDay:getTodayKey()});}catch(_){} });}catch(e){cloudStatus(cloudError(e));}finally{cloudBusy=false;cloudUi();}};
+    $("cloudDisconnect").onclick=async()=>{if(cloudBusy||pushBusy||!confirm("Rozłączyć telefon? Kopie na Dysku pozostaną."))return;cloudBusy=true;cloudUi();try{if(cloudEnabled)checkedCloud(await cloudRequest("push_unregister"));else if(localStorage.getItem("patyczki_push_optin_v1"))throw Error("PHONE_NOT_CONNECTED");localStorage.removeItem("patyczki_push_optin_v1");}catch(e){cloudStatus("Nie udało się wyłączyć powiadomień. Spróbuj ponownie po połączeniu.");cloudBusy=false;cloudUi();return;}localStorage.removeItem(CLOUD_TOKEN_KEY);localStorage.removeItem(CLOUD_META_KEY);clearPrivateAssets();location.reload();};
+    const DIAMOND_REWARDS=["Randka marzeń","Królewski weekend","Dzień księżniczki","Tajemnicza niespodzianka","Domowe SPA Premium","Dzień przygody"];
+    const diamondDay=day=>Date.parse(day+"T00:00:00Z")/86400000;
+    function diamondRoll(min,max){const a=new Uint32Array(1);crypto.getRandomValues(a);return min+(a[0]%(max-min+1));}
+    function diamondState(){let d=gameStats.diamondV1;if(!d||!Number.isFinite(d.next)||!Array.isArray(d.used)){const day=diamondDay(getTodayKey());d={next:day+diamondRoll(1,90),used:[],last:null};gameStats.diamondV1=d;localStorage.setItem(GAME_STATS_KEY,JSON.stringify(gameStats));}return d;}
+    function pickDiamond(){const d=diamondState(),today=diamondDay(getTodayKey());const prior=wallet.filter(c=>c.source==="diamond"&&Number.isFinite(diamondDay(c.date))).sort((a,b)=>b.date.localeCompare(a.date));if(prior.length&&today-diamondDay(prior[0].date)<90)return null;if(today<d.next)return null;let used=d.used.filter(x=>Number.isInteger(x)&&x>=0&&x<DIAMOND_REWARDS.length);if(used.length>=DIAMOND_REWARDS.length)used=[];const pool=DIAMOND_REWARDS.map((_,i)=>i).filter(i=>!used.includes(i));const id=pool[diamondRoll(0,pool.length-1)];return {type:"golden",value:"💎 "+DIAMOND_REWARDS[id],diamond:true,diamondId:id};}
+    function commitDiamond(item,date){const d=diamondState();if(d.used.length>=DIAMOND_REWARDS.length)d.used=[];d.used=[...new Set([...d.used,item.diamondId])];d.last=date;d.next=diamondDay(date)+diamondRoll(90,120);localStorage.setItem(GAME_STATS_KEY,JSON.stringify(gameStats));}
+
+    const PUSH_OPTIN="patyczki_push_optin_v1";
+    const PUSH_CONFIG={"apiKey":"AIzaSyAoEZCadvL-0tLd5d3IppKA20icG4CIY-Y","authDomain":"patyczki-339b4.firebaseapp.com","projectId":"patyczki-339b4","storageBucket":"patyczki-339b4.firebasestorage.app","messagingSenderId":"409470780500","appId":"1:409470780500:web:308f0b436b98c1582159c1"}, PUSH_VAPID="BLFXaWn2MkRoI0fdoUt5EPEMJyUl9KwyeG49zmsgDW9TeNn_jugD5ySmNOVmGXX1Mt3gQzVEJelO4mCsRWE50nU";
+    let pushBusy=false,pushSdk=null,pushMessaging=null,pushListener=false;
+    function pushText(s){$("pushStatus").textContent=s;}
+    async function pushSetup(){
+      if(!CLOUD_ALLOWED||!('serviceWorker' in navigator)||!('Notification' in window))throw Error("UNSUPPORTED");
+      if(!pushSdk){const [a,m]=await Promise.all([import("https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js"),import("https://www.gstatic.com/firebasejs/13.5.0/firebase-messaging.js")]);if(!await m.isSupported())throw Error("UNSUPPORTED");pushSdk=m;pushMessaging=m.getMessaging(a.initializeApp(PUSH_CONFIG));}
+      const reg=await navigator.serviceWorker.register("/Patyczki/firebase-messaging-sw.js",{scope:"/Patyczki/"});
+      if(!reg.active){await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error("SW_TIMEOUT")),15000))]);}
+      if(!pushListener){pushSdk.onMessage(pushMessaging,payload=>{if(localStorage.getItem(PUSH_OPTIN)!=="1")return;reg.showNotification(payload.notification?.title||"Patyczki 💝",{body:payload.notification?.body||"Zajrzyj do aplikacji",icon:"/Patyczki/ikona.jpeg"}).catch(()=>{});});pushListener=true;}
+      return reg;
+    }
+    async function pushRegisterRC2(){const reg=await pushSetup();const fcmToken=await pushSdk.getToken(pushMessaging,{vapidKey:PUSH_VAPID,serviceWorkerRegistration:reg});if(!fcmToken)throw Error("NO_TOKEN");return checkedCloud(await cloudRequest("push_register",{fcmToken}));}
+    $("pushEnable").onclick=async()=>{if(pushBusy||cloudBusy)return;if(!cloudEnabled||!cloudToken()){pushText("Najpierw połącz telefon.");return;}if(!CLOUD_ALLOWED||!('Notification' in window)||!('serviceWorker' in navigator)){pushText("Otwórz Patyczki z ekranu początkowego iPhone’a.");return;}pushBusy=true;try{const permission=await Notification.requestPermission();if(permission!=="granted"){pushText("Nie udzielono zgody na powiadomienia.");return;}const r=await pushRegisterRC2();localStorage.setItem(PUSH_OPTIN,"1");pushText(r.enabled?"✓ Powiadomienia aktywne":"✓ Telefon zarejestrowany. Wysyłka jeszcze wyłączona.");}catch(_){pushText("Nie udało się włączyć powiadomień. Sprawdź połączenie i ustawienia iOS.");}finally{pushBusy=false;}};
+    $("pushDisable").onclick=async()=>{if(pushBusy||cloudBusy)return;pushBusy=true;try{if(!cloudEnabled||!cloudToken())throw Error("PHONE_NOT_CONNECTED");checkedCloud(await cloudRequest("push_unregister"));localStorage.removeItem(PUSH_OPTIN);pushText("Powiadomienia wyłączone na serwerze.");if(pushSdk&&pushMessaging)try{await pushSdk.deleteToken(pushMessaging);}catch(_){} }catch(_){pushText("Nie udało się wyłączyć na serwerze. Spróbuj ponownie online lub wyłącz zgodę w ustawieniach iOS.");}finally{pushBusy=false;}};
+    async function refreshPushRC2(){if(pushBusy||!cloudEnabled||!cloudToken()||localStorage.getItem(PUSH_OPTIN)!=="1")return;pushBusy=true;try{if(!('Notification' in window)||Notification.permission!=="granted"){checkedCloud(await cloudRequest("push_unregister"));localStorage.removeItem(PUSH_OPTIN);pushText("Zgoda na powiadomienia cofnięta.");return;}const r=await pushRegisterRC2();pushText(r.enabled?"✓ Powiadomienia aktywne":"✓ Telefon zarejestrowany. Wysyłka jeszcze wyłączona.");}catch(_){pushText("Nie udało się odświeżyć powiadomień.");}finally{pushBusy=false;}}
+
+    cloudUi();cloudRefresh().then(refreshPushRC2);window.addEventListener("online",()=>{cloudRefresh().then(()=>{cloudAutoTick();refreshPushRC2();});});
+
+    evaluateAchievements();applyTheme();evaluateAchievements();refreshExtraHud(); renderDailyChallenges();
 
 
     // Inicjalizacja stanu startowego
@@ -3939,6 +4164,9 @@
     document.addEventListener("visibilitychange",()=>{if(document.hidden)saveLocalBackup();else backupTick();});
     window.addEventListener("pagehide",()=>saveLocalBackup());
     window.addEventListener("pageshow",backupTick);
+    let secretTaps=0,secretLast=0;
+    $('secretHeart').addEventListener('click',()=>{const now=Date.now();if(now-secretLast>2200)secretTaps=0;secretLast=now;if(++secretTaps<7)return;secretTaps=0;const d=$('secretDialog');if(!d.open){d.showModal();playSoftPop(650);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)spawnParticles(d,true);}});
+    $('secretClose').addEventListener('click',()=>$('secretDialog').close());
     achReady=true;
     checkForUpdate();
   </script>

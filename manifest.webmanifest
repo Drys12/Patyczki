@@ -1,0 +1,17 @@
+{
+  "id": "/Patyczki/",
+  "name": "Patyczki dla Oli 💝",
+  "short_name": "Patyczki",
+  "start_url": "/Patyczki/",
+  "scope": "/Patyczki/",
+  "display": "standalone",
+  "background_color": "#ffe4ee",
+  "theme_color": "#ffd6e5",
+  "icons": [
+    {
+      "src": "ikona.jpeg",
+      "sizes": "any",
+      "type": "image/jpeg"
+    }
+  ]
+}
