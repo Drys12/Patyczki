@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="robots" content="noindex, nofollow, noimageindex">
-  <meta name="patyczki-version" content="3.1.0">
+  <meta name="patyczki-version" content="3.1.1">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com; manifest-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -1371,6 +1371,13 @@
   <aside class="update-notice" id="updateNotice" hidden>
     <span id="updateNoticeText" role="status"></span><button class="small-action" id="homeUpdateBtn" type="button">Aktualizuj</button>
   </aside>
+
+  <dialog class="advent-welcome" id="updateProgressDialog" aria-labelledby="updateProgressTitle">
+    <div class="gift" aria-hidden="true">💝</div>
+    <h2 id="updateProgressTitle">Aktualizuję Patyczki</h2>
+    <p id="updateProgressText" role="status" aria-live="polite">Zabezpieczam Twoje postępy…</p>
+    <button class="small-action" id="updateProgressClose" type="button" hidden>Zamknij</button>
+  </dialog>
 
   <dialog class="advent-welcome" id="adventWelcome" aria-labelledby="adventWelcomeTitle" aria-describedby="adventWelcomeText">
     <div class="gift" aria-hidden="true">🎁</div>
@@ -3819,7 +3826,7 @@
       if(copies.some(x=>x.id===old))sel.value=old;
       sel.disabled=!copies.length;$("restoreLocalBtn").disabled=!copies.length;
     }
-    function backupTick(){if(isDrawing||flappyBusy())return;saveLocalBackup();refreshBackupUI(); cloudAutoTick();}
+    function backupTick(){if(updateInProgress||isDrawing||flappyBusy())return;saveLocalBackup();refreshBackupUI(); cloudAutoTick();}
     function restoreBackup(b,onSuccess){
       if(!validBackup(b))throw Error("Nieprawidłowa kopia");
       if(!confirm("Zastąpić obecne postępy danymi z wybranej kopii zapasowej?"))return;
@@ -3840,7 +3847,7 @@
     // zwiększ numer w meta patyczki-version na początku pliku (np. 2.4.0).
     const APP_VERSION = document.querySelector('meta[name="patyczki-version"]').content;
     const UPDATE_INTERVAL = 5 * 60 * 1000;
-    let availableVersion = null, checkingUpdate = false, lastUpdateCheck = 0;
+    let availableVersion = null, checkingUpdate = false, lastUpdateCheck = 0, updateInProgress = false;
     $("appVersionLabel").textContent = "v" + APP_VERSION;
     const ADVENT_WELCOME_KEY = "patyczki_advent_welcome_2026_12_01";
     const ADVENT_WELCOME_TEXT = "Jest to pierwsze okienko kalendarza na 24, jednak zostanie ono z Tobą na całe życie 💝 dobrej zabawy!";
@@ -3892,7 +3899,7 @@
       if(version) $("updateNoticeText").textContent = `✨ Dostępna nowa wersja v${version}!`;
     }
     async function checkForUpdate(manual = false) {
-      if (flappyBusy() || checkingUpdate || (!manual && Date.now()-lastUpdateCheck < UPDATE_INTERVAL)) return;
+      if (updateInProgress || flappyBusy() || checkingUpdate || (!manual && Date.now()-lastUpdateCheck < UPDATE_INTERVAL)) return;
       if (!CLOUD_ALLOWED) {
         $("updateStatus").textContent = "Sprawdzanie aktualizacji działa po opublikowaniu aplikacji w internecie.";
         return;
@@ -3919,18 +3926,78 @@
         clearTimeout(timeout); checkingUpdate=false; $("checkUpdateBtn").disabled=false;
       }
     }
-    async function installUpdate() {
-      if(!availableVersion) return;
-      if(isDrawing) { alert("Poczekaj na zakończenie losowania 💕"); return; }
-      const warning=(!backupMeta().lastExport||backupIsDue())?"\n\nNie masz świeżej, potwierdzonej kopii poza aplikacją. Zalecamy najpierw eksport w ustawieniach. Anuluj, aby wrócić i go wykonać.":"";
-      if(!confirm("Wczytać nową wersję? Rozpoczęta minigra może zostać przerwana."+warning)) return;
-      if(!saveLocalBackup("pre-update")){alert("Nie udało się wykonać lokalnej kopii. Najpierw zabezpiecz postępy ręcznie.");return;}
-      if(cloudToken()){
-        const saved=await cloudSaveNow("pre-update",true);
-        if(!saved||!sameBackup(cloudVerifiedSnapshot,JSON.parse(backupJSON()))){alert("Nie potwierdzono kopii w chmurze. Aktualizacja zatrzymana. Wykonaj ręczny eksport lub spróbuj ponownie.");return;}
+    // Aktualizacja 3.1.1: jedno kliknięcie, lokalny checkpoint i zweryfikowana kopia na Dysku.
+    function updateDelay(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
+    async function updateCloudCheckpoint(ops){
+      // Zachowaj serwerowy limit zapisów; ponawiaj tylko błędy przejściowe.
+      for(let attempt=0;attempt<3;attempt++){
+        try{
+          ops.status("Zapisuję kopię na Dysku Google i sprawdzam jej zawartość…");
+          await ops.save();
+          if(!ops.matches())throw Error("UPDATE_DATA_CHANGED");
+          return;
+        }catch(e){
+          const retryable=["RATE_LIMIT","BUSY","UPDATE_DATA_CHANGED"].includes(e?.message);
+          if(!retryable||attempt===2)throw e;
+          const seconds=e.message==="RATE_LIMIT"?Math.max(1,Math.min(35,Math.ceil(Number(e.retryAfterSeconds)||30)+1)):e.message==="BUSY"?3:1;
+          ops.status("Ponowię zapis automatycznie za "+seconds+" s. Nie musisz nic klikać. 💗");
+          await ops.wait(seconds*1000);
+        }
       }
-      location.replace(freshAppUrl().href);
     }
+    async function installUpdate(){
+      if(!availableVersion||updateInProgress)return;
+      if(isDrawing||flappyBusy()||gamesModal.classList.contains("open")){alert("Najpierw zakończ losowanie lub zamknij minigrę. 💕");return;}
+      const token=cloudToken();
+      if(!token&&!confirm("Telefon nie jest połączony z chmurą. Aktualizować z kopią lokalną, bez kopii na Dysku Google?"))return;
+      updateInProgress=true;
+      const dialog=$("updateProgressDialog"),msg=$("updateProgressText"),close=$("updateProgressClose");
+      const buttons=[$("homeUpdateBtn"),$("installUpdateBtn")];
+      buttons.forEach(el=>el.disabled=true);
+      let ownsCloud=false,navigating=false;
+      const status=text=>{msg.textContent=text;$("updateStatus").textContent=text;};
+      try{
+        close.hidden=true;status("Zabezpieczam Twoje postępy…");dialog.showModal();
+        if(!saveLocalBackup("pre-update"))throw Error("UPDATE_LOCAL_FAILED");
+        if(token){
+          // Pozwól dokończyć rozpoczęty zapis, zamiast wymagać ponownego kliknięcia.
+          if(cloudBusy)status("Kończę rozpoczęty zapis kopii…");
+          for(let i=0;cloudBusy&&i<70;i++)await updateDelay(1000);
+          if(cloudBusy)throw Error("BUSY");
+          if(cloudToken()!==token)throw Error("PHONE_NOT_CONNECTED");
+          cloudBusy=true;ownsCloud=true;cloudUi();
+          if(!cloudEnabled){
+            const auth=checkedCloud(await cloudRequest("device_auth",{},token));
+            if(auth.role!=="device"||auth.productionEnabled!==true)throw Error("PRODUCTION_DISABLED");
+            cloudEnabled=true;
+          }
+          await updateCloudCheckpoint({
+            status,
+            wait:updateDelay,
+            save:async()=>{if(cloudToken()!==token)throw Error("PHONE_NOT_CONNECTED");await cloudSaveInternal("pre-update");},
+            matches:()=>cloudToken()===token&&sameBackup(cloudVerifiedSnapshot,JSON.parse(backupJSON()))
+          });
+          if(cloudToken()!==token||!sameBackup(cloudVerifiedSnapshot,JSON.parse(backupJSON())))throw Error("UPDATE_DATA_CHANGED");
+          cloudStatus("✓ Kopia przed aktualizacją zapisana i zweryfikowana");
+        }
+        // Drugi lokalny checkpoint tylko wtedy, gdy stan zmienił się podczas zapisu.
+        const current=JSON.parse(backupJSON());
+        const latest=localBackups().filter(x=>x.reason==="pre-update").sort((x,y)=>y.at-x.at)[0];
+        if(!latest||!sameBackup(latest.backup,current)){if(!saveLocalBackup("pre-update"))throw Error("UPDATE_LOCAL_FAILED");}
+        status(token?"Kopia na Dysku zweryfikowana. Wczytuję aktualizację…":"Kopia lokalna gotowa. Wczytuję aktualizację…");
+        // Nie przeładowuj strony po błędzie kopii.
+        location.replace(freshAppUrl().href);navigating=true;
+      }catch(e){
+        const detail=e?.message==="UPDATE_LOCAL_FAILED"?"Nie udało się zapisać kopii lokalnej.":e?.message==="UPDATE_DATA_CHANGED"?"Postępy zmieniły się podczas zapisu.":cloudError(e);
+        status(detail+" Aktualizacja zatrzymana. Twoje postępy pozostają na telefonie. Spróbuj ponownie.");
+        close.hidden=false;
+      }finally{
+        if(ownsCloud){cloudBusy=false;cloudUi();}
+        if(!navigating){updateInProgress=false;buttons.forEach(el=>el.disabled=false);}
+      }
+    }
+    $("updateProgressDialog").addEventListener("cancel",e=>{if(updateInProgress)e.preventDefault();});
+    $("updateProgressClose").addEventListener("click",()=>{if(!updateInProgress)$("updateProgressDialog").close();});
     $("checkUpdateBtn").addEventListener("click",()=>checkForUpdate(true));
     $("installUpdateBtn").addEventListener("click",installUpdate);
     $("homeUpdateBtn").addEventListener("click",installUpdate);
@@ -4302,14 +4369,14 @@
     async function cloudSaveInternal(reason){
       const b=JSON.parse(backupJSON());if(!validBackup(b))throw Error("INVALID_BACKUP");
       const r=await cloudRequest("backup_save",{backup:b,reason});
-      if(!r.ok)throw Error(r.error);if(!r.verified||!r.id)throw Error("REQUEST_FAILED");
+      if(!r.ok){const err=Error(r.error||"REQUEST_FAILED");err.retryAfterSeconds=r.retryAfterSeconds;throw err;}if(!r.verified||!r.id)throw Error("REQUEST_FAILED");
       const read=checkedCloud(await cloudRequest("backup_restore",{id:r.id}));
       if(!sameBackup(b,read.backup))throw Error("REQUEST_FAILED");
       setCloudMeta({...cloudMeta(),ready:true,lastAt:Date.parse(r.createdAt)||Date.now(),lastDay:getTodayKey()});cloudVerifiedSnapshot=b;
       return r;
     }
     async function cloudSaveNow(reason="manual",quiet=false){if(cloudBusy||!cloudToken()||!cloudEnabled||isDrawing||flappyBusy()||gamesModal.classList.contains("open"))return false;cloudBusy=true;cloudUi();try{if(!quiet)cloudStatus("Zapisuję i sprawdzam kopię…");await cloudSaveInternal(reason);cloudStatus("✓ Kopia zapisana i zweryfikowana");try{await cloudListInternal();}catch(_){}return true;}catch(e){cloudStatus(cloudError(e));return false;}finally{cloudBusy=false;cloudUi();}}
-    async function cloudAutoTick(){if(!cloudToken()||!cloudEnabled||!cloudMeta().ready||cloudMeta().lastDay===getTodayKey()||cloudBusy||document.hidden||gamesModal.classList.contains("open")||isDrawing||Date.now()-cloudAutoAt<300000)return;cloudAutoAt=Date.now();await cloudSaveNow("daily",true);}
+    async function cloudAutoTick(){if(updateInProgress||!cloudToken()||!cloudEnabled||!cloudMeta().ready||cloudMeta().lastDay===getTodayKey()||cloudBusy||document.hidden||gamesModal.classList.contains("open")||isDrawing||Date.now()-cloudAutoAt<300000)return;cloudAutoAt=Date.now();await cloudSaveNow("daily",true);}
     async function refreshPrivateCalendar(){try{const r=checkedCloud(await cloudRequest("calendar_get"));familyEvents=Array.isArray(r.events)?r.events:[];refreshFamilyBanner();}catch(_){familyEvents=[];refreshFamilyBanner();}}
     function refreshFamilyBanner(){const el=$("familyBanner");if(!el)return;const d=new Date(),tomorrow=new Date(d);tomorrow.setDate(d.getDate()+1);const fmt=x=>String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");const today=fmt(d),next=fmt(tomorrow);const matches=familyEvents.filter(x=>x&&typeof x.title==="string"&&(x.md===today||(d.getHours()>=18&&x.md===next)));el.hidden=!matches.length;el.textContent=matches.map(x=>(x.md===today?"💝 Dzisiaj: ":"🔔 Jutro: ")+x.title).join(" · ");}
     async function cloudRefresh(){if(!cloudToken())return;try{const auth=checkedCloud(await cloudRequest("device_auth"));if(auth.role!=="device")throw Error("FORBIDDEN");cloudEnabled=auth.productionEnabled===true;cloudUi();if(cloudEnabled){await cloudListInternal();await refreshPrivateCalendar();}else cloudStatus("Połączenie działa. Produkcja wyłączona.");}catch(e){cloudEnabled=false;cloudStatus(cloudError(e));}finally{cloudUi();}}
@@ -4418,7 +4485,7 @@
       function clearArm(){armedUntil=0;clearTimeout(timer);toast.hidden=true;}
       function pushGuard(){nav.pushState({[key]:'guard'},'',location.href);}
       function activePanel(){return [...document.querySelectorAll('dialog[open]')].pop()||(lightbox.classList.contains('open')?lightbox:null)||[...allModals].reverse().find(m=>m.classList.contains('open'))||null;}
-      function closePanel(panel){if(panel.tagName==='DIALOG')panel.close();else if(panel===gamesModal)closeGamesModal();else panel.classList.remove('open');}
+      function closePanel(panel){if(panel.id==='updateProgressDialog'&&updateInProgress)return;if(panel.tagName==='DIALOG')panel.close();else if(panel===gamesModal)closeGamesModal();else panel.classList.remove('open');}
       let installed=nav.state?.[key]==='guard';
       function activate(){if(installed&&nav.state?.[key]==='guard')return;try{nav.replaceState({...nav.state,[key]:'base'},'',location.href);pushGuard();installed=true;}catch(_){}}
       document.addEventListener('click',activate,{capture:true});
