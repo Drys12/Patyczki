@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="robots" content="noindex, nofollow, noimageindex">
-  <meta name="patyczki-version" content="3.1.7">
+  <meta name="patyczki-version" content="3.1.8">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com; manifest-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -1332,7 +1332,7 @@
     .ng-tube span{height:25%;display:block;border-radius:5px;flex-shrink:0;text-align:center;color:#fff;text-shadow:0 1px 3px #000b;font-size:13px;line-height:23px;font-weight:900}
     .ng-rush{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,1fr);gap:3px;width:min(100%,360px);aspect-ratio:1;border:3px solid #cfacc1;background:#f5e1ec;padding:4px;box-sizing:border-box;border-radius:13px;position:relative}
     .ng-rush button{touch-action:none;user-select:none;-webkit-user-select:none;min-height:0;min-width:0;padding:0;z-index:1;font-size:15px;box-shadow:0 1px 4px #0002}
-    .ng-rush button[data-rush-car="0"]{position:relative;display:grid;place-items:center;overflow:hidden;padding:0;line-height:1;font-size:clamp(24px,8vw,40px);background:transparent!important;box-shadow:none;border:1px dashed #d59ab9}
+    .ng-rush button[data-rush-car="0"]{position:relative;display:grid;place-items:center;overflow:hidden;padding:0;line-height:1;font-size:clamp(24px,8vw,40px);background:#fff!important;box-shadow:none;border:1px solid #e8b3c9}
     .ng-rush .rush-head{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none;transform:scale(1.12)}
     .ng-rush .rush-head[hidden]{display:none}
     .ng-rush-exit{grid-area:3/6/4/7;display:grid;place-items:center;color:#a23366;font-weight:bold;font-size:20px;pointer-events:none}
@@ -4447,7 +4447,7 @@
         rushView=view;
         cars.forEach(([axis,len],i)=>{
           const b=ngBtn(i===0?"🐻":String(i),()=>{const current=ngState("unblock");if(!current||current.done)return;ngRushSelected=i;ngRushPaint();});
-          b.dataset.rushCar=String(i);b.style.background=i===0?"transparent":NG_COLORS[(i-1)%NG_COLORS.length];b.style.color=i===0?"#702b4b":"white";
+          b.dataset.rushCar=String(i);b.style.background=i===0?"#fff":NG_COLORS[(i-1)%NG_COLORS.length];b.style.color=i===0?"#702b4b":"white";
           b.setAttribute("aria-label",i===0?"Mężuś":"Klocek "+i);
           if(i===0){
             const fallback=document.createElement("span");fallback.textContent="🐻";fallback.setAttribute("aria-hidden","true");
