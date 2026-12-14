@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="robots" content="noindex, nofollow, noimageindex">
-  <meta name="patyczki-version" content="3.0.1">
+  <meta name="patyczki-version" content="3.0.2">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com; manifest-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -1291,6 +1291,15 @@
     .secret-heart{appearance:none;border:0;background:transparent;padding:0 2px;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;vertical-align:baseline;line-height:1.2}
     .secret-pulse{animation:secretPulse .9s ease-in-out 4 alternate}@keyframes secretPulse{from{transform:scale(.88)}to{transform:scale(1.12)}}
     @media(prefers-reduced-motion:reduce){.secret-pulse{animation:none}}
+    /* 3.0.2 – przycisk wsparcia, niezależny od dziennego limitu. */
+    .emergency-row{width:100%;display:flex;justify-content:flex-start;padding:0 6px;box-sizing:border-box}
+    .emergency-bunny{display:inline-flex;align-items:center;gap:7px;min-height:48px;padding:4px 11px 4px 6px;border:1px solid #f5a1bc;border-radius:22px;background:#fff0f5;color:#8e2853;box-shadow:0 3px 12px #a23d6320;font-size:12px;font-weight:800;cursor:pointer;line-height:1.15;text-align:left}
+    .emergency-bunny svg{width:34px;height:40px;flex-shrink:0}
+    .emergency-dialog input{box-sizing:border-box;width:100%;min-height:48px;margin:6px 0 10px;padding:8px 12px;background:#fff;border:1px solid #e8a4ba;border-radius:14px;color:#742848;font-size:22px;letter-spacing:7px;text-align:center}
+    .emergency-dialog .emergency-help{font-size:13px;font-weight:600;line-height:1.5;margin:6px 0 12px}
+    .emergency-dialog .emergency-status{display:block;color:#a52e40;min-height:1.4em;font-size:13px;margin:4px 0 8px}
+    .emergency-dialog .small-action+.small-action{margin-top:8px}
+    .emergency-bunny:focus-visible,.emergency-dialog input:focus-visible{outline:3px solid #d93779;outline-offset:3px}
   </style>
 </head>
 <body>
@@ -1337,7 +1346,33 @@
     <p>Twój mąż jest w Tobie bezgranicznie zakochany! 💝</p>
     <button class="small-action" id="secretClose" type="button">Buziak dla męża ❤️</button>
   </dialog>
+  <dialog class="advent-welcome emergency-dialog" id="emergencyDialog" aria-labelledby="emergencyTitle">
+    <div class="gift" aria-hidden="true">🐰💕</div>
+    <h2 id="emergencyTitle">Patyczek awaryjny</h2>
+    <p>Olusiu, kiedy jest Ci ciężko, pamiętaj, że zawsze masz mnie. ❤️</p>
+    <p class="emergency-help">Jeśli potrzebujesz mnie teraz, możesz do mnie zadzwonić. Dodatkowy patyczek czeka na kod od mężusia.</p>
+    <label for="emergencyPin">Kod mężusia (4 cyfry)</label>
+    <input id="emergencyPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" aria-describedby="emergencyStatus">
+    <small id="emergencyStatus" class="emergency-status" role="status" aria-live="polite"></small>
+    <button class="small-action" id="emergencyDraw" type="button">Potrzebuję patyczka ❤️</button>
+    <button class="small-action secondary" id="emergencyClose" type="button">Zamknij</button>
+  </dialog>
   <main id="mainArea">
+    <div class="emergency-row">
+      <button id="emergencyBtn" class="emergency-bunny" type="button" aria-label="Patyczek awaryjny – wsparcie od męża">
+        <svg viewBox="0 0 44 52" aria-hidden="true">
+          <g stroke="#c85a8e" stroke-width="1.7" fill="#ffb5d3">
+            <ellipse cx="14" cy="12" rx="6" ry="11" transform="rotate(-13 14 12)"/>
+            <ellipse cx="29" cy="12" rx="6" ry="11" transform="rotate(13 29 12)"/>
+            <ellipse cx="22" cy="32" rx="19" ry="17"/>
+          </g>
+          <g fill="#e972a4"><ellipse cx="14" cy="12" rx="2.7" ry="7"/><ellipse cx="29" cy="12" rx="2.7" ry="7"/><ellipse cx="11" cy="37" rx="4" ry="2.4"/><ellipse cx="33" cy="37" rx="4" ry="2.4"/></g>
+          <g fill="#69314a"><circle cx="15" cy="30" r="2"/><circle cx="29" cy="30" r="2"/></g>
+          <path d="M19 35Q22 32 25 35L22 38Z" fill="#b53f72"/><path d="M22 38q-3 5-6 2m6-2q3 5 6 2" fill="none" stroke="#69314a" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M33 16c-4-5-8 0 0 6 8-6 4-11 0-6" fill="#f064a1" stroke="#c85a8e" stroke-width=".7"/>
+        </svg><span>Patyczek<br>awaryjny</span>
+      </button>
+    </div>
     <div class="stage" id="stage">
       <div class="jar-glow" id="jarGlow"></div>
       <div class="jar-home" id="jarHome">
@@ -4183,6 +4218,52 @@
     let secretTaps=0,secretLast=0;
     $('secretHeart').addEventListener('click',()=>{const now=Date.now();if(now-secretLast>2200)secretTaps=0;secretLast=now;if(++secretTaps<7)return;secretTaps=0;const d=$('secretDialog');if(!d.open){d.showModal();playSoftPop(650);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)spawnParticles(d,true);}});
     $('secretClose').addEventListener('click',()=>$('secretDialog').close());
+
+    // 3.0.2 – lokalna blokada PIN, nie mechanizm uwierzytelniania serwera.
+    const EMERGENCY_PIN_DIGEST="ec40aebffd31ec4eeaec7b7dd5178c1b15c61b50141b18e930b81353fb5a5ea1";
+    const EMERGENCY_TEXT_INDICES=[0,3,6,11,21,24,44,55,68,82,98,158,178,213];
+    async function verifyEmergencyPin(pin){
+      if(!/^\d{4}$/.test(pin)||!globalThis.crypto?.subtle)return false;
+      const bytes=new TextEncoder().encode("patyczki-rabbit-v1:"+pin);
+      const digest=await globalThis.crypto.subtle.digest("SHA-256",bytes);
+      return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("")===EMERGENCY_PIN_DIGEST;
+    }
+    function chooseEmergencyItem(lastValue){
+      const pool=EMERGENCY_TEXT_INDICES.map(i=>PATYCZKI[i]).filter(x=>typeof x==="string"&&x!==lastValue);
+      return {type:"text",value:pool[Math.floor(Math.random()*pool.length)]||PATYCZKI[0]};
+    }
+    let emergencyBusy=false,emergencyEpoch=0;
+    const emergencyDialog=$("emergencyDialog"),emergencyPin=$("emergencyPin"),emergencyStatus=$("emergencyStatus"),emergencyDraw=$("emergencyDraw");
+    $("emergencyBtn").addEventListener("click",()=>{
+      if(isDrawing||emergencyDialog.open||emergencyBusy)return;
+      emergencyPin.value="";emergencyStatus.textContent="";
+      emergencyDialog.showModal();
+    });
+    $("emergencyClose").addEventListener("click",()=>emergencyDialog.close());
+    emergencyDialog.addEventListener("close",()=>{emergencyEpoch++;emergencyPin.value="";emergencyStatus.textContent="";});
+    emergencyPin.addEventListener("input",()=>{emergencyPin.value=emergencyPin.value.replace(/\D/g,"").slice(0,4);emergencyStatus.textContent="";});
+    async function emergencyUnlock(){
+      if(emergencyBusy||isDrawing||!emergencyDialog.open)return;
+      const pin=emergencyPin.value;
+      if(!/^\d{4}$/.test(pin)){emergencyStatus.textContent="Wpisz cztery cyfry.";return;}
+      const epoch=emergencyEpoch;emergencyBusy=true;emergencyDraw.disabled=true;
+      try{
+        const ok=await verifyEmergencyPin(pin);
+        if(!emergencyDialog.open||epoch!==emergencyEpoch)return;
+        emergencyPin.value="";
+        if(!ok){emergencyStatus.textContent="Kod się nie zgadza. Spróbuj ponownie. ❤️";return;}
+        if(isDrawing)return;
+        const item=chooseEmergencyItem(history[0]?.value);
+        // Nie zmieniaj dziennego limitu, bonusów, puli ani złotych/diamentowych kuponów.
+        dailyState=loadDailyState();dailyState.lastItem=item;
+        try{localStorage.setItem(STORAGE_DAILY_KEY,JSON.stringify(dailyState));recordDraw(item);}catch(_){/* Wsparcie ma być dostępne również przy błędzie zapisu. */}
+        emergencyDialog.close();hideAllResults();renderItem(item,true);
+        playRevealChime(false);spawnParticles(stickWrapper,false);updateUI();
+      }catch(_){if(emergencyDialog.open)emergencyStatus.textContent="Nie udało się sprawdzić kodu. Spróbuj ponownie. ❤️";}
+      finally{emergencyBusy=false;emergencyDraw.disabled=false;}
+    }
+    emergencyDraw.addEventListener("click",emergencyUnlock);
+    emergencyPin.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();emergencyUnlock();}});
     achReady=true;
     checkForUpdate();
   </script>
