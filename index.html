@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="robots" content="noindex, nofollow, noimageindex">
-  <meta name="patyczki-version" content="3.2.2">
+  <meta name="patyczki-version" content="3.2.3">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com; manifest-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -1456,7 +1456,7 @@
     <label for="emergencyPin">Kod mężusia (4 cyfry)</label>
     <input id="emergencyPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" aria-describedby="emergencyStatus">
     <small id="emergencyStatus" class="emergency-status" role="status" aria-live="polite"></small>
-    <button class="small-action" id="emergencyDraw" type="button">Potrzebuję patyczka ❤️</button>
+    <button class="small-action" id="emergencyDraw" type="button">Zatwierdź kod ❤️</button>
     <button class="small-action secondary" id="emergencyClose" type="button">Zamknij</button>
   </dialog>
   <main id="mainArea">
@@ -1527,6 +1527,7 @@
     <div class="controls-wrap">
       <button type="button" class="bk-open" id="bkOpen">🪙 Bubusiowe Kojny · <span id="bkHomeBalance">0</span> BK · Sklepik</button>
       <button class="draw-btn" id="drawBtn">Wyciągnij patyczek 💕</button>
+      <button type="button" class="bk-open" id="emergencyDrawReady" hidden style="display:none">❤️ Wyciągnij awaryjny patyczek (<span id="emergencyReadyCount">0</span>)</button>
       <button type="button" class="bk-open" id="bkDrawPaid" hidden style="display:none">💌 Wyciągnij kupiony patyczek (<span id="bkPaidCount">0</span>)</button>
       <div class="daily-hearts" id="dailyHearts" aria-hidden="true"></div>
       <div class="daily-hint" id="dailyHint">Dziś pozostało: 3 z 3 losowań 💕</div>
@@ -2845,8 +2846,8 @@
       const regularLeft = Math.max(0, LIMIT_DZIENNY - dailyState.count);
       const bonusLeft = dailyBonusRemaining();
       const challengeLeft = dailyChallengeRewardRemaining();
-      const paidLeft=bkPaidRemaining();
-      return { regularLeft, bonusLeft, challengeLeft, paidLeft, total: regularLeft + bonusLeft + challengeLeft + paidLeft };
+      const paidLeft=bkPaidRemaining(),emergencyLeft=emergencyRemaining();
+      return { regularLeft, bonusLeft, challengeLeft, paidLeft, emergencyLeft, total: regularLeft + bonusLeft + challengeLeft + paidLeft + emergencyLeft };
     }
 
     function updateUI() {
@@ -2858,8 +2859,9 @@
       soundToggle.textContent = soundEnabled ? "🔊" : "🔇";
       updateFavHeaderBadge();
 
-      const { regularLeft, bonusLeft, challengeLeft, paidLeft, total } = getTotalRemainingDraws();
+      const { regularLeft, bonusLeft, challengeLeft, paidLeft, emergencyLeft, total } = getTotalRemainingDraws();
       $("bkPaidCount").textContent=String(paidLeft);$("bkDrawPaid").hidden=paidLeft===0;$("bkDrawPaid").style.display=paidLeft>0?"block":"none";$("bkDrawPaid").disabled=isDrawing;
+      $("emergencyReadyCount").textContent=String(emergencyLeft);$("emergencyDrawReady").hidden=emergencyLeft===0;$("emergencyDrawReady").style.display=emergencyLeft>0?"block":"none";$("emergencyDrawReady").disabled=isDrawing;
       updateHomeDecor(regularLeft, bonusLeft, challengeLeft);
       renderDailyChallenges();
       document.getElementById("jarButton").disabled = total === 0;
@@ -2880,12 +2882,13 @@
         pullDock.classList.remove("hidden");
         mainArea.classList.remove("no-pull-pad");
 
-        if (bonusLeft > 0 || challengeLeft > 0 || paidLeft > 0) {
+        if (bonusLeft > 0 || challengeLeft > 0 || paidLeft > 0 || emergencyLeft > 0) {
           dailyHint.classList.add("bonus-ready");
           const parts = [`${regularLeft} z ${LIMIT_DZIENNY}`];
           if (bonusLeft > 0) parts.push(`${bonusLeft} ${bonusLeft === 1 ? "bonus" : "bonusy"} z gier 🎁`);
           if (challengeLeft > 0) parts.push(`${challengeLeft} bonus z wyzwań 🎯`);
           if (paidLeft > 0) parts.push(`${paidLeft} kupionych 💌`);
+          if(emergencyLeft>0)parts.push(`${emergencyLeft} awaryjnych ❤️`);
           dailyHint.textContent = `Dziś: ${parts.join(' + ')}`;
         } else {
           dailyHint.classList.remove("bonus-ready");
@@ -2933,22 +2936,24 @@
     function drawItem(preferPaid=false) {
       if (isDrawing) return;
 
-      const { regularLeft, bonusLeft, challengeLeft, paidLeft, total } = getTotalRemainingDraws();
+      const { regularLeft, bonusLeft, challengeLeft, paidLeft, emergencyLeft, total } = getTotalRemainingDraws();
       if (total <= 0) {
         updateUI();
         return;
       }
 
-      const usingPaidNow=paidLeft>0&&(preferPaid===true||regularLeft+bonusLeft+challengeLeft===0);
-      if(preferPaid===true&&!usingPaidNow)return;
-      const usingGameBonusNow = !usingPaidNow && regularLeft === 0 && bonusLeft > 0;
-      const usingChallengeBonusNow = !usingPaidNow && regularLeft === 0 && bonusLeft === 0 && challengeLeft > 0;
+      const usingEmergencyNow=emergencyLeft>0&&(preferPaid==="emergency"||(preferPaid!==true&&regularLeft+bonusLeft+challengeLeft+paidLeft===0));
+      const usingPaidNow=!usingEmergencyNow&&paidLeft>0&&(preferPaid===true||regularLeft+bonusLeft+challengeLeft===0);
+      if(preferPaid===true&&!usingPaidNow||preferPaid==="emergency"&&!usingEmergencyNow)return;
+      const extraDraw=usingPaidNow||usingEmergencyNow;
+      const usingGameBonusNow = !extraDraw && regularLeft === 0 && bonusLeft > 0;
+      const usingChallengeBonusNow = !extraDraw && regularLeft === 0 && bonusLeft === 0 && challengeLeft > 0;
       let paidItem=null;
-      if(usingPaidNow){try{paidItem=bkRedeemPaid();if(!paidItem)return;}catch(e){bkToast("Nie udało się zapisać losowania. Spróbuj ponownie.");return;}}
+      if(extraDraw){try{paidItem=usingEmergencyNow?emergencyRedeem():bkRedeemPaid();if(!paidItem)return;}catch(e){bkToast("Nie udało się zapisać losowania. Spróbuj ponownie.");return;}}
 
       isDrawing = true;
       drawBtn.disabled = true;
-      $("bkDrawPaid").disabled=true;
+      $("bkDrawPaid").disabled=true;$("emergencyDrawReady").disabled=true;
       drawBtn.classList.add("shaking");
       jarGlow.classList.add("pulse");
 
@@ -2963,9 +2968,9 @@
       void stickWrapper.offsetWidth;
       stickWrapper.classList.add("drawing");
 
-      const chosenItem = usingPaidNow?paidItem:pickNextItem();
+      const chosenItem = extraDraw?paidItem:pickNextItem();
 
-        if(usingPaidNow){
+        if(extraDraw){
           dailyState={date:getTodayKey(),count:dailyState.count,lastItem:chosenItem};
         } else if (usingGameBonusNow) {
           dailyBonusState.used++;
@@ -2991,8 +2996,8 @@
           };
         }
         localStorage.setItem(STORAGE_DAILY_KEY, JSON.stringify(dailyState));
-        if(usingPaidNow){bkDeliver();evaluateAchievements();}else recordDraw(chosenItem);
-        updateChallengeProgress({type:"draw", itemType: chosenItem.type});
+        if(extraDraw){bkDeliver();evaluateAchievements();}else recordDraw(chosenItem);
+        if(!usingEmergencyNow)updateChallengeProgress({type:"draw", itemType: chosenItem.type});
       setTimeout(() => {
         stickWrapper.classList.remove("drawing");
         renderItem(chosenItem, true);
@@ -4148,12 +4153,15 @@
       if(!bkAdd("redeem:"+id,{id,amount:0,date:getTodayKey(),label:"💌 Wyciągnięto kupiony patyczek",kind:"redeem",type:"text",value}))return null;
       return {type:"text",value,source:"bk"};
     }
+    function emergencyRemaining(){return Math.max(0,bkEntries().reduce((n,e)=>n+(e.kind==="emergencyGrant"?1:e.kind==="emergencyRedeem"?-1:0),0));}
+    function emergencyGrant(){const id="em-"+(globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2));return bkAdd("emgrant:"+id,{id,amount:0,date:getTodayKey(),label:"❤️ Odblokowano patyczek awaryjny",kind:"emergencyGrant"});}
+    function emergencyRedeem(){if(emergencyRemaining()<1)return null;const item=chooseEmergencyItem(history[0]?.value),id="em-"+(globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2));if(!bkAdd("emredeem:"+id,{id,amount:0,date:getTodayKey(),label:"❤️ Wyciągnięto patyczek awaryjny",kind:"emergencyRedeem",type:"text",value:item.value}))return null;return {...item,source:"emergency"};}
     function bkDeliver(){
       // A paid transaction carries its reward. Recovery is idempotent even if the app closed before archive persistence.
       let changed=false;
       for(const e of bkEntries()){
-        if(!["purchase","redeem"].includes(e.kind)||typeof e.id!=="string"||!e.id.startsWith("bk-")||!["text","golden"].includes(e.type)||typeof e.value!=="string")continue;
-        if(!history.some(h=>h.id===e.id)){history.unshift({id:e.id,date:e.date,type:e.type,value:e.value,source:"bk"});changed=true;}
+        if(!["purchase","redeem","emergencyRedeem"].includes(e.kind)||typeof e.id!=="string"||!(e.id.startsWith("bk-")||e.kind==="emergencyRedeem"&&e.id.startsWith("em-"))||!["text","golden"].includes(e.type)||typeof e.value!=="string")continue;
+        if(!history.some(h=>h.id===e.id)){history.unshift({id:e.id,date:e.date,type:e.type,value:e.value,source:e.kind==="emergencyRedeem"?"emergency":"bk"});changed=true;}
         if(e.type==="golden"&&!wallet.some(c=>c.id===e.id)){wallet.unshift({id:e.id,date:e.date,value:e.value,used:false,source:"bk"});changed=true;}
       }
       if(changed)persistArchives();
@@ -4191,6 +4199,7 @@
     function bkOpenShop(){if(isDrawing)return;evaluateAchievements();bkDeliver();bkFilter="all";$("bkShopStatus").textContent="Oszczędzaj kojny na przyjemności 💝";openExtra("bkShopModal",bkRenderShop);}
     $("bkOpen").addEventListener("click",bkOpenShop);
     $("bkDrawPaid").addEventListener("click",()=>drawItem(true));
+    $("emergencyDrawReady").addEventListener("click",()=>drawItem("emergency"));
     $("bkFromCoupons").addEventListener("click",()=>{$("couponsModal").classList.remove("open");bkOpenShop();});
     $("bkViewCoupons").addEventListener("click",()=>{$("bkShopModal").classList.remove("open");openExtra("couponsModal",renderCoupons);});
     for(const [id,key] of [["bkAll","all"],["bkSticks","sticks"],["bkCoupons","coupons"]])$(id).addEventListener("click",()=>{bkFilter=key;bkRenderShop();});
@@ -4801,12 +4810,8 @@
         emergencyPin.value="";
         if(!ok){emergencyStatus.textContent="Kod się nie zgadza. Spróbuj ponownie. ❤️";return;}
         if(isDrawing)return;
-        const item=chooseEmergencyItem(history[0]?.value);
-        // Nie zmieniaj dziennego limitu, bonusów, puli ani złotych/diamentowych kuponów.
-        dailyState=loadDailyState();dailyState.lastItem=item;
-        try{localStorage.setItem(STORAGE_DAILY_KEY,JSON.stringify(dailyState));recordDraw(item);}catch(_){/* Wsparcie ma być dostępne również przy błędzie zapisu. */}
-        emergencyDialog.close();hideAllResults();renderItem(item,true);
-        playRevealChime(false);spawnParticles(stickWrapper,false);updateUI();
+        if(!emergencyGrant())return;
+        emergencyDialog.close();showHome();bkToast("❤️ Patyczek awaryjny odblokowany! Wyciągnij go, kiedy chcesz.");
       }catch(_){if(emergencyDialog.open)emergencyStatus.textContent="Nie udało się sprawdzić kodu. Spróbuj ponownie. ❤️";}
       finally{emergencyBusy=false;emergencyDraw.disabled=false;}
     }
