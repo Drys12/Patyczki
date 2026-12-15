@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="robots" content="noindex, nofollow, noimageindex">
-  <meta name="patyczki-version" content="3.2.6">
+  <meta name="patyczki-version" content="3.3.0">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com; manifest-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -1337,6 +1337,7 @@
     .ng-rush button[data-rush-car="0"]{position:relative;display:grid;place-items:center;overflow:hidden;padding:0;line-height:1;font-size:clamp(24px,8vw,40px);background:#fff!important;box-shadow:none;border:1px solid #e8b3c9}
     .ng-rush .rush-head{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none;transform:scale(1.12)}
     .ng-rush .rush-head[hidden]{display:none}
+    .dz-hero{position:relative;overflow:hidden;text-align:center;border-radius:22px;padding:20px 14px;background:linear-gradient(155deg,#291b4c,#863c70 60%,#eb9c77);color:#fff;border:1px solid #e6a3bd;box-shadow:0 6px 20px #0002;margin-bottom:12px}.dz-hero h3{margin:4px 0;font-size:23px}.dz-volcano{font-size:64px;display:block;filter:drop-shadow(0 6px 8px #0004)}.dz-hero small{display:block;color:#ffdfec;line-height:1.5}.dz-quote{background:#ffffff1a;border:1px solid #ffffff44;border-radius:14px;padding:12px;margin:12px 0;line-height:1.5}.dz-section{margin:14px 0}.dz-section h3{margin:8px 0;font-size:17px}.dz-progress{height:6px;border-radius:8px;background:#e8cfdc;overflow:hidden;margin:6px 0}.dz-progress i{display:block;height:100%;background:#c96699;border-radius:8px}.dz-offer{background:#fff1cf;color:#785019;border:1px solid #e6c27a;border-radius:14px;padding:12px;margin:8px 0;font-weight:700;line-height:1.45}.dz-offer:empty{display:none}.dz-hero .small-action{background:#fff2d6;color:#743e41;border:0}.dz-world-open{background:linear-gradient(120deg,#f7e4ff,#ffe5cc);color:#783d70;border-color:#dfa8d3}.dz-secret{background:#e8e4ff;color:#4d397f;border:1px solid #c5b7f0;border-radius:14px;padding:12px;margin:10px 0}.dz-secret[hidden]{display:none}
     .bk-open{display:block;width:min(100%,360px);margin:8px auto;padding:10px 14px;border:1px solid #dcb771;border-radius:16px;background:#fff2cf;color:#815918;font:800 15px Nunito,sans-serif;cursor:pointer}
     .bk-balance{padding:18px;border:1px solid #e5c47c;border-radius:20px;text-align:center;background:#fff3d4;color:#79531b;margin-bottom:12px}
     .bk-balance strong{display:block;font-size:30px;margin:6px 0}
@@ -1527,6 +1528,7 @@
     </div>
 
     <div class="controls-wrap">
+      <button type="button" class="bk-open dz-world-open" id="dzOpen">🌋 Dziubdziusiowo · odwiedź wyspę</button>
       <button type="button" class="bk-open" id="bkOpen">🪙 Bubusiowe Kojny · <span id="bkHomeBalance">0</span> BK · Sklepik</button>
       <button class="draw-btn" id="drawBtn">Wyciągnij patyczek 💕</button>
       <button type="button" class="bk-open" id="emergencyDrawReady" hidden style="display:none">❤️ Wyciągnij awaryjny patyczek (<span id="emergencyReadyCount">0</span>)</button>
@@ -1708,9 +1710,19 @@
     <button class="bk-open" type="button" id="bkFromCoupons">🛍️ Sklepik Bubusia</button>
     <p class="modal-subtitle" id="couponSummary"></p><div class="archive-list" id="couponList"></div>
   </section></div>
+  <div class="modal-overlay" id="dzModal" role="dialog" aria-modal="true" aria-label="Dziubdziusiowo"><section class="modal-sheet">
+    <div class="modal-header"><h2>🏝️ Dziubdziusiowo</h2><button class="icon-btn" data-close="dzModal" aria-label="Zamknij">✕</button></div>
+    <div class="dz-hero"><span class="dz-volcano" aria-hidden="true">🌋</span><h3>Wulkan Dziubdziusiowa</h3><small id="dzDate"></small><div class="dz-quote" id="dzQuote">Wulkan czeka na Olusię...</div><button type="button" class="small-action" id="dzTalk">Porozmawiaj z wulkanem ❤️</button><small id="dzMood"></small></div>
+    <div class="dz-secret" id="dzSecret" hidden></div>
+    <div class="dz-section"><h3>📜 Misja wulkanu</h3><div id="dzVolcanoQuest" class="bk-list"></div></div>
+    <div class="dz-section"><h3>🏘️ Mieszkańcy proszą o pomoc</h3><div id="dzResidents" class="bk-list"></div></div>
+    <div class="dz-section"><h3>🛍️ Targ Dziubdziusiowa</h3><div id="dzOffer" class="dz-offer"></div><button type="button" class="small-action" id="dzShop">Odwiedź sklepik</button></div>
+    <p class="modal-subtitle">Misje i oferta zmieniają się o północy. Nic nie tracisz, jeśli dziś odpoczywasz. 💝</p>
+  </section></div>
   <div class="modal-overlay" id="bkShopModal" role="dialog" aria-modal="true" aria-label="Sklepik Bubusia"><section class="modal-sheet">
     <div class="modal-header"><h2>🛍️ Sklepik Bubusia</h2><button class="icon-btn" data-close="bkShopModal" aria-label="Zamknij">✕</button></div>
     <div class="bk-balance">Twoje Bubusiowe Kojny<strong id="bkShopBalance">🪙 0 BK</strong><small>+10 BK za osiągnięcie · +1 BK za każdą grę dziennie</small><small id="bkWelcome"></small><small id="bkShopPaid">Kupione patyczki do wyciągnięcia: 0</small></div>
+    <div class="dz-offer" id="dzShopOffer"></div>
     <p class="modal-subtitle" id="bkShopStatus" role="status" aria-live="polite">Oszczędzaj kojny na przyjemności 💝</p>
     <div class="game-tabs our-tabs"><button type="button" class="game-tab-btn active" id="bkAll">Wszystko</button><button type="button" class="game-tab-btn" id="bkSticks">Patyczki</button><button type="button" class="game-tab-btn" id="bkCoupons">Kupony</button></div>
     <div id="bkProducts" class="bk-list"></div>
@@ -4132,10 +4144,84 @@
       bkRefresh();return added.length;
     }
     function bkToast(text){document.querySelector(".bk-toast")?.remove();clearTimeout(bkToastTimer);const el=document.createElement("div");el.className="bk-toast";el.setAttribute("role","status");el.textContent=text;document.body.append(el);bkToastTimer=setTimeout(()=>el.remove(),3000);}
+    // Dziubdziusiowo: fikcyjna wyspa na wschód od Ameryki Południowej, wszystkie klimaty, uśmiechnięte miasto, las po prawej i mówiący wulkan na północy.
+    // ROADMAP (nie wdrożone): mieszkanie Olusi i Bubusia na ostatnim piętrze najwyższego wieżowca; portal do Krainy Słodkości, gdzie rosną żelki zamiast kwiatów. Jelly Busters wyłączone z planu.
+    const DZ_MOODS=[
+      {title:"🌋 Wulkan w dobrym humorze",line:"Olusiu, dziś nawet lawa jest słodsza niż zwykle!",goal:3,reward:8,game:null},
+      {title:"🔥 Wulkan wymagający",line:"Dziś cztery różne gry! Tak zarządziła Rada Wulkaniczna. XD",goal:4,reward:12,game:null},
+      {title:"💖 Wulkan romantyczny",line:"Bubuś mówi, że jesteś najpiękniejszą mieszkanką wyspy. Zgadzam się!",goal:2,reward:6,game:null},
+      {title:"🧠 Wulkan zagadkowy",line:"Podobno umiesz układać kolory lepiej niż ja lawę. Sprawdzimy?",goal:3,reward:8,game:"water"},
+      {title:"🚗 Wulkan ratunkowy",line:"Bubuś znowu utknął. Wzywam najlepszą ratowniczkę Dziubdziusiowa!",goal:3,reward:8,game:"unblock"},
+      {title:"😏 Wulkan złośliwy",line:"Olusiu, oszczędzanie to nie jest zakup trzech pakietów i zostawienie 30 BK. XD",goal:4,reward:12,game:null},
+      {title:"🪙 Wulkan hojny",line:"Dzisiaj mam dobry humor. Jedna dodatkowa moneta za każdą różną grę!",goal:3,reward:8,game:"all"}
+    ];
+    const DZ_RESIDENTS=[
+      {title:"📚 Pani bibliotekarka",desc:"Zagraj w 2 różne gry dla miejskiej biblioteki.",metric:"different",goal:2,reward:5},
+      {title:"🚗 Straż miejska",desc:"Uwolnij mężusia choć raz.",metric:"unblockPlayed",goal:1,reward:6},
+      {title:"🧪 Pan chemik",desc:"Ukończ jedną planszę Water Sort.",metric:"waterPlayed",goal:1,reward:6},
+      {title:"💌 Poczta Dziubdziusiowa",desc:"Wyciągnij 2 patyczki, żeby roznieść miłość po mieście.",metric:"draws",goal:2,reward:4},
+      {title:"🎮 Klub gier",desc:"Ukończ 3 rozgrywki, mogą być tej samej gry.",metric:"gamesCompleted",goal:3,reward:5},
+      {title:"💕 Pani z kwiaciarni",desc:"Dodaj coś do ulubionych i podaruj miastu uśmiech.",metric:"favoriteAdds",goal:1,reward:4},
+      {title:"🏆 Rada miasta",desc:"Ukończ wszystkie trzy dotychczasowe codzienne wyzwania.",metric:"challenge",goal:1,reward:8},
+      {title:"🔢 Nauczycielka z wyspy",desc:"Rozwiąż Sudoku lub zagraj w pamięć cyfr.",metric:"numbers",goal:1,reward:6}
+    ];
+    const DZ_EVENTS=[
+      {title:"✨ Złoty liść z lasu",text:"Wiatr przyniósł Ci mały skarb z lasu.",reward:10},
+      {title:"🦜 Papuga skarbniczka",text:"Papuga odnalazła zgubione monety i oddała je Tobie!",reward:12},
+      {title:"🎉 Święto uśmiechu",text:"Mieszkańcy urządzili małe święto na Twoją cześć.",reward:15},
+      {title:"🌠 Spadająca gwiazda",text:"Wulkan wypatrzył gwiazdę i przysłał Ci niespodziankę.",reward:8}
+    ];
+    function dzHash(value){let h=2166136261;for(const c of value){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
+    function dzPlan(date=getTodayKey()){
+      const mood=DZ_MOODS[dzHash(date+":mood")%DZ_MOODS.length];
+      const first=dzHash(date+":resident1")%DZ_RESIDENTS.length,second=(first+1+dzHash(date+":resident2")%(DZ_RESIDENTS.length-1))%DZ_RESIDENTS.length;
+      const products=BK_PRODUCTS.filter(p=>p.type==="golden"),product=products[dzHash(date+":sale")%products.length];
+      const weekend=[0,6].includes(new Date(date+"T12:00:00").getDay());
+      const offer=weekend?{key:"stick10",price:80,title:"Weekendowy pakiet 10 patyczków",original:90}:{key:product.key,price:Math.floor(product.price*.85),title:product.title,original:product.price};
+      const event=dzHash(date+":secret")%100<18?DZ_EVENTS[dzHash(date+":event")%DZ_EVENTS.length]:null;
+      return {date,mood,residents:[DZ_RESIDENTS[first],DZ_RESIDENTS[second]],offer,event};
+    }
+    function dzPrice(product,date=getTodayKey()){const offer=dzPlan(date).offer;return product.key===offer.key?offer.price:product.price;}
+    function dzOfferText(plan){return "🌟 Oferta dnia: "+plan.offer.title+" — "+plan.offer.price+" BK zamiast "+plan.offer.original+" BK";}
+    function dzGameCount(date=getTodayKey()){const entries=bkJournal().entries;return Object.keys(BK_GAMES).filter(k=>Object.hasOwn(entries,"game:"+date+":"+k)).length;}
+    function dzMetric(metric,plan,state){const st=state.stats||{};if(metric==="different")return dzGameCount(plan.date);if(metric==="challenge")return state.rewardEarned?1:0;if(metric==="numbers")return (Number(st.sudokuPlayed)||0)+(Number(st.sequencePlayed)||0);return Math.max(0,Number(st[metric])||0);}
+    function dzTasks(plan,state){
+      return [{id:"volcano",title:"🌋 Wulkanowa misja",desc:"Ukończ "+plan.mood.goal+" różne gry dzisiaj.",goal:plan.mood.goal,progress:dzGameCount(plan.date),reward:plan.mood.reward},...plan.residents.map((r,i)=>({...r,id:"resident"+i,progress:dzMetric(r.metric,plan,state)}))];
+    }
+    function dzClaim(id){const plan=dzPlan(),task=dzTasks(plan,loadDailyChallengeState()).find(t=>t.id===id);if(!task||task.progress<task.goal)return false;const key="dz:"+plan.date+":"+id;if(!bkAdd(key,{kind:"dzQuest",amount:task.reward,date:plan.date,label:task.title}))return false;bkToast("Dziubdziusiowo dziękuje! +"+task.reward+" BK 💝");evaluateAchievements();dzRender();return true;}
+    function dzTalk(){
+      const plan=dzPlan(),key="dz:"+plan.date+":talk";
+      if(bkAdd(key,{kind:"dzTalk",amount:2,date:plan.date,label:"🌋 Rozmowa z wulkanem"})){bkToast("Wulkan daje Ci +2 BK ❤️");evaluateAchievements();}
+      dzRender();
+    }
+    function dzSecretVisit(){
+      const plan=dzPlan();if(!plan.event)return false;
+      if(!bkAdd("dz:"+plan.date+":secret",{kind:"dzSecret",amount:plan.event.reward,date:plan.date,label:plan.event.title}))return false;
+      bkToast(plan.event.title+"! +"+plan.event.reward+" BK");evaluateAchievements();return true;
+    }
+    function dzGameExtra(kind,date=getTodayKey()){
+      const mood=dzPlan(date).mood;if(mood.game!=="all"&&mood.game!==kind)return 0;
+      const amount=mood.game==="all"?1:2;
+      return bkAdd("dz:"+date+":game:"+kind,{kind:"dzGame",amount,date,label:"🌋 Kaprys wulkanu · "+BK_GAMES[kind]})?amount:0;
+    }
+    function dzTaskCard(t,plan){
+      const claimed=Object.hasOwn(bkJournal().entries,"dz:"+plan.date+":"+t.id),card=document.createElement("article"),body=document.createElement("div"),title=document.createElement("strong"),desc=document.createElement("small"),bar=document.createElement("div"),fill=document.createElement("i"),btn=document.createElement("button");
+      card.className="bk-card";title.textContent=t.title;desc.textContent=t.desc+" · "+Math.min(t.progress,t.goal)+"/"+t.goal+" · +"+t.reward+" BK";bar.className="dz-progress";fill.style.width=Math.min(100,t.progress/t.goal*100)+"%";bar.append(fill);btn.type="button";btn.textContent=claimed?"✓ Odebrano":"Odbierz";btn.disabled=claimed||t.progress<t.goal;btn.onclick=()=>dzClaim(t.id);body.append(title,desc,bar);card.append(body,btn);return card;
+    }
+    function dzRender(){
+      const plan=dzPlan(),entries=bkJournal().entries,talked=Object.hasOwn(entries,"dz:"+plan.date+":talk"),secret=Object.hasOwn(entries,"dz:"+plan.date+":secret");
+      $("dzDate").textContent=localDate(plan.date)+" · nowy dzień na wyspie";$("dzQuote").textContent=talked?plan.mood.line:"Wulkan ma Ci dziś coś do powiedzenia, Olusiu...";
+      $("dzTalk").disabled=talked;$("dzTalk").textContent=talked?"✓ Rozmowa odbyta · +2 BK":"Porozmawiaj z wulkanem · +2 BK";
+      $("dzMood").textContent=plan.mood.title+(plan.mood.game==="all"?" · +1 dodatkowy BK za każdą grę":plan.mood.game?" · +2 dodatkowe BK za "+BK_GAMES[plan.mood.game]:" · misja: "+plan.mood.goal+" gry");
+      $("dzSecret").hidden=!secret;$("dzSecret").textContent=secret&&plan.event?plan.event.title+" · "+plan.event.text+" +"+plan.event.reward+" BK!":"";
+      const tasks=dzTasks(plan,loadDailyChallengeState());$("dzVolcanoQuest").replaceChildren(dzTaskCard(tasks[0],plan));$("dzResidents").replaceChildren(...tasks.slice(1).map(t=>dzTaskCard(t,plan)));$("dzOffer").textContent=dzOfferText(plan);
+    }
+    function dzOpen(){if(isDrawing)return;openExtra("dzModal",dzRender);dzSecretVisit();dzRender();}
+    $("dzOpen").addEventListener("click",dzOpen);$("dzTalk").addEventListener("click",dzTalk);$("dzShop").addEventListener("click",()=>{$("dzModal").classList.remove("open");bkOpenShop();});
     function bkDailyEarn(kind){
       if(!Object.hasOwn(BK_GAMES,kind))return false;const date=getTodayKey();
       if(!bkAdd("game:"+date+":"+kind,{amount:1,date,label:BK_GAMES[kind],kind:"game"}))return false;
-      bkRefresh();bkToast("+1 Bubusiowy Kojn 🪙");return true;
+      const extra=dzGameExtra(kind,date);bkRefresh();bkToast("+"+(1+extra)+" Bubusiowy Kojn 🪙"+(extra?" · bonus wulkanu!":""));return true;
     }
     function bkRefresh(){
       const balance=bkBalance(),day=getTodayKey(),entries=bkJournal().entries;const paid=bkPaidRemaining();$("bkPaidCount").textContent=String(paid);$("bkShopPaid").textContent="Kupione patyczki do wyciągnięcia: "+paid;
@@ -4144,7 +4230,7 @@
       $("bkDailySummary").textContent="🪙 Codzienne kojny: "+done+"/"+keys.length+" BK";
       const list=$("bkDailyList");list.replaceChildren();
       for(const k of keys){const row=document.createElement("div"),name=document.createElement("span"),status=document.createElement("span");row.className="bk-row";name.textContent=BK_GAMES[k];const paid=Object.hasOwn(entries,"game:"+day+":"+k);status.textContent=paid?"✓ Zdobyto":"+1 BK";if(paid)status.className="bk-earned";row.append(name,status);list.append(row);}
-      if($("bkShopModal").classList.contains("open"))bkRenderShop();
+      if($("bkShopModal").classList.contains("open"))bkRenderShop();if($("dzModal").classList.contains("open"))dzRender();
     }
     function bkPaidQuantity(e){return e.kind==="purchase"&&e.type==="text"&&Number.isInteger(e.quantity)&&[1,10].includes(e.quantity)?e.quantity:0;}
     function bkPaidRemaining(){const entries=bkEntries();return Math.max(0,entries.reduce((n,e)=>n+bkPaidQuantity(e)-(e.kind==="redeem"?1:0),0));}
@@ -4179,14 +4265,14 @@
       if(changed)persistArchives();
     }
     function bkBuy(key){
-      const p=BK_PRODUCTS.find(x=>x.key===key);if(!p||bkBuying||isDrawing||bkBalance()<p.price)return;
-      if(!confirm("Kupić "+p.title+" za "+p.price+" BK?"))return;
+      const p=BK_PRODUCTS.find(x=>x.key===key);if(!p||bkBuying||isDrawing)return;const price=dzPrice(p);if(bkBalance()<price)return;
+      if(!confirm("Kupić "+p.title+" za "+price+" BK?"))return;
       bkBuying=true;
       try{
-        if(bkBalance()<p.price)return;
+        if(bkBalance()<price||dzPrice(p)!==price){bkRenderShop();return;}
         const id="bk-"+(globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2));
         const reward=p.type==="text"?{quantity:p.quantity}:{value:p.value};
-        if(!bkAdd("buy:"+id,{id,amount:-p.price,date:getTodayKey(),label:p.title,kind:"purchase",type:p.type,...reward}))return;
+        if(!bkAdd("buy:"+id,{id,amount:-price,date:getTodayKey(),label:p.title,kind:"purchase",type:p.type,...reward}))return;
         bkDeliver();evaluateAchievements();bkRefresh();
         $("bkShopStatus").textContent=p.type==="golden"?"Kupon zapisany w Twoich kuponach! 💝":"Patyczek kupiony! 💌";
         if(p.type==="text"){
@@ -4199,9 +4285,10 @@
       const balance=bkBalance(),j=bkJournal();$("bkShopBalance").textContent="🪙 "+balance+" BK";
       $("bkWelcome").textContent=j.welcome?.count?"🎁 Za wcześniejsze osiągnięcia: +"+j.welcome.amount+" BK ("+j.welcome.count+" odznak)":"";
       for(const [id,key] of [["bkAll","all"],["bkSticks","sticks"],["bkCoupons","coupons"]])$(id).classList.toggle("active",bkFilter===key);
+      $("dzShopOffer").textContent=dzOfferText(dzPlan());
       const list=$("bkProducts");list.replaceChildren();
       for(const p of BK_PRODUCTS){if(bkFilter==="sticks"&&p.type!=="text"||bkFilter==="coupons"&&p.type!=="golden")continue;
-        const card=document.createElement("article"),body=document.createElement("div"),title=document.createElement("strong"),sub=document.createElement("small"),btn=document.createElement("button");card.className="bk-card";title.textContent=p.title;sub.textContent="🪙 "+p.price+" BK"+(p.key==="stick10"?" · PROMOCJA: oszczędzasz 10 BK":"")+(balance<p.price?" · brakuje "+(p.price-balance)+" BK":"");btn.type="button";btn.textContent=balance<p.price?"🔒 Kup":"Kup";btn.disabled=balance<p.price;btn.addEventListener("click",()=>bkBuy(p.key));body.append(title,sub);card.append(body,btn);list.append(card);
+        const price=dzPrice(p),card=document.createElement("article"),body=document.createElement("div"),title=document.createElement("strong"),sub=document.createElement("small"),btn=document.createElement("button");card.className="bk-card";title.textContent=p.title;sub.textContent="🪙 "+price+" BK"+(price<p.price?" · 🌟 Oferta dnia (zamiast "+p.price+" BK)":p.key==="stick10"?" · PROMOCJA: oszczędzasz 10 BK":"")+(balance<price?" · brakuje "+(price-balance)+" BK":"");btn.type="button";btn.textContent=balance<price?"🔒 Kup":"Kup";btn.disabled=balance<price;btn.addEventListener("click",()=>bkBuy(p.key));body.append(title,sub);card.append(body,btn);list.append(card);
       }
       const log=$("bkHistory");log.replaceChildren();
       const transactions=bkEntries().slice().reverse().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
