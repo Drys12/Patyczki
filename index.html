@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="robots" content="noindex, nofollow, noimageindex">
-  <meta name="patyczki-version" content="3.2.4">
+  <meta name="patyczki-version" content="3.2.5">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com; manifest-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -332,9 +332,11 @@
       box-shadow: 0 4px 12px rgba(217, 147, 38, 0.35);
     }
 
-    .stick-wrapper.is-golden .golden-tag {
-      display: inline-block;
-    }
+    .stick-wrapper.is-golden .golden-tag,.stick-wrapper.is-coin .golden-tag {display:inline-block;}
+    .stick-wrapper.is-coin .golden-tag{background:linear-gradient(180deg,#fff3c9,#edc46f);color:#67420c}
+    .stick-wrapper.is-coin-diamond .golden-tag{background:linear-gradient(135deg,#e9fbff,#a6d9fc,#eae0ff);border-color:#e4fbff;color:#185980;box-shadow:0 0 18px #76caff99}
+    .stick-wrapper.is-coin-diamond .popsicle-stick{background:linear-gradient(135deg,#e4faff,#98d1f6,#eee4ff);border-color:#b3dff8;color:#184d73;box-shadow:0 8px 26px #70bdf780}
+    .stick-wrapper.is-coin-diamond .stick-text{color:#174f77}
 
     .popsicle-stick {
       position: relative;
@@ -1714,7 +1716,7 @@
     <div id="bkProducts" class="bk-list"></div>
     <details class="bk-day"><summary>📜 Historia transakcji</summary><div id="bkHistory" class="bk-log"></div></details>
     <button type="button" class="small-action secondary" id="bkViewCoupons">🎟️ Moje kupony</button>
-    <p class="modal-subtitle">Kojny nie wygasają. Darmowe losowania i dotychczasowe nagrody pozostają bez zmian.</p>
+    <p class="modal-subtitle">Kojny nie wygasają. Kupione losowania mogą zawierać teksty, zdjęcia lub złote kupony. Diamentowe niespodzianki i pieniążki są wyłącznie w darmowych losowaniach.</p>
   </section></div>
   <div class="modal-overlay" id="albumModal" role="dialog" aria-modal="true" aria-label="Album wspomnień"><section class="modal-sheet">
     <div class="modal-header"><h2>📸 Nasze wspomnienia</h2><button class="icon-btn" data-close="albumModal" aria-label="Zamknij">✕</button></div>
@@ -2771,7 +2773,7 @@
 
     function hideAllResults() {
       photoCard.classList.remove("active", "visible");
-      stickWrapper.classList.remove("active", "visible", "is-golden");
+      stickWrapper.classList.remove("active", "visible", "is-golden","is-coin","is-coin-diamond");
       favActionBtn.classList.remove("show");
     }
 
@@ -2799,7 +2801,7 @@
     }
 
     function showPhotoOnly(src, animate = true) {
-      stickWrapper.classList.remove("active", "visible", "is-golden");
+      stickWrapper.classList.remove("active", "visible", "is-golden","is-coin","is-coin-diamond");
       const tilt = (Math.random() * 4 - 2).toFixed(2);
 
       const loader = new Image();
@@ -2830,10 +2832,13 @@
 
     function renderItem(item, animate = true) {
       if (!item) return;
+      stickWrapper.classList.remove("is-coin","is-coin-diamond");stickWrapper.querySelector(".golden-tag").textContent="✨ Złoty kupon ✨";
       document.getElementById("jarHome").hidden = true;
       currentDisplayedItem = item;
       if (item.type === "photo") {
         showPhotoOnly(item.value, animate);
+      } else if (item.coinTier) {
+        showStickOnly(item.value,item.coinTier==="gold",animate);stickWrapper.classList.add("is-coin");if(item.coinTier==="diamond")stickWrapper.classList.add("is-coin-diamond");stickWrapper.querySelector(".golden-tag").textContent=({regular:"🪙 Pieniążki",gold:"✨ Złote kojny",diamond:"💎 Diamentowe kojny"})[item.coinTier]||"🪙 Pieniążki";
       } else if (item.type === "golden") {
         showStickOnly(item.value, true, animate);
       } else {
@@ -2899,13 +2904,12 @@
     }
 
     function pickNextItem() {
+      const jackpot=pickCoinStick(true);if(jackpot)return jackpot;
       const diamond=pickDiamond();if(diamond)return diamond;
+      const coins=pickCoinStick(false);if(coins)return coins;
       goldenMonthState = loadGoldenMonthState();
 
-      const availableGolden = [];
-      for (let i = 0; i < ZLOTE_KUPONY.length; i++) {
-        if (!goldenMonthState.drawn.includes(i)) availableGolden.push(i);
-      }
+      const availableGolden = availableGoldenIndices();
 
       let availableRegular = [];
       for (let i = 0; i < PULA_ZWYKLA.length; i++) {
@@ -3002,9 +3006,10 @@
         stickWrapper.classList.remove("drawing");
         renderItem(chosenItem, true);
 
-        const isGold = chosenItem.type === "golden";
+        const isGold = chosenItem.type === "golden" || chosenItem.coinTier==="gold" || chosenItem.coinTier==="diamond";
         playRevealChime(isGold);
         spawnParticles(chosenItem.type === "photo" ? photoCard : stickWrapper, isGold);
+        if(chosenItem.coinTier)bkToast("+"+chosenItem.coinAmount+" Bubusiowych Kojnów! "+(chosenItem.coinTier==="diamond"?"💎":"🪙"));
 
         drawBtn.classList.remove("shaking");
         jarGlow.classList.remove("pulse");
@@ -3781,6 +3786,7 @@
       if (changed) persistArchives();
     }
     function recordDraw(item) {
+      if(item.coinTier){awardCoinStick(item);bkDeliver();const hour=new Date().getHours();if(hour<4)gameStats.achNightDraw=true;if(hour>=5&&hour<7)gameStats.achEarlyDraw=true;bkSave();evaluateAchievements();return;}
       const date = getTodayKey();
       const id = (globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`);
       history.unshift({id,date,type:item.type,value:item.value});
@@ -4141,17 +4147,22 @@
       if($("bkShopModal").classList.contains("open"))bkRenderShop();
     }
     function bkPaidQuantity(e){return e.kind==="purchase"&&e.type==="text"&&Number.isInteger(e.quantity)&&[1,10].includes(e.quantity)?e.quantity:0;}
-    function bkPaidRemaining(){const entries=bkEntries();return Math.max(0,entries.reduce((n,e)=>n+bkPaidQuantity(e)-(e.kind==="redeem"&&e.type==="text"?1:0),0));}
+    function bkPaidRemaining(){const entries=bkEntries();return Math.max(0,entries.reduce((n,e)=>n+bkPaidQuantity(e)-(e.kind==="redeem"?1:0),0));}
     function bkPurchasedStickCount(){return bkPurchases("text").reduce((n,e)=>n+(bkPaidQuantity(e)||1),0);}
+    function availableGoldenIndices(){const month=getMonthKey(),used=new Set(loadGoldenMonthState().drawn);for(const e of bkEntries())if(e.kind==="redeem"&&e.type==="golden"&&e.date?.slice(0,7)===month){const i=ZLOTE_KUPONY.indexOf(e.value);if(i>=0)used.add(i);}return ZLOTE_KUPONY.map((_,i)=>i).filter(i=>!used.has(i));}
+    function bkChoosePaid(roll){
+      const available=availableGoldenIndices();
+      if(roll<1&&available.length)return {type:"golden",value:ZLOTE_KUPONY[available[diamondRoll(0,available.length-1)]]};
+      if(roll>=1&&roll<16&&ZDJECIA.length){const fresh=ZDJECIA.filter(v=>!album.includes(v)),pool=fresh.length?fresh:ZDJECIA;return {type:"photo",value:pool[diamondRoll(0,pool.length-1)]};}
+      const seen=new Set(history.filter(h=>h.type==="text").map(h=>h.value));for(const e of bkEntries())if(e.kind==="redeem"&&e.type==="text")seen.add(e.value);
+      const fresh=PATYCZKI.filter(v=>!seen.has(v)),pool=fresh.length?fresh:PATYCZKI;return pool.length?{type:"text",value:pool[diamondRoll(0,pool.length-1)]}:null;
+    }
     function bkRedeemPaid(){
       if(bkPaidRemaining()<1)return null;
-      const seen=new Set(history.filter(h=>h.type==="text").map(h=>h.value));
-      for(const e of bkEntries())if(e.kind==="redeem"&&e.type==="text")seen.add(e.value);
-      const fresh=PATYCZKI.filter(v=>!seen.has(v)),pool=fresh.length?fresh:PATYCZKI;
-      if(!pool.length)return null;
-      const value=pool[Math.floor(Math.random()*pool.length)],id="bk-"+(globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2));
-      if(!bkAdd("redeem:"+id,{id,amount:0,date:getTodayKey(),label:"💌 Wyciągnięto kupiony patyczek",kind:"redeem",type:"text",value}))return null;
-      return {type:"text",value,source:"bk"};
+      const item=bkChoosePaid(diamondRoll(0,99));if(!item)return null;
+      const id="bk-"+(globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2));
+      if(!bkAdd("redeem:"+id,{id,amount:0,date:getTodayKey(),label:"💌 Wyciągnięto kupiony patyczek",kind:"redeem",type:item.type,value:item.value}))return null;
+      return {...item,source:"bk"};
     }
     function emergencyRemaining(){return Math.max(0,bkEntries().reduce((n,e)=>n+(e.kind==="emergencyGrant"?1:e.kind==="emergencyRedeem"?-1:0),0));}
     function emergencyGrant(){const id="em-"+(globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2));return bkAdd("emgrant:"+id,{id,amount:0,date:getTodayKey(),label:"❤️ Odblokowano patyczek awaryjny",kind:"emergencyGrant"});}
@@ -4160,8 +4171,9 @@
       // A paid transaction carries its reward. Recovery is idempotent even if the app closed before archive persistence.
       let changed=false;
       for(const e of bkEntries()){
-        if(!["purchase","redeem","emergencyRedeem"].includes(e.kind)||typeof e.id!=="string"||!(e.id.startsWith("bk-")||e.kind==="emergencyRedeem"&&e.id.startsWith("em-"))||!["text","golden"].includes(e.type)||typeof e.value!=="string")continue;
-        if(!history.some(h=>h.id===e.id)){history.unshift({id:e.id,date:e.date,type:e.type,value:e.value,source:e.kind==="emergencyRedeem"?"emergency":"bk"});changed=true;}
+        if(!["purchase","redeem","emergencyRedeem","coinStick"].includes(e.kind)||typeof e.id!=="string"||!(e.id.startsWith("bk-")||e.kind==="emergencyRedeem"&&e.id.startsWith("em-")||e.kind==="coinStick"&&e.id.startsWith("coin-"))||!["text","photo","golden"].includes(e.type)||typeof e.value!=="string")continue;
+        if(!history.some(h=>h.id===e.id)){history.unshift({id:e.id,date:e.date,type:e.type,value:e.value,source:e.kind==="emergencyRedeem"?"emergency":e.kind==="coinStick"?"coin":"bk",...(e.kind==="coinStick"?{coinTier:e.tier}: {})});changed=true;}
+        if(e.type==="photo"&&ZDJECIA.includes(e.value)&&!album.includes(e.value)){album.push(e.value);changed=true;}
         if(e.type==="golden"&&!wallet.some(c=>c.id===e.id)){wallet.unshift({id:e.id,date:e.date,value:e.value,used:false,source:"bk"});changed=true;}
       }
       if(changed)persistArchives();
@@ -4268,7 +4280,7 @@
       ["games250","🎮","Profesjonalna gamerka","Ukończ 250 minigier",()=>numberStat("completed")>=250],
       ["fav50","💝","Kolekcjonerka miłości","Zapisz 50 ulubionych",()=>favorites.length>=50],
       ["legend49","💎","Legenda Olusia","Zdobądź wszystkie pozostałe 49 odznak",()=>achDefs.slice(0,49).every(a=>achievements[a[0]])],
-      ["diamondSecret","💎","Diamentowa Olusia","Wylosuj pierwszy diamentowy patyczek",()=>wallet.some(c=>c.source==="diamond")],
+      ["diamondSecret","💎","Diamentowa Olusia","Wylosuj pierwszy diamentowy patyczek",()=>wallet.some(c=>c.source==="diamond")||!!coinLast("diamond")],
       ["puzzle150","🏆","Cesarzowa puzzli","Ułóż puzzle ze 150 elementów",()=>numberStat("puzzleBest")===150||numberStat("puzzleSolved_150")>0],
       ["themeLavender","💜","Lawendowa dusza","Odblokuj motyw lawendowy",()=>themeCount()>=5],
       ["themeOcean","🌊","Królowa oceanów","Odblokuj motyw oceaniczny",()=>themeCount()>=15],
@@ -4802,6 +4814,13 @@
     $("cloudList").onclick=async()=>{if(cloudBusy)return;cloudBusy=true;cloudUi();try{await cloudRefresh();}finally{cloudBusy=false;cloudUi();}};
     $("cloudRestore").onclick=async()=>{if(cloudBusy||!cloudEnabled||isDrawing||flappyBusy())return;const id=$("cloudSelect").value;if(!id)return;cloudBusy=true;cloudUi();try{const r=checkedCloud(await cloudRequest("backup_restore",{id}));if(!validBackup(r.backup))throw Error("INVALID_BACKUP");restoreBackup(r.backup,()=>{try{setCloudMeta({...cloudMeta(),ready:true,lastAt:Date.parse(cloudRows.find(x=>x.id===id)?.createdAt)||Date.now(),lastDay:getTodayKey()});}catch(_){} });}catch(e){cloudStatus(cloudError(e));}finally{cloudBusy=false;cloudUi();}};
     $("cloudDisconnect").onclick=async()=>{if(cloudBusy||pushBusy||!confirm("Rozłączyć telefon? Kopie na Dysku pozostaną."))return;cloudBusy=true;cloudUi();try{if(cloudEnabled)checkedCloud(await cloudRequest("push_unregister"));else if(localStorage.getItem("patyczki_push_optin_v1"))throw Error("PHONE_NOT_CONNECTED");localStorage.removeItem("patyczki_push_optin_v1");}catch(e){cloudStatus("Nie udało się wyłączyć powiadomień. Spróbuj ponownie po połączeniu.");cloudBusy=false;cloudUi();return;}localStorage.removeItem(CLOUD_TOKEN_KEY);localStorage.removeItem(CLOUD_META_KEY);clearPrivateAssets();location.reload();};
+    const COIN_STICK_RULES={regular:{amount:20,days:7,chance:5,label:"🪙"},gold:{amount:200,days:30,chance:1,label:"✨"},diamond:{amount:5000,days:365,label:"💎"}};
+    function coinLast(tier){return bkEntries().filter(e=>e.kind==="coinStick"&&e.tier===tier&&Number.isFinite(diamondDay(e.date))).sort((a,b)=>b.date.localeCompare(a.date))[0]||null;}
+    function coinEligible(tier,date){const rule=COIN_STICK_RULES[tier],last=coinLast(tier);return !!rule&&(!last||diamondDay(date)-diamondDay(last.date)>=rule.days);}
+    function coinDiamondDue(date){const last=coinLast("diamond");if(last)return coinEligible("diamond",date);let next=gameStats.coinDiamondFirstV1;if(!Number.isFinite(next)){next=diamondDay(date)+diamondRoll(1,365);gameStats.coinDiamondFirstV1=next;bkSave();}return diamondDay(date)>=next;}
+    function coinItem(tier,date){const rule=COIN_STICK_RULES[tier];return {type:"text",value:rule.label+" Niespodzianka, Olusiu! +"+rule.amount+" Bubusiowych Kojnów! ❤️",coinTier:tier,coinAmount:rule.amount,coinDate:date,coinId:"coin-"+tier+"-"+date};}
+    function awardCoinStick(item){const tier=item.coinTier,date=item.coinDate,rule=COIN_STICK_RULES[tier];if(!rule||typeof date!=="string"||!Number.isFinite(diamondDay(date))||item.coinId!=="coin-"+tier+"-"+date||item.coinAmount!==rule.amount)return false;const key="coin:"+item.coinId;if(Object.hasOwn(bkJournal().entries,key))return true;if(!coinEligible(tier,date))return false;return bkAdd(key,{id:item.coinId,amount:rule.amount,date,label:rule.label+" Patyczek z pieniążkami",kind:"coinStick",tier,type:"text",value:item.value});}
+    function pickCoinStick(jackpotOnly){const date=getTodayKey();if(jackpotOnly){if(!coinDiamondDue(date))return null;const item=coinItem("diamond",date);return awardCoinStick(item)?item:null;}const roll=diamondRoll(1,100);for(const tier of ["gold","regular"]){const rule=COIN_STICK_RULES[tier];if(roll<=(tier==="gold"?rule.chance:COIN_STICK_RULES.gold.chance+rule.chance)&&(tier==="gold"||roll>COIN_STICK_RULES.gold.chance)&&coinEligible(tier,date)){const item=coinItem(tier,date);return awardCoinStick(item)?item:null;}}return null;}
     const DIAMOND_REWARDS=["Randka marzeń","Królewski weekend","Dzień księżniczki","Tajemnicza niespodzianka","Domowe SPA Premium","Dzień przygody"];
     const diamondDay=day=>Date.parse(day+"T00:00:00Z")/86400000;
     function diamondRoll(min,max){const a=new Uint32Array(1);crypto.getRandomValues(a);return min+(a[0]%(max-min+1));}
@@ -4828,7 +4847,9 @@
 
     cloudUi();cloudRefresh().then(refreshPushRC2);window.addEventListener("online",()=>{cloudRefresh().then(()=>{cloudAutoTick();refreshPushRC2();});});
 
+    const bkGift325=bkAdd("gift:325-olusia",{amount:300,date:getTodayKey(),label:"🎁 Prezent od Bubusia",kind:"gift"});
     bkDeliver();evaluateAchievements();applyTheme();evaluateAchievements();refreshExtraHud(); renderDailyChallenges();
+    if(bkGift325)setTimeout(()=>bkToast("Prezent od Bubusia! 🎁 +300 BK, Kochanie! ❤️"),4500);
     if(bkJournal().welcome?.count&&!gameStats.bkWelcomeShownV1){gameStats.bkWelcomeShownV1=true;bkSave();setTimeout(()=>bkToast("Niespodzianka, Olusiu! 🎁 +"+bkJournal().welcome.amount+" BK za wcześniejsze osiągnięcia!"),900); }
 
 
