@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="robots" content="noindex, nofollow, noimageindex">
-  <meta name="patyczki-version" content="3.2.0">
+  <meta name="patyczki-version" content="3.2.1">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com; manifest-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -1697,7 +1697,7 @@
     <div class="modal-header"><h2>Nasze małe szczęście 💞</h2><button class="icon-btn" data-close="ourModal" aria-label="Zamknij">✕</button></div>
     <div class="game-tabs our-tabs"><button class="game-tab-btn active" id="ourTimelineBtn">💍 Nasza historia</button><button class="game-tab-btn" id="ourAchBtn">🏆 Osiągnięcia</button></div>
     <section id="ourTimeline"><p class="modal-subtitle">Nasze pierwsze razy i wyjątkowe daty. Kolejne wspomnienia jeszcze przed nami!</p><div class="timeline" id="timelineList"></div></section>
-    <section id="ourAch" hidden><p class="modal-subtitle" id="achievementSummary"></p><div class="achievement-progress"><div id="achievementProgress"></div></div><div class="puz-controls"><label>Kategoria<select id="achCategory"><option value="all">Wszystkie</option><option value="love">Miłość i patyczki</option><option value="photo">Wspomnienia</option><option value="games">Minigry</option><option value="challenge">Wyzwania i daty</option><option value="legend">Legendarne</option><option value="theme">Motywy</option></select></label><label>Status<select id="achFilter"><option value="all">Wszystkie</option><option value="locked">Do zdobycia</option><option value="unlocked">Zdobyte</option></select></label></div><div id="achCategories" class="stats-list"></div><p class="ach-order-hint">Najbliżej celu na górze · zdobyte odznaki poniżej</p><div class="achievement-grid" id="achievementGrid" style="margin-top:10px"></div><p class="modal-subtitle">Nie ma serii do utrzymania – odkrywaj wszystko w swoim tempie 💗</p></section>
+    <section id="ourAch" hidden><p class="modal-subtitle" id="achievementSummary"></p><div class="achievement-progress"><div id="achievementProgress"></div></div><div class="puz-controls"><label>Kategoria<select id="achCategory"><option value="all">Wszystkie</option><option value="economy">Bubusiowe Kojny</option><option value="love">Miłość i patyczki</option><option value="photo">Wspomnienia</option><option value="games">Minigry</option><option value="challenge">Wyzwania i daty</option><option value="legend">Legendarne</option><option value="theme">Motywy</option></select></label><label>Status<select id="achFilter"><option value="all">Wszystkie</option><option value="locked">Do zdobycia</option><option value="unlocked">Zdobyte</option></select></label></div><div id="achCategories" class="stats-list"></div><p class="ach-order-hint">Najbliżej celu na górze · zdobyte odznaki poniżej</p><div class="achievement-grid" id="achievementGrid" style="margin-top:10px"></div><p class="modal-subtitle">Nie ma serii do utrzymania – odkrywaj wszystko w swoim tempie 💗</p></section>
   </section></div>
   <div class="modal-overlay" id="couponsModal" role="dialog" aria-modal="true" aria-label="Złote kupony"><section class="modal-sheet">
     <div class="modal-header"><h2>🎟️ Złote kupony</h2><button class="icon-btn" data-close="couponsModal" aria-label="Zamknij">✕</button></div>
@@ -3772,6 +3772,7 @@
       if (item.type === "golden") wallet.unshift({id,date,value:item.value,used:false,...(item.diamond?{source:"diamond",diamondId:item.diamondId}:{})});
       persistArchives();
       if(item.diamond)commitDiamond(item,date);
+      const hour=new Date().getHours();if(hour<4)gameStats.achNightDraw=true;if(hour>=5&&hour<7)gameStats.achEarlyDraw=true;bkSave();
       evaluateAchievements();
     }
     function updateHomeDecor(regularLeft, bonusLeft, challengeLeft = 0) {
@@ -4074,7 +4075,7 @@
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkForUpdate();});
     setInterval(()=>{if(!document.hidden&&!flappyBusy())checkForUpdate();},UPDATE_INTERVAL);
     let shownDate=getTodayKey();
-    function refreshDate(){if(isDrawing||flappyBusy())return;if(shownDate!==getTodayKey()){shownDate=getTodayKey();showHome();}else updateUI();updateBonusStatusBar();bkRefresh();}
+    function refreshDate(){if(isDrawing||flappyBusy())return;if(shownDate!==getTodayKey()){shownDate=getTodayKey();showHome();evaluateAchievements();}else updateUI();updateBonusStatusBar();bkRefresh();}
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshDate();});
     window.addEventListener("pageshow",refreshDate);
     setInterval(()=>{if(!document.hidden)refreshDate();},30000);
@@ -4172,6 +4173,17 @@
     const numberStat=k=>Math.max(0,Number(gameStats[k])||0);
     const bestStored=k=>Math.max(0,Number(localStorage.getItem(k))||0);
     const totalKnownDraws=()=>Math.max(history.length, drawnRegularIndices.length+wallet.filter(c=>c.id!==NAME_DAY_COUPON_ID).length);
+    const ACH_HIDDEN_NEW=new Set(["secretNight","secretEarly","secretMenu","secretJoker","secretDate","secretGold2"]);
+    function bkPurchases(type){return bkEntries().filter(e=>e.kind==="purchase"&&(!type||e.type===type));}
+    function bkBestDaily(){const counts={};for(const e of bkEntries())if(e.kind==="game"&&e.date)counts[e.date]=(counts[e.date]||0)+1;return Math.max(0,...Object.values(counts));}
+    function achDateSet(key){return new Set((Array.isArray(gameStats[key])?gameStats[key]:[]).filter(d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)));}
+    function achTrackDay(key,date=getTodayKey()){const dates=achDateSet(key);if(dates.has(date))return false;dates.add(date);gameStats[key]=[...dates];return true;}
+    function achActiveDays(){const days=achDateSet("achActiveDaysV1");for(const e of [...history,...bkEntries()])if(e.date&&/^\d{4}-\d{2}-\d{2}$/.test(e.date))days.add(e.date);for(const d of Object.values(achievements))if(typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d))days.add(d);return days;}
+    function achBestChallengeMonth(){const counts={};for(const d of achDateSet("achChallengeDaysV1")){const m=d.slice(0,7);counts[m]=(counts[m]||0)+1;}return Math.max(0,...Object.values(counts));}
+    function achFreeDraws(){return history.filter(h=>h.source!=="bk").length;}
+    function achGoldTwoDays(){const counts={};for(const h of history)if(h.type==="golden"&&h.source!=="bk"&&h.date){counts[h.date]=(counts[h.date]||0)+1;if(counts[h.date]>=2)return true;}return false;}
+    function achTrackActivity(){let changed=achTrackDay("achActiveDaysV1");if(dailyChallengeState.rewardEarned&&dailyChallengeState.date===getTodayKey())changed=achTrackDay("achChallengeDaysV1")||changed;if(changed)bkSave();return changed;}
+    function achNewProgress(id){switch(id){case "bk50":return [bkBalance(),50];case "bk250":return [bkBalance(),250];case "bk1000":return [bkBalance(),1000];case "bkBuy10":return [bkPurchases().length,10];case "bkStick25":return [bkPurchases('text').length,25];case "bkCoupon5":return [bkPurchases('golden').length,5];case "bkEarn2500":return [bkEntries().reduce((n,e)=>n+Math.max(0,e.amount),0),2500];case "bkDaily12":return [bkBestDaily(),12];case "waterPerfect16":return [numberStat('waterPerfect16'),1];case "unblockPerfect":return [numberStat('unblockPerfect'),1];case "unblock25":return [numberStat('unblockPlayed'),25];case "water50":return [numberStat('waterPlayed'),50];case "sudoku100":return [numberStat('sudokuPlayed'),100];case "puzzle5000":return [[12,24,48,80,150,200,300].reduce((n,k)=>n+k*numberStat('puzzleSolved_'+k),0),5000];case "snake50":return [numberStat('snakeBest'),50];case "flappy75":return [bestStored(STORAGE_FLAPPY_BEST),75];case "karate60":return [numberStat('karateBest'),60];case "crush5000":return [numberStat('crushBest'),5000];case "games1000":return [numberStat('completed'),1000];case "active30":return [achActiveDays().size,30];case "active100":return [achActiveDays().size,100];case "active365":return [achActiveDays().size,365];case "draw500":return [achFreeDraws(),500];case "draw1000":return [achFreeDraws(),1000];case "fav100":return [new Set(favorites.filter(x=>x.type==='text').map(x=>x.value)).size,100];case "challengeMonth30":return [achBestChallengeMonth(),30];case "coupon25":return [wallet.filter(c=>c.used).length,25];default:return undefined;}}
     const achDefs=[
       ["first","🐣","Pierwszy patyczek","Pierwsze znane losowanie",()=>totalKnownDraws()>0],
       ["ten","💞","Dziesięć uśmiechów","10 losowań",()=>totalKnownDraws()>=10],
@@ -4246,19 +4258,53 @@
       ["sequenceHard","🧠","Pamięć geniusza","Powtórz 10 cyfr na najtrudniejszym poziomie",()=>numberStat("sequenceBest_2")>=10],
       ["allGames13","🎮","Królowa dwunastu gier","Ukończ każdą z 12 minigier",()=>["memory","flappy","snake","reflex","karate","crush","sudoku","puzzle","nonogram","water","unblock","sequence"].every(k=>numberStat(k+"Played")>0)],
       ["crushCombo5","🔥","Serduszkowa kaskada","Wykonaj combo ×5",()=>numberStat("crushMaxCombo")>=5],
-      ["crushPowers30","💥","Mistrzyni wybuchów","Stwórz lub aktywuj 30 specjalnych mocy",()=>numberStat("crushPowers")>=30]
+      ["crushPowers30","💥","Mistrzyni wybuchów","Stwórz lub aktywuj 30 specjalnych mocy",()=>numberStat("crushPowers")>=30],
+      ["bk50","🐷","Pierwsza skarbonka","Zgromadź 50 BK",()=>bkBalance()>=50 ],
+      ["bk250","💰","Bogata Żonka","Zgromadź 250 BK",()=>bkBalance()>=250 ],
+      ["bk1000","👑","Milionerka Bubusia","Zgromadź 1000 BK",()=>bkBalance()>=1000 ],
+      ["bkBuy10","🛍️","Zakupoholiczka","Kup 10 nagród",()=>bkPurchases().length>=10 ],
+      ["bkStick25","💌","Kupuję miłość","Kup 25 patyczków",()=>bkPurchases('text').length>=25 ],
+      ["bkCoupon5","🎟️","Łowczyni kuponów","Kup 5 kuponów",()=>bkPurchases('golden').length>=5 ],
+      ["bkEarn2500","💎","Diamentowa skarbonka","Zarób łącznie 2500 BK",()=>bkEntries().reduce((n,e)=>n+Math.max(0,e.amount),0)>=2500 ],
+      ["bkDaily12","🤩","Dzień pełen monet","Zdobądź wszystkie 12 dziennych BK",()=>bkBestDaily()>=12 ],
+      ["waterPerfect16","🌈","Kolorowa perfekcja","Ukończ Water Sort z 16 kolorami bez cofania ruchów",()=>numberStat('waterPerfect16')>=1 ],
+      ["unblockPerfect","🚗","Idealna żonka","Uwolnij mężusia w minimalnej liczbie ruchów",()=>numberStat('unblockPerfect')>=1 ],
+      ["unblock25","🦸‍♀️","Ratowniczka Bubusia","Uwolnij mężusia 25 razy",()=>numberStat('unblockPlayed')>=25 ],
+      ["water50","🧪","Profesorka chemii","Ukończ 50 plansz Water Sort",()=>numberStat('waterPlayed')>=50 ],
+      ["sudoku100","🔢","Matematyczka","Rozwiąż 100 plansz Sudoku",()=>numberStat('sudokuPlayed')>=100 ],
+      ["puzzle5000","🧩","Puzzlowa obsesja","Ułóż łącznie 5000 elementów puzzli",()=>[12,24,48,80,150,200,300].reduce((n,k)=>n+k*numberStat('puzzleSolved_'+k),0)>=5000 ],
+      ["snake50","🐍","Wężowa legenda","Zdobądź 50 pkt w Snake",()=>numberStat('snakeBest')>=50 ],
+      ["flappy75","🚀","Mężuś w kosmosie","Zdobądź 75 pkt we Flappy",()=>bestStored(STORAGE_FLAPPY_BEST)>=75 ],
+      ["karate60","🥋","Mistrzyni karate","Zdobądź 60 pkt w Karate Ola",()=>numberStat('karateBest')>=60 ],
+      ["reflex199","⚡","Nadludzki refleks","Osiągnij średni refleks poniżej 200 ms",()=>numberStat('reflexBest')>0&&numberStat('reflexBest')<200 ],
+      ["crush5000","💕","Eksplozja miłości","Zdobądź 5000 pkt w Heart Crush",()=>numberStat('crushBest')>=5000 ],
+      ["games1000","🎮","Gamerka wszech czasów","Ukończ 1000 minigier",()=>numberStat('completed')>=1000 ],
+      ["active30","🌸","Nasza codzienność","Korzystaj z aplikacji przez 30 różnych dni",()=>achActiveDays().size>=30 ],
+      ["active100","💝","Sto dni miłości","Korzystaj z aplikacji przez 100 różnych dni",()=>achActiveDays().size>=100 ],
+      ["active365","💍","Rok z Mężusiem","Korzystaj z aplikacji przez 365 różnych dni",()=>achActiveDays().size>=365 ],
+      ["draw500","🥰","Nigdy dość miłości","Wylosuj 500 patyczków",()=>achFreeDraws()>=500 ],
+      ["draw1000","❤️","Tysiąc powodów do uśmiechu","Wylosuj 1000 patyczków",()=>achFreeDraws()>=1000 ],
+      ["fav100","📚","Biblioteka miłości","Zapisz 100 różnych ulubionych patyczków",()=>new Set(favorites.filter(x=>x.type==='text').map(x=>x.value)).size>=100 ],
+      ["challengeMonth30","🎯","Perfekcyjny miesiąc","Ukończ 30 dni z kompletem wyzwań w jednym miesiącu",()=>achBestChallengeMonth()>=30 ],
+      ["coupon25","🎁","Rozpieszczona przez męża","Zrealizuj 25 kuponów",()=>wallet.filter(c=>c.used).length>=25 ],
+      ["secretNight","🌙","Nocna sówka","Wylosuj patyczek między 00:00 a 04:00",()=>!!gameStats.achNightDraw ],
+      ["secretEarly","🐣","Ranny ptaszek","Wylosuj patyczek między 05:00 a 07:00",()=>!!gameStats.achEarlyDraw ],
+      ["secretMenu","🕵️‍♀️","Detektyw Bubusia","Odkryj ukryte menu aplikacji",()=>!!gameStats.achSecretMenu ],
+      ["secretJoker","💸","Bubuś zbankrutował","Kup Złotego Jokera",()=>bkPurchases('golden').some(e=>e.value===ZLOTE_KUPONY[10]) ],
+      ["secretDate","💘","Miłość od pierwszego wejrzenia","Wylosuj patyczek w rocznicę pierwszej randki",()=>history.some(h=>h.source!=='bk'&&h.date?.slice(5)==='04-25'&&!String(h.id).startsWith('recovered-')) ],
+      ["secretGold2","🍀","Szczęściara","Wylosuj dwa złote kupony jednego dnia",()=>achGoldTwoDays() ]
     ];
     function usedThemeCount(){return Array.isArray(gameStats.usedThemesV1)?new Set(gameStats.usedThemesV1.filter(x=>THEMES.some(t=>t[0]===x))).size:0;}
     function gamesPlayed8(){return ['memory','flappy','snake','reflex','karate','crush','sudoku','puzzle'].filter(k=>numberStat(k+'Played')>0).length;}
     function sudokuLevelsSolved(){return ['Easy','Medium','Hard'].filter(k=>numberStat('sudoku'+k+'Solved')>0||numberStat('sudokuTime_'+k.toLowerCase())>0).length;}
     function puzzlePhotosSolved(){return Array.isArray(gameStats.puzzlePhotos)?gameStats.puzzlePhotos.filter(x=>ZDJECIA.includes(x)):[];}
-    function achCat(id){if(id==='legend49'||id==='diamondSecret')return 'legend';if(id.startsWith('theme'))return 'theme';if(/^(challenge|wedding|christmas)/.test(id))return 'challenge';if(/^(photo|album|puzzlePhotos)/.test(id))return 'photo';if(/^(memory|flappy|snake|reflex|karate|crush|games|allGames|sudoku|puzzle|nonogram|water|unblock|sequence)/.test(id))return 'games';return 'love';}
-    const achCats={love:'💝 Miłość i patyczki',photo:'📸 Wspomnienia',games:'🎮 Minigry',challenge:'🎯 Wyzwania i daty',legend:'💎 Legendarne',theme:'🎨 Motywy'};
-    function achCountProgress(id){const stats={first:[totalKnownDraws(),1],ten:[totalKnownDraws(),10],fifty:[totalKnownDraws(),50],hundred:[totalKnownDraws(),100],twohundred:[totalKnownDraws(),200],gold:[wallet.length,1],gold5:[wallet.length,5],coupon1:[wallet.filter(c=>c.used).length,1],coupon5:[wallet.filter(c=>c.used).length,5],photo:[album.length,1],photo5:[album.length,5],album:[ZDJECIA.slice(0,10).filter(x=>album.includes(x)).length,10],album20:[ZDJECIA.filter(x=>album.includes(x)).length,20],fav1:[favorites.length,1],fav10:[favorites.length,10],fav25:[favorites.length,25],fav50:[favorites.length,50],flappy10:[bestStored(STORAGE_FLAPPY_BEST),10],flappy:[bestStored(STORAGE_FLAPPY_BEST),25],flappy40:[bestStored(STORAGE_FLAPPY_BEST),40],snake:[numberStat('snakeBest'),12],snake20:[numberStat('snakeBest'),20],snake30:[numberStat('snakeBest'),30],karate:[numberStat('karateBest'),25],karate40:[numberStat('karateBest'),40],crush:[numberStat('crushBest'),1000],crush2000:[numberStat('crushBest'),2000],games:[numberStat('completed'),25],games100:[numberStat('completed'),100],games250:[numberStat('completed'),250],challenge1:[Math.max(numberStat('challengeDays'),dailyChallengeState.rewardEarned?1:0),1],challenge5:[numberStat('challengeDays'),5],challenge15:[numberStat('challengeDays'),15],sudokuFirst:[numberStat('sudokuPlayed'),1],sudokuHard:[numberStat('sudokuHardSolved'),1],sudokuTen:[numberStat('sudokuPlayed'),10],sudoku25:[numberStat('sudokuPlayed'),25],puzzleFirst:[numberStat('puzzlePlayed'),1],puzzle24:[numberStat('puzzleBest')>=24?1:0,1],puzzle80:[numberStat('puzzleBest')>=80?1:0,1],puzzle10:[numberStat('puzzlePlayed'),10],puzzlePhotos10:[new Set(puzzlePhotosSolved()).size,10],allGames:[['memory','flappy','snake','reflex','karate','crush'].filter(k=>numberStat(k+'Played')>0).length,6],wedding:[history.some(h=>h.date?.slice(5)==='08-31')?1:0,1],christmas:[history.some(h=>h.date?.slice(5)==='12-24')?1:0,1],legend49:[achDefs.slice(0,49).filter(a=>achievements[a[0]]).length,49],puzzle150:[numberStat('puzzleBest')===150||numberStat('puzzleSolved_150')>0?1:0,1],themeLavender:[Math.min(themeCount(),5),5],themeOcean:[Math.min(themeCount(),15),15],themeGold:[Math.min(themeCount(),30),30],themeAll:[usedThemeCount(),9],allGames8:[gamesPlayed8(),8],puzzlePhotos20:[new Set(puzzlePhotosSolved()).size,20],sudokuAll:[sudokuLevelsSolved(),3],challenge30:[numberStat('challengeDays'),30],puzzle200:[Math.min(1,numberStat('puzzleSolved_200')),1],puzzle300:[Math.min(1,numberStat('puzzleSolved_300')),1],nonogramFirst:[Math.min(1,numberStat('nonogramPlayed')),1],nonogramHard:[Math.min(1,numberStat('nonogramSolved_2')),1],waterFirst:[Math.min(1,numberStat('waterPlayed')),1],waterHard:[Math.min(1,numberStat('waterSolved_2')),1],waterExpert16:[Math.min(1,numberStat('waterSolved_6')),1],unblockFirst:[Math.min(1,numberStat('unblockPlayed')),1],unblockHard:[Math.min(1,numberStat('unblockSolved_2')),1],sequenceSix:[numberStat('sequenceBest'),6],sequenceHard:[numberStat('sequenceBest_2'),10],allGames13:[['memory','flappy','snake','reflex','karate','crush','sudoku','puzzle','nonogram','water','unblock','sequence'].filter(k=>numberStat(k+'Played')>0).length,12],crushCombo5:[numberStat('crushMaxCombo'),5],crushPowers30:[numberStat('crushPowers'),30]};return stats[id];}
+    function achCat(id){if(id.startsWith('bk'))return 'economy';if(ACH_HIDDEN_NEW.has(id))return 'legend';if(id==='legend49'||id==='diamondSecret')return 'legend';if(id.startsWith('theme'))return 'theme';if(/^(challenge|wedding|christmas)/.test(id))return 'challenge';if(/^(photo|album|puzzlePhotos)/.test(id))return 'photo';if(/^(memory|flappy|snake|reflex|karate|crush|games|allGames|sudoku|puzzle|nonogram|water|unblock|sequence)/.test(id))return 'games';return 'love';}
+    const achCats={economy:'🪙 Bubusiowe Kojny',love:'💝 Miłość i patyczki',photo:'📸 Wspomnienia',games:'🎮 Minigry',challenge:'🎯 Wyzwania i daty',legend:'💎 Legendarne',theme:'🎨 Motywy'};
+    function achCountProgress(id){const extra=achNewProgress(id);if(extra)return extra;const stats={first:[totalKnownDraws(),1],ten:[totalKnownDraws(),10],fifty:[totalKnownDraws(),50],hundred:[totalKnownDraws(),100],twohundred:[totalKnownDraws(),200],gold:[wallet.length,1],gold5:[wallet.length,5],coupon1:[wallet.filter(c=>c.used).length,1],coupon5:[wallet.filter(c=>c.used).length,5],photo:[album.length,1],photo5:[album.length,5],album:[ZDJECIA.slice(0,10).filter(x=>album.includes(x)).length,10],album20:[ZDJECIA.filter(x=>album.includes(x)).length,20],fav1:[favorites.length,1],fav10:[favorites.length,10],fav25:[favorites.length,25],fav50:[favorites.length,50],flappy10:[bestStored(STORAGE_FLAPPY_BEST),10],flappy:[bestStored(STORAGE_FLAPPY_BEST),25],flappy40:[bestStored(STORAGE_FLAPPY_BEST),40],snake:[numberStat('snakeBest'),12],snake20:[numberStat('snakeBest'),20],snake30:[numberStat('snakeBest'),30],karate:[numberStat('karateBest'),25],karate40:[numberStat('karateBest'),40],crush:[numberStat('crushBest'),1000],crush2000:[numberStat('crushBest'),2000],games:[numberStat('completed'),25],games100:[numberStat('completed'),100],games250:[numberStat('completed'),250],challenge1:[Math.max(numberStat('challengeDays'),dailyChallengeState.rewardEarned?1:0),1],challenge5:[numberStat('challengeDays'),5],challenge15:[numberStat('challengeDays'),15],sudokuFirst:[numberStat('sudokuPlayed'),1],sudokuHard:[numberStat('sudokuHardSolved'),1],sudokuTen:[numberStat('sudokuPlayed'),10],sudoku25:[numberStat('sudokuPlayed'),25],puzzleFirst:[numberStat('puzzlePlayed'),1],puzzle24:[numberStat('puzzleBest')>=24?1:0,1],puzzle80:[numberStat('puzzleBest')>=80?1:0,1],puzzle10:[numberStat('puzzlePlayed'),10],puzzlePhotos10:[new Set(puzzlePhotosSolved()).size,10],allGames:[['memory','flappy','snake','reflex','karate','crush'].filter(k=>numberStat(k+'Played')>0).length,6],wedding:[history.some(h=>h.date?.slice(5)==='08-31')?1:0,1],christmas:[history.some(h=>h.date?.slice(5)==='12-24')?1:0,1],legend49:[achDefs.slice(0,49).filter(a=>achievements[a[0]]).length,49],puzzle150:[numberStat('puzzleBest')===150||numberStat('puzzleSolved_150')>0?1:0,1],themeLavender:[Math.min(themeCount(),5),5],themeOcean:[Math.min(themeCount(),15),15],themeGold:[Math.min(themeCount(),30),30],themeAll:[usedThemeCount(),9],allGames8:[gamesPlayed8(),8],puzzlePhotos20:[new Set(puzzlePhotosSolved()).size,20],sudokuAll:[sudokuLevelsSolved(),3],challenge30:[numberStat('challengeDays'),30],puzzle200:[Math.min(1,numberStat('puzzleSolved_200')),1],puzzle300:[Math.min(1,numberStat('puzzleSolved_300')),1],nonogramFirst:[Math.min(1,numberStat('nonogramPlayed')),1],nonogramHard:[Math.min(1,numberStat('nonogramSolved_2')),1],waterFirst:[Math.min(1,numberStat('waterPlayed')),1],waterHard:[Math.min(1,numberStat('waterSolved_2')),1],waterExpert16:[Math.min(1,numberStat('waterSolved_6')),1],unblockFirst:[Math.min(1,numberStat('unblockPlayed')),1],unblockHard:[Math.min(1,numberStat('unblockSolved_2')),1],sequenceSix:[numberStat('sequenceBest'),6],sequenceHard:[numberStat('sequenceBest_2'),10],allGames13:[['memory','flappy','snake','reflex','karate','crush','sudoku','puzzle','nonogram','water','unblock','sequence'].filter(k=>numberStat(k+'Played')>0).length,12],crushCombo5:[numberStat('crushMaxCombo'),5],crushPowers30:[numberStat('crushPowers'),30]};return stats[id];}
     // Lower is better for time and moves; ordinary totals use actual saved counters.
     function achProgress(id){
       const unlocked=!!achievements[id];
-      const lower={memory:[bestStored(STORAGE_MEM_BEST),16,'ruchów'],memoryPerfect:[bestStored(STORAGE_MEM_BEST),12,'ruchów'],reflex:[numberStat('reflexBest'),300,'ms'],reflex250:[numberStat('reflexBest'),250,'ms']}[id];
+      const lower={memory:[bestStored(STORAGE_MEM_BEST),16,'ruchów'],memoryPerfect:[bestStored(STORAGE_MEM_BEST),12,'ruchów'],reflex:[numberStat('reflexBest'),300,'ms'],reflex250:[numberStat('reflexBest'),250,'ms'],reflex199:[numberStat('reflexBest'),199,'ms']}[id];
       if(lower){
         const [raw,target,unit]=lower, current=Number.isFinite(raw)&&raw>0?raw:0;
         const exact=false;
@@ -4277,18 +4323,18 @@
 
     let achToastTimer=null,achReady=false;
     function achievementToast(list){if(!achReady||!list.length)return;document.querySelector('.ach-toast')?.remove();clearTimeout(achToastTimer);const toast=document.createElement('div');toast.className='ach-toast';toast.setAttribute('role','status');toast.textContent=list.length===1?`🏆 Nowe osiągnięcie! ${list[0][1]} ${list[0][2]} · +10 BK 🪙`:`🏆 ${list.length} nowe osiągnięcia! ${list.map(a=>a[2]).join(' · ')} · +${list.length*10} BK 🪙`;document.body.append(toast);playRevealChime(true);achToastTimer=setTimeout(()=>toast.remove(),3600);}
-    function evaluateAchievements(){const fresh=[];let changed;do{changed=false;for(const a of achDefs){const [id,,,,condition]=a;if(!achievements[id]&&condition()){achievements[id]=getTodayKey();fresh.push(a);changed=true;}}}while(changed);if(fresh.length){localStorage.setItem(ACH_KEY,JSON.stringify(achievements));achievementToast(fresh);}bkSyncAchievements();if($('ourModal').classList.contains('open')&&!$('ourAch').hidden)renderAchievements(false);}
+    function evaluateAchievements(){const fresh=[];achTrackActivity();bkSyncAchievements();let changed;do{changed=false;for(const a of achDefs){const [id,,,,condition]=a;if(!achievements[id]&&condition()){achievements[id]=getTodayKey();fresh.push(a);changed=true;}}if(changed){localStorage.setItem(ACH_KEY,JSON.stringify(achievements));bkSyncAchievements();}}while(changed);if(fresh.length)achievementToast(fresh);if($('ourModal').classList.contains('open')&&!$('ourAch').hidden)renderAchievements(false);}
     function statCard(parent,title,detail,progress){const card=document.createElement('article');card.className='stats-card';const h=document.createElement('strong');h.textContent=title;const d=document.createElement('small');d.textContent=detail;card.append(h,d);if(progress){const bar=document.createElement('div');bar.className='ach-mini';const fill=document.createElement('i');fill.style.width=Math.max(0,Math.min(100,100*progress[0]/progress[1]))+'%';bar.append(fill);card.append(bar);}parent.append(card);}
     function renderAchievements(check=true){
       // Evaluation can request a render itself; avoid constructing the grid twice.
       if(check){evaluateAchievements();if($('ourModal').classList.contains('open')&&!$('ourAch').hidden)return;}
-      const count=achDefs.filter(a=>achievements[a[0]]).length;
-      $('achievementSummary').textContent=`Odblokowano ${count} z ${achDefs.length} odznak · ${Math.round(100*count/achDefs.length)}%`;
-      $('achievementProgress').style.width=`${100*count/achDefs.length}%`;
+      const visibleDefs=achDefs.filter(a=>!ACH_HIDDEN_NEW.has(a[0])||achievements[a[0]]);const count=visibleDefs.filter(a=>achievements[a[0]]).length;
+      $('achievementSummary').textContent=`Odblokowano ${count} z ${visibleDefs.length} odznak · ${Math.round(100*count/visibleDefs.length)}%`;
+      $('achievementProgress').style.width=`${100*count/visibleDefs.length}%`;
       const cats=$('achCategories');cats.replaceChildren();
-      for(const [k,v] of Object.entries(achCats)){const all=achDefs.filter(a=>achCat(a[0])===k),done=all.filter(a=>achievements[a[0]]).length;statCard(cats,v,`${done}/${all.length}`,[done,all.length]);}
+      for(const [k,v] of Object.entries(achCats)){const all=visibleDefs.filter(a=>achCat(a[0])===k),done=all.filter(a=>achievements[a[0]]).length;statCard(cats,v,`${done}/${all.length}`,[done,all.length]);}
       const category=$('achCategory').value, filter=$('achFilter').value;
-      const rows=achDefs.map(def=>({def,unlocked:!!achievements[def[0]],p:achProgress(def[0])})).filter(({def,unlocked})=>(category==='all'||achCat(def[0])===category)&&(filter==='all'||(filter==='unlocked'?unlocked:!unlocked)));
+      const rows=visibleDefs.map(def=>({def,unlocked:!!achievements[def[0]],p:achProgress(def[0])})).filter(({def,unlocked})=>(category==='all'||achCat(def[0])===category)&&(filter==='all'||(filter==='unlocked'?unlocked:!unlocked)));
       rows.sort((a,b)=>Number(a.unlocked)-Number(b.unlocked)||(!a.unlocked?b.p.ratio-a.p.ratio:0));
       const grid=$('achievementGrid');grid.replaceChildren();
       for(const {def:[id,emoji,title,desc],unlocked,p} of rows){
@@ -4476,7 +4522,7 @@
     function ngWaterMove(tubes,a,b){if(!Number.isInteger(a)||!Number.isInteger(b)||a===b||!tubes[a]?.length||!tubes[b]||tubes[b].length>=4)return null;const top=tubes[a][tubes[a].length-1];if(tubes[b].length&&tubes[b][tubes[b].length-1]!==top)return null;const q=tubes.map(x=>x.slice());q[b].push(q[a].pop());return q;}
     // WATER_DELUXE_RULES_START
     function ngWaterPour(tubes,a,b,whole=true){let q=ngWaterMove(tubes,a,b);if(!q)return null;const color=tubes[a][tubes[a].length-1];let amount=1;while(whole&&q[a].length&&q[a][q[a].length-1]===color&&q[b].length<4){q=ngWaterMove(q,a,b);amount++;}return {tubes:q,amount,color};}
-    function ngWaterUndoState(st){if(st.done||!Array.isArray(st.undo)||!st.undo.length)return false;const prev=st.undo.pop();st.tubes=prev.tubes;st.moves=prev.moves;return true;}
+    function ngWaterUndoState(st){if(st.done||!Array.isArray(st.undo)||!st.undo.length)return false;const prev=st.undo.pop();st.tubes=prev.tubes;st.moves=prev.moves;st.usedUndo=true;return true;}
     // WATER_DELUXE_RULES_END
     function ngWaterWon(t){return t.every(x=>!x.length||(x.length===4&&x.every(y=>y===x[0])));}
     const NG_WATER_COUNTS=[4,6,8,10,12,14,16];
@@ -4512,7 +4558,7 @@
     function ngLevel(k){return Math.max(0,Math.min(k==="water"?NG_WATER_COUNTS.length-1:2,Math.floor(Number($(k+"Level").value)||0)));}
     function ngBtn(text,fn,cls=""){const b=document.createElement("button");b.type="button";b.className="ng-btn "+cls;b.textContent=text;b.addEventListener("click",fn);return b;}
     function ngMessage(k,m){$(k+"Result").textContent=m;}
-    function ngComplete(k,st){if(st.done)return;st.done=true;gameStats[k+"Solved_"+st.level]=numberStat(k+"Solved_"+st.level)+1;ngSave();finishGame(k,st.level+1);const awarded=tryUnlockDailyBonus(k,st.level+1);ngMessage(k,"Brawo, Olusiu! 💝 "+bonusResultText(k,st.level+1,awarded));playRevealChime(awarded);}
+    function ngComplete(k,st){if(st.done)return;st.done=true;if(k==="water"&&st.level===6&&st.usedUndo===false)gameStats.waterPerfect16=1;if(k==="unblock"&&st.moves<=NG_RUSH[st.index][2])gameStats.unblockPerfect=1;gameStats[k+"Solved_"+st.level]=numberStat(k+"Solved_"+st.level)+1;ngSave();finishGame(k,st.level+1);const awarded=tryUnlockDailyBonus(k,st.level+1);ngMessage(k,"Brawo, Olusiu! 💝 "+bonusResultText(k,st.level+1,awarded));playRevealChime(awarded);}
     function ngReplace(k){const st=ngState(k);return !st||st.done||!st.moves||confirm("Rozpocząć nową grę? Obecna plansza zostanie zastąpiona.");}
     function ngNonoPaint(){const st=ngState("nonogram"),host=$("nonogramBoard");if(!st)return;host.replaceChildren();const n=st.n,cl=ngNonoClues(st.bits,n),cell=n===5?44:n===10?28:25;
       const modes=document.createElement("div");modes.className="ng-arrows";modes.append(ngBtn("■ Wypełnij",()=>{ngNonoMode=1;ngNonoPaint();},ngNonoMode===1?"sel":""),ngBtn("× Krzyżyk",()=>{ngNonoMode=2;ngNonoPaint();},ngNonoMode===2?"sel":""));host.append(modes);
@@ -4536,7 +4582,7 @@
     $("waterUndo").addEventListener("click",()=>{const st=ngState("water");if(!st||waterBusy||!ngWaterUndoState(st))return;ngWaterSelected=-1;ngSave();ngMessage("water","Cofnięto ruch.");ngWaterPaint();});
     $("waterMode").addEventListener("click",()=>{if(waterBusy)return;waterWhole=!waterWhole;$("waterMode").textContent=waterWhole?"💧 Cała warstwa":"💧 Jedna porcja";$("waterMode").setAttribute("aria-pressed",String(waterWhole));});
     $("waterSymbols").addEventListener("click",()=>{waterSymbols=!waterSymbols;$("waterSymbols").setAttribute("aria-pressed",String(waterSymbols));if(!waterBusy)ngWaterPaint();});
-    function ngWaterNew(){if(waterBusy||!ngReplace("water"))return;const level=ngLevel("water"),p=ngWaterMake(level,ngSeed());if(!p){ngMessage("water","Nie udało się utworzyć planszy. Spróbuj jeszcze raz.");return;}waterCancelFx();ngWaterSelected=-1;if(level>=3){waterSymbols=true;$("waterSymbols").setAttribute("aria-pressed","true");}ngSet("water",{level,tubes:p.tubes,moves:0,done:false,undo:[]});ngMessage("water","Przesuń palcem lub dotknij dwóch probówek.");ngWaterPaint();}
+    function ngWaterNew(){if(waterBusy||!ngReplace("water"))return;const level=ngLevel("water"),p=ngWaterMake(level,ngSeed());if(!p){ngMessage("water","Nie udało się utworzyć planszy. Spróbuj jeszcze raz.");return;}waterCancelFx();ngWaterSelected=-1;if(level>=3){waterSymbols=true;$("waterSymbols").setAttribute("aria-pressed","true");}ngSet("water",{level,tubes:p.tubes,moves:0,done:false,undo:[],usedUndo:false});ngMessage("water","Przesuń palcem lub dotknij dwóch probówek.");ngWaterPaint();}
     let rushView=null;
     const rushDirections=[["←","h",-1],["↑","v",-1],["↓","v",1],["→","h",1]];
     function ngRushRefreshHead(view){
@@ -4602,7 +4648,7 @@
     function ngSeqLater(fn,delay,epoch){clearTimeout(ngSeqTimer);ngSeqTimer=setTimeout(()=>{if(epoch===ngSeqEpoch&&selectedGame==="sequence"&&gamesModal.classList.contains("open")&&!document.hidden)fn();},delay);}
     function ngSeqStop(){clearTimeout(ngSeqTimer);ngSeqTimer=null;ngSeqEpoch++;if(ngSeqPhase!=="idle"){ngSeqPhase="idle";ngSeq=[];ngSeqCompleted=0;ngSeqPaint();ngMessage("sequence","Rozgrywka przerwana. Rekordy pozostają zapisane.");}}
     function ngSeqShow(){const epoch=++ngSeqEpoch;ngSeqPhase="show";ngSeqAt=0;ngSeqPaint();ngMessage("sequence","Zapamiętaj kolejność…");let i=0;function step(){if(i===ngSeq.length){ngSeqPhase="input";ngSeqPaint();ngMessage("sequence","Teraz powtórz cyfry.");return;}const n=ngSeq[i++],d=$("sequenceDisplay"),b=$("sequenceBoard").querySelector('[data-digit="'+n+'"]');d.textContent=n;b?.classList.add("flash");ngSeqLater(()=>{d.textContent="·";b?.classList.remove("flash");ngSeqLater(step,220,epoch);},[700,570,460][ngSeqLevel],epoch);}ngSeqLater(step,350,epoch);}
-    function ngSeqFinish(){ngSeqPhase="idle";clearTimeout(ngSeqTimer);ngSeqEpoch++;if(ngSeqCompleted>0){finishGame("sequence",ngSeqCompleted);const award=tryUnlockDailyBonus("sequence",ngSeqCompleted);ngMessage("sequence","Wynik: "+ngSeqCompleted+" cyfr. "+bonusResultText("sequence",ngSeqCompleted,award));}else{bkDailyEarn("sequence");ngMessage("sequence","Spróbuj ponownie, Kochanie! 💗");}ngSeqPaint();}
+    function ngSeqFinish(){ngSeqPhase="idle";clearTimeout(ngSeqTimer);ngSeqEpoch++;if(ngSeqCompleted>0){finishGame("sequence",ngSeqCompleted);const award=tryUnlockDailyBonus("sequence",ngSeqCompleted);ngMessage("sequence","Wynik: "+ngSeqCompleted+" cyfr. "+bonusResultText("sequence",ngSeqCompleted,award));}else{bkDailyEarn("sequence");evaluateAchievements();ngMessage("sequence","Spróbuj ponownie, Kochanie! 💗");}ngSeqPaint();}
     function ngSeqTap(n){if(ngSeqPhase!=="input")return;const result=ngSeqInput(ngSeq,ngSeqAt,n);if(result==="wrong"){ngSeqFinish();return;}ngSeqAt++;if(result==="round"){ngSeqCompleted=ngSeq.length;gameStats["sequenceBest_"+ngSeqLevel]=Math.max(numberStat("sequenceBest_"+ngSeqLevel),ngSeqCompleted);gameStats.sequenceBest=Math.max(numberStat("sequenceBest"),ngSeqCompleted);ngSave();evaluateAchievements();if(ngSeqCompleted>=30){ngSeqFinish();return;}ngSeqPhase="show";ngSeq=ngSeqNext(ngSeq,[5,7,10][ngSeqLevel],Math.random);ngSeqShow();}else ngMessage("sequence","Dobrze! "+ngSeqAt+"/"+ngSeq.length);}
     function ngSeqNew(){ngSeqStop();ngSeqLevel=ngLevel("sequence");ngSeqCompleted=0;ngSeq=ngSeqNext([],[5,7,10][ngSeqLevel],Math.random);ngSeqShow();}
     function ngStop(){rushPointer=null;ngSeqStop();ngWaterSelected=-1;waterCancelFx();crushPointer=null;}
@@ -4692,8 +4738,9 @@
     document.addEventListener("visibilitychange",()=>{if(document.hidden)saveLocalBackup();else backupTick();});
     window.addEventListener("pagehide",()=>saveLocalBackup());
     window.addEventListener("pageshow",backupTick);
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden&&achTrackActivity())evaluateAchievements();});
     let secretTaps=0,secretLast=0;
-    $('secretHeart').addEventListener('click',()=>{const now=Date.now();if(now-secretLast>2200)secretTaps=0;secretLast=now;if(++secretTaps<7)return;secretTaps=0;const d=$('secretDialog');if(!d.open){d.showModal();playSoftPop(650);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)spawnParticles(d,true);}});
+    $('secretHeart').addEventListener('click',()=>{const now=Date.now();if(now-secretLast>2200)secretTaps=0;secretLast=now;if(++secretTaps<7)return;secretTaps=0;const d=$('secretDialog');if(!d.open){d.showModal();gameStats.achSecretMenu=true;bkSave();evaluateAchievements();playSoftPop(650);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)spawnParticles(d,true);}});
     $('secretClose').addEventListener('click',()=>$('secretDialog').close());
 
     // 3.0.2 – lokalna blokada PIN, nie mechanizm uwierzytelniania serwera.
