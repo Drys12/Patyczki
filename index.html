@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="robots" content="noindex, nofollow, noimageindex">
-  <meta name="patyczki-version" content="3.1.8">
+  <meta name="patyczki-version" content="3.2.0">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com; manifest-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -1335,6 +1335,22 @@
     .ng-rush button[data-rush-car="0"]{position:relative;display:grid;place-items:center;overflow:hidden;padding:0;line-height:1;font-size:clamp(24px,8vw,40px);background:#fff!important;box-shadow:none;border:1px solid #e8b3c9}
     .ng-rush .rush-head{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none;transform:scale(1.12)}
     .ng-rush .rush-head[hidden]{display:none}
+    .bk-open{display:block;width:min(100%,360px);margin:8px auto;padding:10px 14px;border:1px solid #dcb771;border-radius:16px;background:#fff2cf;color:#815918;font:800 15px Nunito,sans-serif;cursor:pointer}
+    .bk-balance{padding:18px;border:1px solid #e5c47c;border-radius:20px;text-align:center;background:#fff3d4;color:#79531b;margin-bottom:12px}
+    .bk-balance strong{display:block;font-size:30px;margin:6px 0}
+    .bk-balance small,.bk-card small,.bk-day small{display:block;line-height:1.45}
+    .bk-list{display:grid;gap:8px;margin:10px 0 16px}
+    .bk-card{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #d9b8cb;border-radius:14px;background:#fff7fb;color:#70364f}
+    .bk-card>div{flex:1;min-width:0}.bk-card small{color:#8e626f}
+    .bk-card button{flex-shrink:0;min-height:44px;min-width:70px;border:1px solid #e0bd79;border-radius:12px;background:#fff0c8;color:#805918;font-weight:800;padding:8px;cursor:pointer}
+    .bk-card button:disabled{opacity:.55;cursor:default}
+    .bk-day{padding:10px 12px;border:1px solid #dec3d0;border-radius:14px;background:#fff7fb;color:#70364f;margin:8px 0}
+    .bk-day summary{font-weight:800;cursor:pointer}.bk-day .bk-row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:13px}
+    .bk-row .bk-earned{color:#287747;font-weight:800}
+    .bk-log{max-height:300px;overflow:auto;overscroll-behavior:contain}
+    .bk-toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;background:#fff1ce;border:1px solid #d8b15e;color:#76501a;padding:12px 16px;border-radius:16px;box-shadow:0 6px 24px #0003;max-width:90vw;text-align:center;font-weight:800;pointer-events:none;animation:bk-in .25s ease-out}
+    @keyframes bk-in{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+    @media(prefers-reduced-motion:reduce){.bk-toast{animation:none}}
     .ng-rush-exit{grid-area:3/6/4/7;display:grid;place-items:center;color:#a23366;font-weight:bold;font-size:20px;pointer-events:none}
     .ng-arrows{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
     .ng-seq-pad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%}
@@ -1509,6 +1525,7 @@
     </div>
 
     <div class="controls-wrap">
+      <button type="button" class="bk-open" id="bkOpen">🪙 Bubusiowe Kojny · <span id="bkHomeBalance">0</span> BK · Sklepik</button>
       <button class="draw-btn" id="drawBtn">Wyciągnij patyczek 💕</button>
       <div class="daily-hearts" id="dailyHearts" aria-hidden="true"></div>
       <div class="daily-hint" id="dailyHint">Dziś pozostało: 3 z 3 losowań 💕</div>
@@ -1560,6 +1577,7 @@
         <span>🎁 Bonusy dzienne: <strong>0/2</strong></span>
       </div>
 
+      <details class="bk-day" id="bkDailyBox"><summary id="bkDailySummary">🪙 Codzienne kojny: 0/12</summary><small>+1 BK za pierwszą rozegraną partię każdej gry dzisiaj.</small><div id="bkDailyList"></div></details>
       <details class="game-challenges"><summary>🎯 Dzisiejsze wyzwania <span>Rozwiń ▾</span></summary><div class="daily-challenges-box" id="dailyChallengesBox">
         <div class="daily-challenges-head">
           <div><strong>🎯 Dzisiejsze wyzwania</strong><small id="challengeSubtext">Zrób 3/3 i odbierz +1 patyczek</small></div>
@@ -1683,7 +1701,18 @@
   </section></div>
   <div class="modal-overlay" id="couponsModal" role="dialog" aria-modal="true" aria-label="Złote kupony"><section class="modal-sheet">
     <div class="modal-header"><h2>🎟️ Złote kupony</h2><button class="icon-btn" data-close="couponsModal" aria-label="Zamknij">✕</button></div>
+    <button class="bk-open" type="button" id="bkFromCoupons">🛍️ Sklepik Bubusia</button>
     <p class="modal-subtitle" id="couponSummary"></p><div class="archive-list" id="couponList"></div>
+  </section></div>
+  <div class="modal-overlay" id="bkShopModal" role="dialog" aria-modal="true" aria-label="Sklepik Bubusia"><section class="modal-sheet">
+    <div class="modal-header"><h2>🛍️ Sklepik Bubusia</h2><button class="icon-btn" data-close="bkShopModal" aria-label="Zamknij">✕</button></div>
+    <div class="bk-balance">Twoje Bubusiowe Kojny<strong id="bkShopBalance">🪙 0 BK</strong><small>+10 BK za osiągnięcie · +1 BK za każdą grę dziennie</small><small id="bkWelcome"></small></div>
+    <p class="modal-subtitle" id="bkShopStatus" role="status" aria-live="polite">Oszczędzaj kojny na przyjemności 💝</p>
+    <div class="game-tabs our-tabs"><button type="button" class="game-tab-btn active" id="bkAll">Wszystko</button><button type="button" class="game-tab-btn" id="bkSticks">Patyczki</button><button type="button" class="game-tab-btn" id="bkCoupons">Kupony</button></div>
+    <div id="bkProducts" class="bk-list"></div>
+    <details class="bk-day"><summary>📜 Historia transakcji</summary><div id="bkHistory" class="bk-log"></div></details>
+    <button type="button" class="small-action secondary" id="bkViewCoupons">🎟️ Moje kupony</button>
+    <p class="modal-subtitle">Kojny nie wygasają. Darmowe losowania i dotychczasowe nagrody pozostają bez zmian.</p>
   </section></div>
   <div class="modal-overlay" id="albumModal" role="dialog" aria-modal="true" aria-label="Album wspomnień"><section class="modal-sheet">
     <div class="modal-header"><h2>📸 Nasze wspomnienia</h2><button class="icon-btn" data-close="albumModal" aria-label="Zamknij">✕</button></div>
@@ -3655,7 +3684,7 @@
       refreshExtraHud();
     }
     function openGamesModal() {
-      updateBonusStatusBar(); renderDailyChallenges(); gamesModal.classList.add("open"); switchGameTab(selectedGame);
+      updateBonusStatusBar(); renderDailyChallenges(); bkRefresh(); gamesModal.classList.add("open"); switchGameTab(selectedGame);
     }
     function closeGamesModal() {
       gamesModal.classList.remove("open"); stopMemoryTimer(); stopFlappyLoop(); stopSnakeLoop(); stopExtraGames();
@@ -4045,7 +4074,7 @@
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkForUpdate();});
     setInterval(()=>{if(!document.hidden&&!flappyBusy())checkForUpdate();},UPDATE_INTERVAL);
     let shownDate=getTodayKey();
-    function refreshDate(){if(isDrawing||flappyBusy())return;if(shownDate!==getTodayKey()){shownDate=getTodayKey();showHome();}else updateUI();updateBonusStatusBar();}
+    function refreshDate(){if(isDrawing||flappyBusy())return;if(shownDate!==getTodayKey()){shownDate=getTodayKey();showHome();}else updateUI();updateBonusStatusBar();bkRefresh();}
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshDate();});
     window.addEventListener("pageshow",refreshDate);
     setInterval(()=>{if(!document.hidden)refreshDate();},30000);
@@ -4054,6 +4083,92 @@
     // Patyczki 2.5 – nowe gry, osiągnięcia i historia
     function safeObject(key) {try{const x=JSON.parse(localStorage.getItem(key)||"{}");return x&&typeof x==="object"&&!Array.isArray(x)?x:{};}catch{return {};}}
     let gameStats=safeObject(GAME_STATS_KEY), achievements=safeObject(ACH_KEY);
+    // BUBUSIOWE KOJNY – journal kept in GAME_STATS_KEY, already included in v2 local/cloud backups.
+    const BK_GAMES={memory:"🃏 Memory",flappy:"🤪 Flappy Mąż",snake:"🐍 Snake Mąż",reflex:"⚡ Refleks",karate:"🥋 Karate Ola",crush:"💕 Heart Crush",sudoku:"🔢 Sudoku Oli",puzzle:"🧩 Nasze Puzzle",nonogram:"🖼️ Nonogram",water:"🧪 Water Sort",unblock:"🚗 Uwolnij mężusia",sequence:"🔢 Pamięć cyfr"};
+    const BK_PRICES=[200,300,220,350,180,200,320,180,400,250,600,280];
+    const BK_PRODUCTS=[{key:"stick",title:"💌 Losowy patyczek",price:10,type:"text"},...ZLOTE_KUPONY.map((value,i)=>({key:"coupon:"+i,title:value,price:BK_PRICES[i],type:"golden",value}))];
+    let bkFilter="all",bkToastTimer=null,bkBuying=false;
+    function bkJournal(){
+      let j=gameStats.bubusioweKojnyV1;
+      if(!j||typeof j!=="object"||Array.isArray(j)||!j.entries||typeof j.entries!=="object"||Array.isArray(j.entries))j=gameStats.bubusioweKojnyV1={entries:{},welcome:null};
+      return j;
+    }
+    function bkEntries(){return Object.values(bkJournal().entries).filter(e=>e&&Number.isSafeInteger(e.amount));}
+    function bkBalance(){return Math.max(0,bkEntries().reduce((sum,e)=>sum+e.amount,0));}
+    function bkSave(){localStorage.setItem(GAME_STATS_KEY,JSON.stringify(gameStats));}
+    function bkAdd(id,entry){const j=bkJournal();if(Object.hasOwn(j.entries,id))return false;j.entries[id]=entry;try{bkSave();}catch(e){delete j.entries[id];throw e;}return true;}
+    function bkAchievementName(id){return achDefs.find(a=>a[0]===id)?.[2]||({differencesFirst:"Sokole oko",differencesHard:"Detektyw Olusia"}[id])||id;}
+    function bkSyncAchievements(){
+      const j=bkJournal(),first=j.welcome===null||j.welcome===undefined,added=[];
+      for(const [id,date] of Object.entries(achievements)){
+        if(!date||!(/^[a-zA-Z0-9_]+$/.test(id))||Object.hasOwn(j.entries,"ach:"+id))continue;
+        j.entries["ach:"+id]={amount:10,date:typeof date==="string"?date:getTodayKey(),label:"🏆 "+bkAchievementName(id),kind:"achievement"};added.push(id);
+      }
+      if(first)j.welcome={count:added.length,amount:added.length*10,date:getTodayKey()};
+      if(added.length||first){try{bkSave();}catch(e){for(const id of added)delete j.entries["ach:"+id];if(first)j.welcome=null;throw e;}}
+      bkRefresh();return added.length;
+    }
+    function bkToast(text){document.querySelector(".bk-toast")?.remove();clearTimeout(bkToastTimer);const el=document.createElement("div");el.className="bk-toast";el.setAttribute("role","status");el.textContent=text;document.body.append(el);bkToastTimer=setTimeout(()=>el.remove(),3000);}
+    function bkDailyEarn(kind){
+      if(!Object.hasOwn(BK_GAMES,kind))return false;const date=getTodayKey();
+      if(!bkAdd("game:"+date+":"+kind,{amount:1,date,label:BK_GAMES[kind],kind:"game"}))return false;
+      bkRefresh();bkToast("+1 Bubusiowy Kojn 🪙");return true;
+    }
+    function bkRefresh(){
+      const balance=bkBalance(),day=getTodayKey(),entries=bkJournal().entries;
+      $("bkHomeBalance").textContent=String(balance);$("bkShopBalance").textContent="🪙 "+balance+" BK";
+      const keys=Object.keys(BK_GAMES),done=keys.filter(k=>Object.hasOwn(entries,"game:"+day+":"+k)).length;
+      $("bkDailySummary").textContent="🪙 Codzienne kojny: "+done+"/"+keys.length+" BK";
+      const list=$("bkDailyList");list.replaceChildren();
+      for(const k of keys){const row=document.createElement("div"),name=document.createElement("span"),status=document.createElement("span");row.className="bk-row";name.textContent=BK_GAMES[k];const paid=Object.hasOwn(entries,"game:"+day+":"+k);status.textContent=paid?"✓ Zdobyto":"+1 BK";if(paid)status.className="bk-earned";row.append(name,status);list.append(row);}
+      if($("bkShopModal").classList.contains("open"))bkRenderShop();
+    }
+    function bkDeliver(){
+      // A paid transaction carries its reward. Recovery is idempotent even if the app closed before archive persistence.
+      let changed=false;
+      for(const e of bkEntries()){
+        if(e.kind!=="purchase"||typeof e.id!=="string"||!e.id.startsWith("bk-")||!["text","golden"].includes(e.type)||typeof e.value!=="string")continue;
+        if(!history.some(h=>h.id===e.id)){history.unshift({id:e.id,date:e.date,type:e.type,value:e.value,source:"bk"});changed=true;}
+        if(e.type==="golden"&&!wallet.some(c=>c.id===e.id)){wallet.unshift({id:e.id,date:e.date,value:e.value,used:false,source:"bk"});changed=true;}
+      }
+      if(changed)persistArchives();
+    }
+    function bkBuy(key){
+      const p=BK_PRODUCTS.find(x=>x.key===key);if(!p||bkBuying||isDrawing||bkBalance()<p.price)return;
+      if(!confirm("Kupić "+p.title+" za "+p.price+" BK?"))return;
+      bkBuying=true;
+      try{
+        if(bkBalance()<p.price)return;
+        const id="bk-"+(globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2));
+        const recent=new Set(history.filter(h=>h.type==="text").map(h=>h.value)),fresh=PATYCZKI.filter(v=>!recent.has(v)),pool=fresh.length?fresh:PATYCZKI;
+        const value=p.type==="text"?pool[Math.floor(Math.random()*pool.length)]:p.value;
+        if(!bkAdd("buy:"+id,{id,amount:-p.price,date:getTodayKey(),label:p.title,kind:"purchase",type:p.type,value}))return;
+        bkDeliver();evaluateAchievements();bkRefresh();
+        $("bkShopStatus").textContent=p.type==="golden"?"Kupon zapisany w Twoich kuponach! 💝":"Patyczek kupiony! 💌";
+        if(p.type==="text"){
+          $("bkShopModal").classList.remove("open");renderItem({type:"text",value},true);playRevealChime(false);spawnParticles(stickWrapper,false);updateUI();
+        }else{bkToast("Kupon kupiony! 🎟️");}
+      }catch(e){$("bkShopStatus").textContent="Nie udało się dokończyć zakupu. Otwórz ponownie aplikację – zapisane transakcje zostaną odzyskane.";console.error(e);}
+      finally{bkBuying=false;}
+    }
+    function bkRenderShop(){
+      const balance=bkBalance(),j=bkJournal();$("bkShopBalance").textContent="🪙 "+balance+" BK";
+      $("bkWelcome").textContent=j.welcome?.count?"🎁 Za wcześniejsze osiągnięcia: +"+j.welcome.amount+" BK ("+j.welcome.count+" odznak)":"";
+      for(const [id,key] of [["bkAll","all"],["bkSticks","sticks"],["bkCoupons","coupons"]])$(id).classList.toggle("active",bkFilter===key);
+      const list=$("bkProducts");list.replaceChildren();
+      for(const p of BK_PRODUCTS){if(bkFilter==="sticks"&&p.type!=="text"||bkFilter==="coupons"&&p.type!=="golden")continue;
+        const card=document.createElement("article"),body=document.createElement("div"),title=document.createElement("strong"),sub=document.createElement("small"),btn=document.createElement("button");card.className="bk-card";title.textContent=p.title;sub.textContent="🪙 "+p.price+" BK"+(balance<p.price?" · brakuje "+(p.price-balance)+" BK":"");btn.type="button";btn.textContent=balance<p.price?"🔒 Kup":"Kup";btn.disabled=balance<p.price;btn.addEventListener("click",()=>bkBuy(p.key));body.append(title,sub);card.append(body,btn);list.append(card);
+      }
+      const log=$("bkHistory");log.replaceChildren();
+      const transactions=bkEntries().slice().reverse().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+      if(!transactions.length)emptyMessage(log,"Tutaj pojawią się Twoje kojny 💝");
+      for(const e of transactions){const row=document.createElement("div"),name=document.createElement("span"),amount=document.createElement("span");row.className="bk-row";name.textContent=(e.date||"")+" · "+e.label;amount.textContent=(e.amount>0?"+":"")+e.amount+" BK";if(e.amount>0)amount.className="bk-earned";row.append(name,amount);log.append(row);}
+    }
+    function bkOpenShop(){if(isDrawing)return;evaluateAchievements();bkDeliver();bkFilter="all";$("bkShopStatus").textContent="Oszczędzaj kojny na przyjemności 💝";openExtra("bkShopModal",bkRenderShop);}
+    $("bkOpen").addEventListener("click",bkOpenShop);
+    $("bkFromCoupons").addEventListener("click",()=>{$("couponsModal").classList.remove("open");bkOpenShop();});
+    $("bkViewCoupons").addEventListener("click",()=>{$("bkShopModal").classList.remove("open");openExtra("couponsModal",renderCoupons);});
+    for(const [id,key] of [["bkAll","all"],["bkSticks","sticks"],["bkCoupons","coupons"]])$(id).addEventListener("click",()=>{bkFilter=key;bkRenderShop();});
     const numberStat=k=>Math.max(0,Number(gameStats[k])||0);
     const bestStored=k=>Math.max(0,Number(localStorage.getItem(k))||0);
     const totalKnownDraws=()=>Math.max(history.length, drawnRegularIndices.length+wallet.filter(c=>c.id!==NAME_DAY_COUPON_ID).length);
@@ -4161,8 +4276,8 @@
     }
 
     let achToastTimer=null,achReady=false;
-    function achievementToast(list){if(!achReady||!list.length)return;document.querySelector('.ach-toast')?.remove();clearTimeout(achToastTimer);const toast=document.createElement('div');toast.className='ach-toast';toast.setAttribute('role','status');toast.textContent=list.length===1?`🏆 Nowe osiągnięcie! ${list[0][1]} ${list[0][2]}`:`🏆 ${list.length} nowe osiągnięcia! ${list.map(a=>a[2]).join(' · ')}`;document.body.append(toast);playRevealChime(true);achToastTimer=setTimeout(()=>toast.remove(),3600);}
-    function evaluateAchievements(){const fresh=[];let changed;do{changed=false;for(const a of achDefs){const [id,,,,condition]=a;if(!achievements[id]&&condition()){achievements[id]=getTodayKey();fresh.push(a);changed=true;}}}while(changed);if(fresh.length){localStorage.setItem(ACH_KEY,JSON.stringify(achievements));achievementToast(fresh);}if($('ourModal').classList.contains('open')&&!$('ourAch').hidden)renderAchievements(false);}
+    function achievementToast(list){if(!achReady||!list.length)return;document.querySelector('.ach-toast')?.remove();clearTimeout(achToastTimer);const toast=document.createElement('div');toast.className='ach-toast';toast.setAttribute('role','status');toast.textContent=list.length===1?`🏆 Nowe osiągnięcie! ${list[0][1]} ${list[0][2]} · +10 BK 🪙`:`🏆 ${list.length} nowe osiągnięcia! ${list.map(a=>a[2]).join(' · ')} · +${list.length*10} BK 🪙`;document.body.append(toast);playRevealChime(true);achToastTimer=setTimeout(()=>toast.remove(),3600);}
+    function evaluateAchievements(){const fresh=[];let changed;do{changed=false;for(const a of achDefs){const [id,,,,condition]=a;if(!achievements[id]&&condition()){achievements[id]=getTodayKey();fresh.push(a);changed=true;}}}while(changed);if(fresh.length){localStorage.setItem(ACH_KEY,JSON.stringify(achievements));achievementToast(fresh);}bkSyncAchievements();if($('ourModal').classList.contains('open')&&!$('ourAch').hidden)renderAchievements(false);}
     function statCard(parent,title,detail,progress){const card=document.createElement('article');card.className='stats-card';const h=document.createElement('strong');h.textContent=title;const d=document.createElement('small');d.textContent=detail;card.append(h,d);if(progress){const bar=document.createElement('div');bar.className='ach-mini';const fill=document.createElement('i');fill.style.width=Math.max(0,Math.min(100,100*progress[0]/progress[1]))+'%';bar.append(fill);card.append(bar);}parent.append(card);}
     function renderAchievements(check=true){
       // Evaluation can request a render itself; avoid constructing the grid twice.
@@ -4181,7 +4296,7 @@
         const head=document.createElement('div');head.className='ach-head';
         const medal=document.createElement('span');medal.className='medal';medal.textContent=emoji;
         const words=document.createElement('div');words.className='ach-words';
-        const name=document.createElement('strong');name.textContent=id==='diamondSecret'&&!unlocked?'Ukryte':title;const detail=document.createElement('small');detail.textContent=id==='diamondSecret'&&!unlocked?'Tajemnica do odkrycia':desc;if(id==='diamondSecret'&&!unlocked)medal.textContent='❔';words.append(name,detail);head.append(medal,words);
+        const name=document.createElement('strong');name.textContent=id==='diamondSecret'&&!unlocked?'Ukryte':title;const detail=document.createElement('small');detail.textContent=id==='diamondSecret'&&!unlocked?'Tajemnica do odkrycia':desc;if(id==='diamondSecret'&&!unlocked)medal.textContent='❔';words.append(name,detail);const coin=document.createElement('small');coin.textContent=unlocked?'🪙 +10 BK zdobyto':'🪙 Nagroda: +10 BK';words.append(coin);head.append(medal,words);
         if(unlocked){const checkmark=document.createElement('span');checkmark.className='ach-check';checkmark.textContent='✓';checkmark.setAttribute('aria-label','Zdobyte');head.append(checkmark);}
         const progress=document.createElement('div');progress.className='ach-progress-line';
         const label=document.createElement('span');label.className='ach-counter';label.textContent=p.label;
@@ -4210,7 +4325,7 @@
     function ourTab(ach){$("ourTimeline").hidden=ach;$("ourAch").hidden=!ach;$("ourTimelineBtn").classList.toggle("active",!ach);$("ourAchBtn").classList.toggle("active",ach);if(ach)renderAchievements();else renderTimeline();}
     $("openOurBtn").addEventListener("click",()=>openExtra("ourModal",()=>ourTab(false)));
     $("ourTimelineBtn").addEventListener("click",()=>ourTab(false));$("ourAchBtn").addEventListener("click",()=>ourTab(true));
-    function finishGame(kind,score){gameStats.completed=numberStat("completed")+1;gameStats[kind+"Played"]=numberStat(kind+"Played")+1;if(Number.isFinite(score)){const key=kind+"Best",old=numberStat(key);gameStats[key]=(kind==="reflex"||kind==="memory")?(old?Math.min(old,score):score):Math.max(old,score);}localStorage.setItem(GAME_STATS_KEY,JSON.stringify(gameStats));updateChallengeProgress({type:"gameCompleted", game:kind, score:Number.isFinite(score)?score:undefined});evaluateAchievements();refreshExtraHud();}
+    function finishGame(kind,score){bkDailyEarn(kind);gameStats.completed=numberStat("completed")+1;gameStats[kind+"Played"]=numberStat(kind+"Played")+1;if(Number.isFinite(score)){const key=kind+"Best",old=numberStat(key);gameStats[key]=(kind==="reflex"||kind==="memory")?(old?Math.min(old,score):score):Math.max(old,score);}localStorage.setItem(GAME_STATS_KEY,JSON.stringify(gameStats));updateChallengeProgress({type:"gameCompleted", game:kind, score:Number.isFinite(score)?score:undefined});evaluateAchievements();refreshExtraHud();}
     function refreshExtraHud(){ $("reflexBest").textContent="Rekord: "+(numberStat("reflexBest")?numberStat("reflexBest")+" ms":"—");$("karateBest").textContent="Rekord: "+numberStat("karateBest");$("crushBest").textContent="Rekord: "+numberStat("crushBest"); const sb=$("snakeBestHud"); if(sb) sb.textContent=numberStat("snakeBest")||0; }
     // Refleks: monotoniczny zegar, 5 prawidłowych prób; opuszczenie zakładki anuluje sesję.
     let reflexState="idle", reflexTimer=null, reflexTimes=[], reflexAt=0;
@@ -4487,7 +4602,7 @@
     function ngSeqLater(fn,delay,epoch){clearTimeout(ngSeqTimer);ngSeqTimer=setTimeout(()=>{if(epoch===ngSeqEpoch&&selectedGame==="sequence"&&gamesModal.classList.contains("open")&&!document.hidden)fn();},delay);}
     function ngSeqStop(){clearTimeout(ngSeqTimer);ngSeqTimer=null;ngSeqEpoch++;if(ngSeqPhase!=="idle"){ngSeqPhase="idle";ngSeq=[];ngSeqCompleted=0;ngSeqPaint();ngMessage("sequence","Rozgrywka przerwana. Rekordy pozostają zapisane.");}}
     function ngSeqShow(){const epoch=++ngSeqEpoch;ngSeqPhase="show";ngSeqAt=0;ngSeqPaint();ngMessage("sequence","Zapamiętaj kolejność…");let i=0;function step(){if(i===ngSeq.length){ngSeqPhase="input";ngSeqPaint();ngMessage("sequence","Teraz powtórz cyfry.");return;}const n=ngSeq[i++],d=$("sequenceDisplay"),b=$("sequenceBoard").querySelector('[data-digit="'+n+'"]');d.textContent=n;b?.classList.add("flash");ngSeqLater(()=>{d.textContent="·";b?.classList.remove("flash");ngSeqLater(step,220,epoch);},[700,570,460][ngSeqLevel],epoch);}ngSeqLater(step,350,epoch);}
-    function ngSeqFinish(){ngSeqPhase="idle";clearTimeout(ngSeqTimer);ngSeqEpoch++;if(ngSeqCompleted>0){finishGame("sequence",ngSeqCompleted);const award=tryUnlockDailyBonus("sequence",ngSeqCompleted);ngMessage("sequence","Wynik: "+ngSeqCompleted+" cyfr. "+bonusResultText("sequence",ngSeqCompleted,award));}else ngMessage("sequence","Spróbuj ponownie, Kochanie! 💗");ngSeqPaint();}
+    function ngSeqFinish(){ngSeqPhase="idle";clearTimeout(ngSeqTimer);ngSeqEpoch++;if(ngSeqCompleted>0){finishGame("sequence",ngSeqCompleted);const award=tryUnlockDailyBonus("sequence",ngSeqCompleted);ngMessage("sequence","Wynik: "+ngSeqCompleted+" cyfr. "+bonusResultText("sequence",ngSeqCompleted,award));}else{bkDailyEarn("sequence");ngMessage("sequence","Spróbuj ponownie, Kochanie! 💗");}ngSeqPaint();}
     function ngSeqTap(n){if(ngSeqPhase!=="input")return;const result=ngSeqInput(ngSeq,ngSeqAt,n);if(result==="wrong"){ngSeqFinish();return;}ngSeqAt++;if(result==="round"){ngSeqCompleted=ngSeq.length;gameStats["sequenceBest_"+ngSeqLevel]=Math.max(numberStat("sequenceBest_"+ngSeqLevel),ngSeqCompleted);gameStats.sequenceBest=Math.max(numberStat("sequenceBest"),ngSeqCompleted);ngSave();evaluateAchievements();if(ngSeqCompleted>=30){ngSeqFinish();return;}ngSeqPhase="show";ngSeq=ngSeqNext(ngSeq,[5,7,10][ngSeqLevel],Math.random);ngSeqShow();}else ngMessage("sequence","Dobrze! "+ngSeqAt+"/"+ngSeq.length);}
     function ngSeqNew(){ngSeqStop();ngSeqLevel=ngLevel("sequence");ngSeqCompleted=0;ngSeq=ngSeqNext([],[5,7,10][ngSeqLevel],Math.random);ngSeqShow();}
     function ngStop(){rushPointer=null;ngSeqStop();ngWaterSelected=-1;waterCancelFx();crushPointer=null;}
@@ -4561,7 +4676,8 @@
 
     cloudUi();cloudRefresh().then(refreshPushRC2);window.addEventListener("online",()=>{cloudRefresh().then(()=>{cloudAutoTick();refreshPushRC2();});});
 
-    evaluateAchievements();applyTheme();evaluateAchievements();refreshExtraHud(); renderDailyChallenges();
+    bkDeliver();evaluateAchievements();applyTheme();evaluateAchievements();refreshExtraHud(); renderDailyChallenges();
+    if(bkJournal().welcome?.count&&!gameStats.bkWelcomeShownV1){gameStats.bkWelcomeShownV1=true;bkSave();setTimeout(()=>bkToast("Niespodzianka, Olusiu! 🎁 +"+bkJournal().welcome.amount+" BK za wcześniejsze osiągnięcia!"),900); }
 
 
     // Inicjalizacja stanu startowego
