@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="robots" content="noindex, nofollow, noimageindex">
-  <meta name="patyczki-version" content="3.4.0">
+  <meta name="patyczki-version" content="3.4.1">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com; manifest-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -1720,7 +1720,7 @@
     <div class="dz-section"><h3>📜 Misja wulkanu</h3><div id="dzVolcanoQuest" class="bk-list"></div></div>
     <div class="dz-section"><h3>🏘️ Mieszkańcy proszą o pomoc</h3><div id="dzResidents" class="bk-list"></div></div>
     <div class="dz-section"><h3>🛍️ Targ Dziubdziusiowa</h3><div id="dzOffer" class="dz-offer"></div><button type="button" class="small-action" id="dzShop">Odwiedź sklepik</button></div>
-    <div class="dz-section"><h3>🎒 Ekwipunek i kolekcja</h3><div id="dzInventory" class="bk-list"></div></div><p class="modal-subtitle">Misje, ceny i wydarzenia zmieniają się o północy. Losowa strata maks. 10 BK, nie częściej niż raz na 14 dni. Nie tracisz nic za nieobecność. 💝</p>
+    <div class="dz-section"><h3>🎒 Ekwipunek i kolekcja</h3><div id="dzInventory" class="bk-list"></div></div><p class="modal-subtitle">Misje, ceny i wydarzenia zmieniają się o północy. Losowa strata maks. 40 BK, nie częściej niż raz na 14 dni. Nie tracisz nic za nieobecność. 💝</p>
   </section></div>
   <div class="modal-overlay" id="bkShopModal" role="dialog" aria-modal="true" aria-label="Sklepik Bubusia"><section class="modal-sheet">
     <div class="modal-header"><h2>🛍️ Sklepik Bubusia</h2><button class="icon-btn" data-close="bkShopModal" aria-label="Zamknij">✕</button></div>
@@ -4158,7 +4158,7 @@
       {id:"crazy",title:"🤪 Szalony wulkan",line:"Rada Wulkaniczna właśnie wymyśliła kolejne zadanie. XD",weight:12,goal:4,reward:12,info:"Dodatkowe wyzwanie"},
       {id:"grumpy",title:"😠 Marudny wulkan",line:"Dziś wszystko mnie denerwuje, nawet lawa!",weight:12,goal:3,reward:8,price:10,info:"+10% do cen przedmiotów i kuponów"},
       {id:"angry",title:"🌋 Wściekły wulkan",line:"Brrrr! Niech ktoś da mi ciasteczko!",weight:10,goal:4,reward:12,price:20,info:"+20% do cen przedmiotów i kuponów"},
-      {id:"eruption",title:"💥 Wybuchowy wulkan",line:"Ups! Trochę lawy spadło na miejski skarbiec...",weight:2,goal:3,reward:8,info:"Rzadkie zdarzenie: ryzyko utraty do 10 BK"}
+      {id:"eruption",title:"💥 Wybuchowy wulkan",line:"Ups! Trochę lawy spadło na miejski skarbiec...",weight:2,goal:3,reward:8,info:"Rzadkie zdarzenie: ryzyko utraty do 40 BK"}
     ];
     // Pierwsze osiem zachowuje kolejność katalogu 3.3.
     function dzQuest(title,desc,metric,goal,reward,xp=10){return {title,desc,metric,goal,reward,xp};}
@@ -4347,7 +4347,7 @@
       if(!dzLossAllowed(date))return {kind:"dzNoLoss",amount:0,label:label+" · ochrona 14 dni"};
       if(bkBalance()<=0)return {kind:"dzNoLoss",amount:0,label:label+" · brak BK do stracenia"};
       if(dzInventory("shield")>0)return {kind:"dzProtected",amount:0,itemUse:"shield",label:label+" · tarcza Cię ochroniła"};
-      const amount=Math.min(bkBalance(),3+dzRand(date+":lossAmount")%8);return {kind:"dzLoss",amount:-amount,label:label+" · utracone kojny"};
+      const amount=Math.min(bkBalance(),3+dzRand(date+":lossAmount")%38);return {kind:"dzLoss",amount:-amount,label:label+" · utracone kojny"};
     }
     function dzEntryResult(e){return e.amount?(e.amount>0?"+":"")+e.amount+" BK":e.kind==="dzProtected"?"🛡️ Tarcza ochronna zadziałała!":"Bez utraty BK";}
     function dzSecretVisit(){
