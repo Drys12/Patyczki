@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="robots" content="noindex, nofollow, noimageindex">
-  <meta name="patyczki-version" content="3.5.0">
+  <meta name="patyczki-version" content="3.5.1">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com; manifest-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -4292,9 +4292,18 @@
     function dzUses(item){return bkEntries().filter(e=>e.itemUse===item);}
     function dzBought(item){return bkEntries().filter(e=>e.kind==="purchase"&&e.type==="world"&&e.item===item).length;}
     function dzInventory(item){return Math.max(0,dzBought(item)-dzUses(item).length);}
-    function dzRawXP(){return bkEntries().reduce((n,e)=>n+(Number.isSafeInteger(e.xp)&&e.xp>=0?e.xp:e.kind==="dzQuest"&&String(e.label||"").length?10:0),0);}
+    function dzEntryXP(e){return Number.isSafeInteger(e?.xp)&&e.xp>=0?e.xp:e?.kind==="dzQuest"&&String(e.label||"").length?10:0;}
+    function dzRawXP(){return bkEntries().reduce((n,e)=>n+dzEntryXP(e),0);}
     const DZ_RESET_KEY="dz:reputation-reset-v35";
     function dzEnsureXPReset(){if(Object.hasOwn(bkJournal().entries,DZ_RESET_KEY))return false;return bkAdd(DZ_RESET_KEY,{kind:"dzXpReset",amount:0,date:getTodayKey(),label:"⭐ Nowy sezon reputacji – od 0 XP",baseline:dzRawXP()});}
+    const DZ_RESET_CREDIT_KEY="dz:reputation-reset-v35-day-credit";
+    function dzRestoreResetDayXP(){
+      const entries=bkJournal().entries,reset=entries[DZ_RESET_KEY];if(!reset||Object.hasOwn(entries,DZ_RESET_CREDIT_KEY))return 0;
+      const before=Object.entries(entries).slice(0,Object.keys(entries).indexOf(DZ_RESET_KEY));
+      const xp=Math.min(Math.max(0,Number(reset.baseline)||0),before.reduce((n,[,e])=>n+(e?.date===reset.date?dzEntryXP(e):0),0));
+      if(!bkAdd(DZ_RESET_CREDIT_KEY,{kind:"dzXpRestore",amount:0,date:reset.date,xp,label:"⭐ Przywrócono XP zdobyte w dniu resetu · +"+xp+" XP"}))return 0;
+      return xp;
+    }
     function dzXP(){return Math.max(0,dzRawXP()-(Number(bkJournal().entries[DZ_RESET_KEY]?.baseline)||0));}
     function dzSeasonEntries(){const all=Object.entries(bkJournal().entries),start=all.findIndex(([k])=>k===DZ_RESET_KEY);return all.slice(start+1).map(([,e])=>e).filter(e=>e&&Number.isSafeInteger(e.amount));}
     function dzLevel(){const xp=dzXP();return DZ_LEVELS.filter(r=>xp>=r[0]).length;}
@@ -5390,8 +5399,9 @@
 
     cloudUi();cloudRefresh().then(refreshPushRC2);window.addEventListener("online",()=>{cloudRefresh().then(()=>{cloudAutoTick();refreshPushRC2();});});
 
-    const dzReset35=dzEnsureXPReset();
-    if(dzReset35)setTimeout(()=>bkToast('🏝️ Nowy sezon Dziubdziusiowa! Reputacja od 0 XP, wszystkie kojny i skarby zostają.'),1650);
+    const dzReset35=dzEnsureXPReset(),dzRestoredXP35=dzRestoreResetDayXP();
+    if(dzRestoredXP35>0)setTimeout(()=>bkToast("⭐ Olusiu, przywrócono "+dzRestoredXP35+" XP zdobyte w dniu resetu! 💗"),1650);
+    else if(dzReset35)setTimeout(()=>bkToast("🏝️ Nowy sezon reputacji! Kojny i skarby zostają."),1650);
     const bkGift325=bkAdd("gift:325-olusia",{amount:300,date:getTodayKey(),label:"🎁 Prezent od Bubusia",kind:"gift"});
     bkDeliver();evaluateAchievements();applyTheme();evaluateAchievements();refreshExtraHud(); renderDailyChallenges();
     if(bkGift325)setTimeout(()=>bkToast("Prezent od Bubusia! 🎁 +300 BK, Kochanie! ❤️"),4500);
